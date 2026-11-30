@@ -2,13 +2,8 @@
 
 import { useRouter } from "next/navigation";
 
-import { useCurrentUserId } from "@/features/auth/hooks/useCurrentUserId";
 import { useDraftAcknowledged } from "@/features/draft/components/DraftAcknowledgedProvider";
 import { DRAFT_STEP_SEGMENTS } from "@/features/draft/constants";
-import {
-  readStoredDraftId,
-  writeStoredDraftId,
-} from "@/features/draft/hooks/useStoredDraftId";
 import { formatVideoDate } from "@/features/video/lib/formatVideoDate";
 
 import { VideoThumbnail } from "./VideoThumbnail";
@@ -21,15 +16,9 @@ type Props = {
 
 export function EditingDraftCard({ draft }: Props) {
   const router = useRouter();
-  const userId = useCurrentUserId();
   const { acknowledge } = useDraftAcknowledged();
 
   function handleClick() {
-    if (userId === undefined) return;
-
-    if (readStoredDraftId(draft.templateId, userId) !== draft.id) {
-      writeStoredDraftId(draft.templateId, userId, draft.id);
-    }
     acknowledge(draft.id);
     // 정책: 작성 중 영상 카드를 누르면 그 시안의 last_step(필수 항목이 빈 단계가 있으면 그 첫 단계)으로 이동한다.
     router.push(
