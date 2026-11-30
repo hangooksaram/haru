@@ -2,9 +2,15 @@
 
 import { createContext, useContext } from "react";
 
-import { useCurrentUserId } from "@/features/auth/hooks/useCurrentUserId";
+import { useQueryClient } from "@tanstack/react-query";
+
 import { useDraftAcknowledged } from "@/features/draft/components/DraftAcknowledgedProvider";
-import { useStoredDraftId } from "@/features/draft/hooks/useStoredDraftId";
+import {
+  currentDraftQueryKey,
+  useCurrentDraft,
+} from "@/features/draft/hooks/useCurrentDraft";
+
+import type { CurrentDraft } from "@/features/draft/types";
 
 type DraftIdContextValue = {
   draftId: string | null | undefined;
@@ -22,17 +28,30 @@ type Props = {
 };
 
 export function DraftIdProvider({ templateId, children }: Props) {
-  const currentUserId = useCurrentUserId();
-  const {
-    draftId,
-    setDraftId: setStoredDraftId,
-    clearDraftId,
-  } = useStoredDraftId(templateId, currentUserId);
+  const queryClient = useQueryClient();
+  const { data: currentDraft } = useCurrentDraft(templateId);
   const { isAcknowledged, acknowledge } = useDraftAcknowledged();
 
+  // 조회 중이거나 실패하면 undefined, 시안이 없으면 null.
+  // 실패를 null로 두면 기존 시안이 있는데도 새 시안을 만들게 된다.
+  const draftId =
+    currentDraft === undefined ? undefined : (currentDraft?.id ?? null);
+
+  // 새로 만든 시안은 아직 last_step이 첫 단계라 resumeStep도 기본정보다.
   function setDraftId(id: string) {
     acknowledge(id);
-    setStoredDraftId(id);
+    const createdDraft: CurrentDraft = { id, resumeStep: "basic_info" };
+    queryClient.setQueryData<CurrentDraft | null>(
+      currentDraftQueryKey(templateId),
+      createdDraft,
+    );
+  }
+
+  function clearDraftId() {
+    queryClient.setQueryData<CurrentDraft | null>(
+      currentDraftQueryKey(templateId),
+      null,
+    );
   }
 
   function acknowledgeResume() {
