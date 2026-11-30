@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { sanitizeNextPath } from "@/features/auth/lib/sanitizeNextPath";
 import { mergeAnonymousAccount } from "@/features/auth/service/merge-anonymous-account";
 import { upsertUserProfile } from "@/features/auth/service/upsert-user-profile";
+import { appendDraftConflictParam } from "@/features/draft/lib/appendDraftConflictParam";
 import { createServerClient } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
@@ -23,11 +24,14 @@ export async function GET(request: Request) {
     if (!error && data.user) {
       await upsertUserProfile(data.user.id, data.user.email);
 
-      if (anonUserId && anonUserId !== data.user.id) {
-        await mergeAnonymousAccount(anonUserId, data.user.id);
-      }
+      const { hasDraftConflict } =
+        anonUserId && anonUserId !== data.user.id
+          ? await mergeAnonymousAccount(anonUserId, data.user.id)
+          : { hasDraftConflict: false };
 
-      return NextResponse.redirect(`${origin}${next}`);
+      return NextResponse.redirect(
+        `${origin}${hasDraftConflict ? appendDraftConflictParam(next) : next}`,
+      );
     }
   }
 

@@ -16,9 +16,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    await signUp(email, password);
+    const { hasDraftConflict } = await signUp(email, password);
 
-    return NextResponse.json({}, { status: 201 });
+    return NextResponse.json(
+      { draftConflict: hasDraftConflict },
+      { status: 201 },
+    );
   } catch (error) {
     if (error instanceof EmailAlreadyRegisteredError) {
       return NextResponse.json(

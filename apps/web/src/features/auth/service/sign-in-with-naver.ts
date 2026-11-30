@@ -78,7 +78,9 @@ async function issueSessionForEmail(
   }
 }
 
-export async function signInWithNaver(profile: NaverProfile): Promise<void> {
+export async function signInWithNaver(
+  profile: NaverProfile,
+): Promise<{ hasDraftConflict: boolean }> {
   if (!profile.email) {
     throw new Error("네이버 계정에 이메일 동의가 필요합니다.");
   }
@@ -97,7 +99,7 @@ export async function signInWithNaver(profile: NaverProfile): Promise<void> {
 
   await issueSessionForEmail(admin, supabase, profile.email);
 
-  if (anonUserId && anonUserId !== userId) {
-    await mergeAnonymousAccount(anonUserId, userId);
-  }
+  if (!anonUserId || anonUserId === userId) return { hasDraftConflict: false };
+
+  return mergeAnonymousAccount(anonUserId, userId);
 }

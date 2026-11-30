@@ -8,6 +8,7 @@ import {
   fetchNaverProfile,
 } from "@/features/auth/service/naver-oauth";
 import { signInWithNaver } from "@/features/auth/service/sign-in-with-naver";
+import { appendDraftConflictParam } from "@/features/draft/lib/appendDraftConflictParam";
 
 const COOKIE_NAME = "naver_oauth";
 
@@ -33,9 +34,11 @@ export async function GET(request: Request) {
 
     const accessToken = await exchangeNaverCode(code, state);
     const profile = await fetchNaverProfile(accessToken);
-    await signInWithNaver(profile);
+    const { hasDraftConflict } = await signInWithNaver(profile);
 
-    return NextResponse.redirect(`${origin}${next}`);
+    return NextResponse.redirect(
+      `${origin}${hasDraftConflict ? appendDraftConflictParam(next) : next}`,
+    );
   } catch (error) {
     console.error("네이버 로그인 실패:", error);
 

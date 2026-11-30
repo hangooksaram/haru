@@ -16,9 +16,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    await signIn(email, password);
+    const { hasDraftConflict } = await signIn(email, password);
 
-    return NextResponse.json({});
+    return NextResponse.json({ draftConflict: hasDraftConflict });
   } catch (error) {
     if (error instanceof InvalidCredentialsError) {
       return NextResponse.json(

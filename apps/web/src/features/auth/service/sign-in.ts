@@ -2,7 +2,10 @@ import { InvalidCredentialsError } from "@/features/auth/errors";
 import { mergeAnonymousAccount } from "@/features/auth/service/merge-anonymous-account";
 import { createServerClient } from "@/lib/supabase/server";
 
-export async function signIn(email: string, password: string): Promise<void> {
+export async function signIn(
+  email: string,
+  password: string,
+): Promise<{ hasDraftConflict: boolean }> {
   const supabase = await createServerClient();
 
   const { data: currentUser } = await supabase.auth.getUser();
@@ -22,7 +25,7 @@ export async function signIn(email: string, password: string): Promise<void> {
     throw error;
   }
 
-  if (anonUserId) {
-    await mergeAnonymousAccount(anonUserId, data.user.id);
-  }
+  if (!anonUserId) return { hasDraftConflict: false };
+
+  return mergeAnonymousAccount(anonUserId, data.user.id);
 }

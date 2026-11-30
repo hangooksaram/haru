@@ -3,7 +3,10 @@ import { mergeAnonymousAccount } from "@/features/auth/service/merge-anonymous-a
 import { upsertUserProfile } from "@/features/auth/service/upsert-user-profile";
 import { createServerClient } from "@/lib/supabase/server";
 
-export async function signUp(email: string, password: string): Promise<void> {
+export async function signUp(
+  email: string,
+  password: string,
+): Promise<{ hasDraftConflict: boolean }> {
   const supabase = await createServerClient();
 
   const { data: currentUser } = await supabase.auth.getUser();
@@ -12,8 +15,7 @@ export async function signUp(email: string, password: string): Promise<void> {
     : null;
 
   if (anonUserId) {
-    await linkAnonymousAccount(supabase, anonUserId, email, password);
-    return;
+    return linkAnonymousAccount(supabase, anonUserId, email, password);
   }
 
   const { data, error } = await supabase.auth.signUp({ email, password });
@@ -28,6 +30,7 @@ export async function signUp(email: string, password: string): Promise<void> {
   if (!data.user) throw new Error("가입에 실패했습니다.");
 
   await upsertUserProfile(data.user.id, data.user.email);
+  return { hasDraftConflict: false };
 }
 
 async function linkAnonymousAccount(
@@ -35,7 +38,7 @@ async function linkAnonymousAccount(
   anonUserId: string,
   email: string,
   password: string,
-): Promise<void> {
+): Promise<{ hasDraftConflict: boolean }> {
   const { data, error } = await supabase.auth.updateUser({
     email,
     password,
@@ -44,7 +47,7 @@ async function linkAnonymousAccount(
   if (!error) {
     if (!data.user) throw new Error("계정 연결에 실패했습니다.");
     await upsertUserProfile(data.user.id, data.user.email);
-    return;
+    return { hasDraftConflict: false };
   }
 
   if (error.code !== "email_exists") throw error;
@@ -56,5 +59,5 @@ async function linkAnonymousAccount(
     throw new EmailAlreadyRegisteredError();
   }
 
-  await mergeAnonymousAccount(anonUserId, signInData.user.id);
+  return mergeAnonymousAccount(anonUserId, signInData.user.id);
 }
