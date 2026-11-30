@@ -25,6 +25,12 @@ export type Draft = {
   resumeStep: DraftStep;
 };
 
+// 유저가 이 템플릿으로 이어 쓸 현재 시안. 시안 생성 스텝 진입과 템플릿 전환에서 쓴다.
+export type CurrentDraft = {
+  id: string;
+  resumeStep: DraftStep;
+};
+
 export type DraftTextInput = {
   type: string;
   name: string;
