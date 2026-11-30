@@ -1,3 +1,4 @@
+import { DraftConflictDialog } from "@/features/draft/components/DraftConflictDialog";
 import { DraftIdProvider } from "@/features/draft/components/DraftIdProvider";
 import { DraftResumeDialog } from "@/features/draft/components/DraftResumeDialog";
 
@@ -15,6 +16,7 @@ export default async function DraftTemplateLayout({
   return (
     <DraftIdProvider templateId={templateId}>
       <DraftResumeDialog />
+      <DraftConflictDialog templateId={templateId} />
       {children}
     </DraftIdProvider>
   );
