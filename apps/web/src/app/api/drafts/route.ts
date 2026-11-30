@@ -18,9 +18,13 @@ export async function POST(request: Request) {
   try {
     const supabase = await createServerClient();
     const { data } = await supabase.auth.getUser();
-    const draft = await createDraft(templateId, data.user?.id ?? null);
+    const { id, created } = await createDraft(
+      templateId,
+      data.user?.id ?? null,
+    );
 
-    return NextResponse.json(draft, { status: 201 });
+    // 새로 만들면 201, 그 템플릿의 기존 시안을 돌려주면 200
+    return NextResponse.json({ id }, { status: created ? 201 : 200 });
   } catch (error) {
     if (error instanceof TemplateNotFoundError) {
       return NextResponse.json(
