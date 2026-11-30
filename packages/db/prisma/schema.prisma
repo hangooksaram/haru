@@ -69,13 +69,19 @@ model Draft {
   // 시안 텍스트 전체 배열. 요소는 { name, text }이며 name은 요소 전체 이름(Creatomate modifications key).
   texts      Json        @default("[]")
   lastStep   DraftStep   @default(basic_info) @map("last_step")
+  // 이 시안을 대체한 시안 ID. 계정 연결 충돌로 보관된 시안에만 값이 있고, 복구 요청은 값이 있는 시안만 받는다.
+  replacedByDraftId String? @map("replaced_by_draft_id")
 
-  template Template     @relation(fields: [templateId], references: [id])
-  photos   DraftPhoto[]
+  template       Template     @relation(fields: [templateId], references: [id])
+  photos         DraftPhoto[]
   // 하나의 시안에 여러 주문이 생길 수 있다(결제완료/취소 후 재생성 등).
   // "대기" 주문은 동시에 최대 1건이라는 제약은 orders 테이블의 부분 유니크 인덱스가 강제한다.
-  orders   Order[]
+  orders         Order[]
+  replacedBy     Draft?       @relation("DraftReplacement", fields: [replacedByDraftId], references: [id], onDelete: SetNull)
+  replacedDrafts Draft[]      @relation("DraftReplacement")
 
+  // 정책: 유저는 템플릿마다 삭제되지 않은 시안을 1개만 가진다.
+  // (drafts 마이그레이션의 부분 유니크 인덱스 (user_id, template_id) WHERE deleted_at IS NULL로 강제)
   @@map("drafts")
 }
 
