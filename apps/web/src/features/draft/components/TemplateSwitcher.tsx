@@ -12,17 +12,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 import { getVideoSrcForIndex } from "@/components/video-slides";
-import { useCurrentUserId } from "@/features/auth/hooks/useCurrentUserId";
 import { useDraftAcknowledged } from "@/features/draft/components/DraftAcknowledgedProvider";
 import { TemplateSwitchCard } from "@/features/draft/components/TemplateSwitchCard";
 import { TemplateSwitchConfirmDialog } from "@/features/draft/components/TemplateSwitchConfirmDialog";
 import { DRAFT_STEP_SEGMENTS } from "@/features/draft/constants";
-import { findStoredDraftId } from "@/features/draft/hooks/useStoredDraftId";
+import { fetchCurrentDraft } from "@/features/draft/hooks/useCurrentDraft";
 import { useTemplates } from "@/features/template/hooks/useTemplates";
 import { extractUniqueTags } from "@/features/template/lib/extractUniqueTags";
 import { filterTemplates } from "@/features/template/lib/filterTemplates";
 
-import type { Draft, DraftStep } from "@/features/draft/types";
 import type { TemplateDetail } from "@/features/template/types";
 
 type Props = {
@@ -30,25 +28,9 @@ type Props = {
   templateName: string;
 };
 
-// 시안을 조회해 다시 열 단계를 받는다. 시안이 삭제됐거나 조회에 실패하면 null.
-async function fetchDraftResumeStep(
-  draftId: string,
-): Promise<DraftStep | null> {
-  try {
-    const response = await fetch(`/api/drafts/${draftId}`);
-    if (!response.ok) return null;
-
-    const draft: Draft = await response.json();
-    return draft.resumeStep;
-  } catch {
-    return null;
-  }
-}
-
 // 스텝 바 왼쪽 끝의 템플릿 이름. 누르면 템플릿 목록을 스텝 바 아래로 펼쳐 템플릿을 바꿀 수 있다.
 export function TemplateSwitcher({ templateId, templateName }: Props) {
   const router = useRouter();
-  const currentUserId = useCurrentUserId();
   const { data: templates = [] } = useTemplates();
   const { acknowledge } = useDraftAcknowledged();
   const [isOpen, setIsOpen] = useState(false);
@@ -63,33 +45,28 @@ export function TemplateSwitcher({ templateId, templateName }: Props) {
 
   function handleSelect(template: TemplateDetail) {
     setIsOpen(false);
-    if (template.id === templateId || currentUserId === undefined) return;
+    if (template.id === templateId) return;
 
     setPendingTemplate(template);
   }
 
   async function handleConfirm() {
-    if (!pendingTemplate || currentUserId === undefined) return;
+    if (!pendingTemplate) return;
 
     const nextTemplateId = pendingTemplate.id;
-    const storedDraftId = findStoredDraftId(nextTemplateId, currentUserId);
 
-    // 저장된 시안이 없으면 기본정보 화면에 들어갈 때 새 시안이 만들어진다.
-    if (!storedDraftId) {
-      setPendingTemplate(null);
-      router.push(`/draft/${nextTemplateId}/basic-info`);
-      return;
-    }
-
-    // 저장된 시안이 있으면 last_step(필수 항목이 빈 단계가 있으면 그 첫 단계)으로 다시 연다.
+    // 시안이 있으면 last_step(필수 항목이 빈 단계가 있으면 그 첫 단계)으로 다시 연다.
     // 바꾸기로 이미 확인했으므로 이어하기 모달은 띄우지 않는다.
+    // 시안이 없거나 조회에 실패하면 기본정보 화면으로 가고, 거기서 새 시안이 만들어진다.
     setIsSwitching(true);
-    const resumeStep = await fetchDraftResumeStep(storedDraftId);
-    if (resumeStep) acknowledge(storedDraftId);
+    const currentDraft = await fetchCurrentDraft(nextTemplateId).catch(
+      () => null,
+    );
+    if (currentDraft) acknowledge(currentDraft.id);
     setIsSwitching(false);
     setPendingTemplate(null);
     router.push(
-      `/draft/${nextTemplateId}/${DRAFT_STEP_SEGMENTS[resumeStep ?? "basic_info"]}`,
+      `/draft/${nextTemplateId}/${DRAFT_STEP_SEGMENTS[currentDraft?.resumeStep ?? "basic_info"]}`,
     );
   }
 

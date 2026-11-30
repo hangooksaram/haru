@@ -6,20 +6,14 @@ import { TemplateSwitcher } from "@/features/draft/components/TemplateSwitcher";
 
 import type { TemplateDetail } from "@/features/template/types";
 
-const { push, acknowledge, useTemplates, useCurrentUserId } = vi.hoisted(
-  () => ({
-    push: vi.fn(),
-    acknowledge: vi.fn(),
-    useTemplates: vi.fn(),
-    useCurrentUserId: vi.fn(),
-  }),
-);
+const { push, acknowledge, useTemplates } = vi.hoisted(() => ({
+  push: vi.fn(),
+  acknowledge: vi.fn(),
+  useTemplates: vi.fn(),
+}));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/features/template/hooks/useTemplates", () => ({ useTemplates }));
-vi.mock("@/features/auth/hooks/useCurrentUserId", () => ({
-  useCurrentUserId,
-}));
 vi.mock("@/features/draft/components/DraftAcknowledgedProvider", () => ({
   useDraftAcknowledged: () => ({ acknowledge }),
 }));
@@ -68,13 +62,11 @@ describe("TemplateSwitcher", () => {
   const fetchMock = vi.fn();
 
   beforeEach(() => {
-    localStorage.clear();
     push.mockReset();
     acknowledge.mockReset();
     fetchMock.mockReset();
     vi.stubGlobal("fetch", fetchMock);
     useTemplates.mockReturnValue({ data: TEMPLATES });
-    useCurrentUserId.mockReturnValue("user-1");
     vi.spyOn(window.HTMLMediaElement.prototype, "play").mockResolvedValue();
     vi.spyOn(window.HTMLMediaElement.prototype, "pause").mockImplementation(
       () => {},
@@ -139,7 +131,6 @@ describe("TemplateSwitcher", () => {
   });
 
   it("다른 템플릿을 고르면 목록을 닫고 확인 모달을 띄운다", async () => {
-    localStorage.setItem("haru:draft:template-b:user-1", "draft-b1");
     await pickTemplateB();
 
     expect(
@@ -160,16 +151,16 @@ describe("TemplateSwitcher", () => {
   });
 
   it("바꾸기를 눌렀을 때 그 템플릿의 시안이 없으면 기본정보 단계로 이동해 새 시안을 만든다", async () => {
+    fetchMock.mockResolvedValue(new Response(JSON.stringify(null)));
     const { user } = await pickTemplateB();
 
     await user.click(screen.getByRole("button", { name: "바꾸기" }));
 
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(acknowledge).not.toHaveBeenCalled();
     expect(push).toHaveBeenCalledWith("/draft/template-b/basic-info");
   });
 
   it("바꾸기를 눌렀을 때 그 템플릿의 시안이 있으면 그 시안의 last_step(필수 항목이 빈 단계가 있으면 그 첫 단계)으로 다시 연다", async () => {
-    localStorage.setItem("haru:draft:template-b:user-1", "draft-b1");
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ id: "draft-b1", resumeStep: "subtitle" })),
     );
@@ -177,12 +168,13 @@ describe("TemplateSwitcher", () => {
 
     await user.click(screen.getByRole("button", { name: "바꾸기" }));
 
-    expect(fetchMock).toHaveBeenCalledWith("/api/drafts/draft-b1");
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/drafts/current?templateId=template-b",
+    );
     expect(push).toHaveBeenCalledWith("/draft/template-b/subtitle");
   });
 
   it("바꾸기로 기존 시안을 다시 열면 이어하기 모달을 띄우지 않는다", async () => {
-    localStorage.setItem("haru:draft:template-b:user-1", "draft-b1");
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify({ id: "draft-b1", resumeStep: "photos" })),
     );
