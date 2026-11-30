@@ -2,8 +2,11 @@ import { Prisma, prisma } from "@haru/db";
 
 import { OrderNotFoundError } from "@/features/order/errors";
 import { assertOrderOwner } from "@/features/order/lib/assertOrderOwner";
+import { startVideoRender } from "@/features/video/service/start-video-render";
 
 import { PaymentAmountMismatchError, TossPaymentConfirmError } from "../errors";
+
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 const TOSS_PAYMENTS_CONFIRM_URL =
   "https://api.tosspayments.com/v1/payments/confirm";
@@ -14,6 +17,8 @@ function buildTossAuthHeader(): string {
 }
 
 type FinalizePaymentParams = {
+  // 호출자의 세션 클라이언트. 영상 제작 요청 시 주문 사진 서명 URL 발급에 쓴다.
+  supabase: SupabaseClient;
   orderId: string;
   paymentKey: string;
   amount: number;
@@ -21,6 +26,7 @@ type FinalizePaymentParams = {
 };
 
 export async function finalizePayment({
+  supabase,
   orderId,
   paymentKey,
   amount,
@@ -66,6 +72,7 @@ export async function finalizePayment({
   // 결제 확정 사실(payments, orders.status)은 반드시 기록되어야 하므로 시안
   // 소프트삭제와 분리된 트랜잭션으로 처리한다. 소프트삭제가 실패해도 결제 확정
   // 자체는 실패시키지 않는다 (아래 softDeleteDraft에서 best-effort로 재시도).
+  let isConfirmedByThisRequest = true;
   try {
     await prisma.$transaction([
       prisma.payment.create({
@@ -91,9 +98,31 @@ export async function finalizePayment({
       error.code === "P2002";
 
     if (!isAlreadyConfirmed) throw error;
+    isConfirmedByThisRequest = false;
   }
 
   await softDeleteDraft(order.draftId);
+
+  // 이 요청이 결제를 확정한 경우에만 제작을 요청해 같은 주문에 제작이 두 번 요청되지 않게 한다.
+  if (isConfirmedByThisRequest) {
+    await startVideoRenderSafely(supabase, orderId);
+  }
+}
+
+// 제작 요청이 실패해도 결제 확정은 실패시키지 않는다. 실패 내용은 videos row에 남는다.
+async function startVideoRenderSafely(
+  supabase: SupabaseClient,
+  orderId: string,
+): Promise<void> {
+  try {
+    await startVideoRender(supabase, orderId);
+  } catch (error) {
+    console.error(
+      "[finalizePayment] video render request failed",
+      orderId,
+      error,
+    );
+  }
 }
 
 // 정책: 승인에 성공하면 해당 주문의 시안을 소프트 삭제한다. (주문:시안 = 1:1)

@@ -34,7 +34,11 @@ export async function finalizePaymentAction(
   }
 
   try {
-    await finalizePayment({ ...input, currentUserId: data.user.id });
+    await finalizePayment({
+      ...input,
+      supabase,
+      currentUserId: data.user.id,
+    });
 
     return { ok: true, orderId: input.orderId };
   } catch (error) {

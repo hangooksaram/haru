@@ -2,18 +2,21 @@
 
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
+import { VIDEO_RENDERING_MESSAGE } from "@/features/video/constants";
 import { formatVideoDate } from "@/features/video/lib/formatVideoDate";
 
+import { VideoDownloadButton } from "./VideoDownloadButton";
+import { VideoFailureNotice } from "./VideoFailureNotice";
 import { VideoThumbnail } from "./VideoThumbnail";
 
 import type { PurchasedOrderVideo } from "@/features/video/types";
 
-function getRenderStatusLabel(
-  renderStatus: PurchasedOrderVideo["renderStatus"],
+// 제작 요청 기록이 없는(null) 주문도 제작 중으로 보여준다.
+function getVideoStatusLabel(
+  videoStatus: PurchasedOrderVideo["videoStatus"],
 ): string {
-  if (renderStatus === "failed") return "영상 제작 실패";
-  return "영상 제작 중";
+  if (videoStatus === "failed") return "영상 제작 실패";
+  return VIDEO_RENDERING_MESSAGE;
 }
 
 type Props = {
@@ -22,15 +25,14 @@ type Props = {
 
 export function PurchasedOrderCard({ order }: Props) {
   const [isPlaying, setIsPlaying] = useState(false);
-  const finalVideoUrl =
-    order.renderStatus === "completed" ? order.finalVideoUrl : null;
+  const videoUrl = order.videoStatus === "succeeded" ? order.videoUrl : null;
 
   return (
     <div className="flex flex-col gap-2.5">
-      {finalVideoUrl && isPlaying ? (
+      {videoUrl && isPlaying ? (
         // eslint-disable-next-line jsx-a11y/media-has-caption
         <video
-          src={finalVideoUrl}
+          src={videoUrl}
           controls
           autoPlay
           className="aspect-3/4 rounded-2xl"
@@ -38,14 +40,14 @@ export function PurchasedOrderCard({ order }: Props) {
       ) : (
         <button
           type="button"
-          disabled={!finalVideoUrl}
+          disabled={!videoUrl}
           onClick={() => setIsPlaying(true)}
           className="text-left disabled:cursor-not-allowed"
         >
           <VideoThumbnail templateId={order.templateId}>
-            {!finalVideoUrl && (
+            {!videoUrl && (
               <span className="bg-background/85 text-foreground m-3.5 rounded-full px-2.5 py-1 text-xs font-medium">
-                {getRenderStatusLabel(order.renderStatus)}
+                {getVideoStatusLabel(order.videoStatus)}
               </span>
             )}
           </VideoThumbnail>
@@ -57,13 +59,10 @@ export function PurchasedOrderCard({ order }: Props) {
           {formatVideoDate(order.purchasedAt)}
         </span>
       </div>
-      {finalVideoUrl && (
-        <Button asChild variant="outline" size="sm">
-          <a href={finalVideoUrl} download>
-            다운로드
-          </a>
-        </Button>
+      {order.videoStatus === "failed" && (
+        <VideoFailureNotice errorMessage={order.errorMessage} />
       )}
+      {videoUrl && <VideoDownloadButton videoUrl={videoUrl} />}
     </div>
   );
 }

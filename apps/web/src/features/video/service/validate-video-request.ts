@@ -1,18 +1,14 @@
-import { getDraftPhotoSignedUrl } from "@/features/draft/service/draft-photo-storage";
+import { buildVideoModifications } from "@/features/video/service/build-video-modifications";
 import {
   requestCreatomateDryRun,
   type DryRunResult,
 } from "@/features/video/service/creatomate-dry-run";
 
+import type { VideoModificationsSource } from "@/features/video/service/build-video-modifications";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type TextItem = { name: string; text: string };
-type PhotoItem = { name: string; storagePath: string };
-
-type VideoRequestDraft = {
+type VideoRequestDraft = VideoModificationsSource & {
   templateId: string;
-  texts: TextItem[];
-  photos: PhotoItem[];
 };
 
 // 주문 생성 직전 사전 검증. valid: false / warnings 처리는 남은 과제라 결과를 그대로 돌려준다.
@@ -21,18 +17,7 @@ export async function validateVideoRequest(
   supabase: SupabaseClient,
   draft: VideoRequestDraft,
 ): Promise<DryRunResult> {
-  const modifications: Record<string, string> = {};
-
-  for (const { name, text } of draft.texts) {
-    modifications[name] = text;
-  }
-
-  for (const photo of draft.photos) {
-    modifications[photo.name] = await getDraftPhotoSignedUrl(
-      supabase,
-      photo.storagePath,
-    );
-  }
+  const modifications = await buildVideoModifications(supabase, draft);
 
   return requestCreatomateDryRun(draft.templateId, modifications);
 }

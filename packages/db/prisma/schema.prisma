@@ -101,13 +101,6 @@ enum OrderStatus {
   canceled
 }
 
-// 제작 전 null → rendering → completed / failed
-enum OrderRenderStatus {
-  rendering
-  completed
-  failed
-}
-
 model Order {
   id          String      @id @default(cuid())
   userId      String?     @map("user_id")
@@ -120,13 +113,6 @@ model Order {
   // 시안 텍스트 전체 배열(JSON). 전환 시 drafts.texts를 그대로 복사하며 이후 불변.
   texts       Json        @default("[]")
 
-  renderStatus       OrderRenderStatus? @map("render_status")
-  creatomateRenderId String?            @map("creatomate_render_id")
-  renderRequestedAt  DateTime?          @map("render_requested_at")
-  renderAttemptCount Int                @default(0) @map("render_attempt_count")
-  completedAt        DateTime?          @map("completed_at")
-  finalVideoUrl      String?            @map("final_video_url")
-
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -134,9 +120,40 @@ model Order {
   template Template     @relation(fields: [templateId], references: [id])
   photos   OrderPhoto[]
   payment  Payment?
+  videos   Video[]
 
   @@index([draftId])
   @@map("orders")
+}
+
+// 제작 요청 시 rendering → 완료·실패 알림 시 succeeded / failed
+enum VideoStatus {
+  rendering
+  succeeded
+  failed
+}
+
+// 주문별 영상 제작(렌더) 이력. 제작 요청 1회가 1 row이고, 재시도하면 새 row를 만든다.
+// 주문의 현재 제작 상태는 가장 최근 row 기준이다.
+model Video {
+  id                   String      @id @default(cuid())
+  orderId              String      @map("order_id")
+  // Creatomate 렌더 ID. 웹훅이 어느 row의 것인지 찾고 중복 알림을 막는 키.
+  // row를 먼저 만들고 렌더 요청 응답을 받은 뒤 채우므로 그 사이에는 비어 있다.
+  renderId             String?     @unique @map("render_id")
+  status               VideoStatus @default(rendering)
+  // 자체 저장소(R2, 비공개 버킷)의 파일 경로. 조회 시 서명 URL을 발급한다.
+  videoStoragePath     String?     @map("video_storage_path")
+  // 템플릿 snapshot_time으로 받은 snapshot_url이 없으면 null
+  thumbnailStoragePath String?     @map("thumbnail_storage_path")
+  errorMessage         String?     @map("error_message")
+  finishedAt           DateTime?   @map("finished_at")
+  createdAt            DateTime    @default(now()) @map("created_at")
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId, createdAt])
+  @@map("videos")
 }
 
 model OrderPhoto {
@@ -160,14 +177,14 @@ enum PaymentStatus {
 }
 
 model Payment {
-  id      String        @id @default(cuid())
-  orderId String        @unique @map("order_id")
-  amount  Int
-  status  PaymentStatus
+  id              String        @id @default(cuid())
+  orderId         String        @unique @map("order_id")
+  amount          Int
+  status          PaymentStatus
   // 결제대행사. 현재는 토스페이먼츠만 지원해 항상 "tosspayments".
-  pgProvider      String   @map("pg_provider")
-  pgTransactionId String   @map("pg_transaction_id")
-  paidAt          DateTime @map("paid_at")
+  pgProvider      String        @map("pg_provider")
+  pgTransactionId String        @map("pg_transaction_id")
+  paidAt          DateTime      @map("paid_at")
 
   order Order @relation(fields: [orderId], references: [id])
 

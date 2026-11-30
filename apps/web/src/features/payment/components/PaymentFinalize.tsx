@@ -5,6 +5,7 @@ import { useEffect, useRef } from "react";
 
 import { Button } from "@/components/ui/button";
 import { useFinalizePayment } from "@/features/payment/hooks/useFinalizePayment";
+import { PaymentVideoStatus } from "@/features/video/components/PaymentVideoStatus";
 
 import { ClearDraftIdOnPaymentSuccess } from "./ClearDraftIdOnPaymentSuccess";
 import { PaymentFailureView } from "./PaymentFailureView";
@@ -59,6 +60,7 @@ export function PaymentFinalize({
       <h1 className="font-heading text-3xl font-extrabold tracking-tight">
         결제가 완료되었습니다
       </h1>
+      <PaymentVideoStatus orderId={orderId} />
       <Button asChild size="lg">
         <Link href="/">홈으로</Link>
       </Button>

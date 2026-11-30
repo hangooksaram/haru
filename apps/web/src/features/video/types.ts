@@ -20,6 +20,14 @@ export type PurchasedOrderVideo = {
   templateId: string;
   templateName: string;
   purchasedAt: Date;
-  renderStatus: "rendering" | "completed" | "failed" | null;
-  finalVideoUrl: string | null;
+} & OrderVideoState;
+
+// 주문의 현재 영상 제작 상태
+export type OrderVideoState = {
+  // 가장 최근 제작 요청(videos row)의 상태. 제작 요청 기록이 없으면 null
+  videoStatus: "rendering" | "succeeded" | "failed" | null;
+  // 완성 영상의 서명 URL. 완료(succeeded)일 때만 있다.
+  videoUrl: string | null;
+  // 실패 원인. 개발 환경에서만 채운다.
+  errorMessage: string | null;
 };
