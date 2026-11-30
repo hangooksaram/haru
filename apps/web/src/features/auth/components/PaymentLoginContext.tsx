@@ -32,7 +32,7 @@ export async function PaymentLoginContext({ next }: Props) {
       {templateName && (
         <div className="border-foreground/15 flex items-center gap-2 border-t border-dashed pt-2 text-xs">
           <span className="min-w-0 truncate font-medium">{templateName}</span>
-          <span className="bg-brand-soft text-brand-deep ml-auto shrink-0 rounded-md px-1.5 py-0.5 font-semibold">
+          <span className="bg-muted text-foreground ml-auto shrink-0 rounded-md px-1.5 py-0.5 font-semibold">
             영상 제작 중
           </span>
         </div>

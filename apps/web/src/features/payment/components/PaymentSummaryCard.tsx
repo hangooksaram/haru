@@ -66,7 +66,7 @@ export function PaymentSummaryCard({
             <Link
               href={item.href}
               aria-label={`${item.label} ${item.actionLabel}`}
-              className="text-brand-deep hover:bg-brand-soft rounded-md px-2 py-1 text-sm font-semibold"
+              className="text-foreground hover:bg-muted rounded-md px-2 py-1 text-sm font-semibold"
             >
               {item.actionLabel}
             </Link>
@@ -108,8 +108,8 @@ export function PaymentSummaryCard({
       )}
 
       {showLoginNotice && (
-        <p className="bg-brand-soft flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm">
-          <Info className="text-brand-deep mt-0.5 size-3.5 shrink-0" />
+        <p className="bg-muted flex items-start gap-2 rounded-lg px-3 py-2.5 text-sm">
+          <Info className="text-muted-foreground mt-0.5 size-3.5 shrink-0" />
           결제하려면 간편 로그인이 필요해요. 작성한 내용은 그대로 유지돼요.
         </p>
       )}

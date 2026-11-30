@@ -71,7 +71,7 @@ export function TemplateVideoCard({ template, videoSrc }: Props) {
           {formatDuration(template.duration)} · 사진 {template.photoCount}장
         </span>
         {template.price !== null && (
-          <span className="text-brand-deep text-sm font-bold">
+          <span className="text-foreground text-sm font-bold">
             {template.price.toLocaleString("ko-KR")}원
           </span>
         )}
