@@ -6,31 +6,31 @@
 
 :root {
   color-scheme: light dark;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: var(--color-sky-400);
-  --primary-foreground: var(--color-neutral-950);
-  --secondary: oklch(0.97 0 0);
+  --background: #fffbf6;
+  --foreground: #2b2320;
+  --card: #fffbf6;
+  --card-foreground: #2b2320;
+  --popover: #fffbf6;
+  --popover-foreground: #2b2320;
+  --primary: #ffc970;
+  --primary-foreground: #3a2a10;
+  --secondary: #f6efe8;
   --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
+  --muted: #f6efe8;
   /* muted 배경 위 4.5:1 이상 (WCAG 1.4.3) */
-  --muted-foreground: oklch(0.53 0 0);
-  --accent: var(--color-sky-100);
-  --accent-foreground: var(--color-sky-900);
+  --muted-foreground: #74665e;
+  --accent: #fff4dc;
+  --accent-foreground: #5c3b00;
   --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
+  --border: #efe6df;
+  --input: #efe6df;
   /* 입력창 경계: 흰 배경 대비 3:1 이상 (WCAG 1.4.11) */
   --input-border: oklch(0.645 0 0);
   /* 포커스 링: 흰 배경 대비 3:1 이상 (WCAG 1.4.11) */
-  --ring: var(--color-sky-600);
-  --brand: var(--color-sky-400);
-  --brand-deep: var(--color-sky-700);
-  --brand-soft: var(--color-sky-100);
+  --ring: #8f5b00;
+  --brand: #ffc970;
+  --brand-deep: #8f5b00;
+  --brand-soft: #fff4dc;
   /* 밝은 채움색(success·warning) 위 글자는 *-foreground, 배경 위 상태 글자는 *-deep */
   --success: var(--color-emerald-500);
   --success-foreground: var(--color-neutral-950);
