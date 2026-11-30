@@ -123,6 +123,14 @@ describe("DraftResumeDialog", () => {
     expect(acknowledgeResume).toHaveBeenCalled();
   });
 
+  it("충돌 선택 모달이 떠 있는 동안(주소에 충돌 표시가 있는 동안) 모달을 보여주지 않는다", () => {
+    setup({ search: "draftConflict=1" });
+
+    render(<DraftResumeDialog />);
+
+    expect(screen.queryByText(TITLE)).not.toBeInTheDocument();
+  });
+
   it("'이어서 작성'을 선택하면 그 시안의 last_step(필수 항목이 빈 단계가 있으면 그 첫 단계)으로 이동한다", async () => {
     setup({
       pathname: "/draft/template-1/basic-info",

@@ -16,7 +16,10 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
-import { DRAFT_STEP_SEGMENTS } from "@/features/draft/constants";
+import {
+  DRAFT_CONFLICT_PARAM,
+  DRAFT_STEP_SEGMENTS,
+} from "@/features/draft/constants";
 import { useDeleteDraft } from "@/features/draft/hooks/useDeleteDraft";
 import { useDraft } from "@/features/draft/hooks/useDraft";
 
@@ -45,6 +48,9 @@ export function DraftResumeDialog() {
     }
   }, [isReturnFromPayment, draftId, isFreshlyCreated, acknowledgeResume]);
 
+  // 계정 연결 충돌로 이어갈 시안을 고르는 모달이 먼저 떠 있으므로 겹쳐 띄우지 않는다.
+  const hasDraftConflict = searchParams.get(DRAFT_CONFLICT_PARAM) === "1";
+
   // 정책: 기본정보(필수)가 비어 있는 시안은 이어갈 작성 내용이 없으므로 모달 없이 그대로 사용한다.
   const hasText = draft?.texts.some(({ text }) => text.trim() !== "") ?? false;
 
@@ -53,7 +59,8 @@ export function DraftResumeDialog() {
     hasText &&
     !isFreshlyCreated &&
     !isPaymentStep &&
-    !isReturnFromPayment;
+    !isReturnFromPayment &&
+    !hasDraftConflict;
 
   // 정책: 이어서 작성을 선택하면 그 시안의 last_step(필수 항목이 빈 단계가 있으면 그 첫 단계)으로 이동한다.
   function handleResume() {
