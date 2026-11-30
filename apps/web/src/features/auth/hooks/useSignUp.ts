@@ -4,7 +4,10 @@ import { useMutation } from "@tanstack/react-query";
 
 export function useSignUp() {
   return useMutation({
-    mutationFn: async (input: { email: string; password: string }) => {
+    mutationFn: async (input: {
+      email: string;
+      password: string;
+    }): Promise<{ draftConflict: boolean }> => {
       const response = await fetch("/api/auth/sign-up", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -15,6 +18,8 @@ export function useSignUp() {
         const body = await response.json().catch(() => null);
         throw new Error(body?.error ?? "가입에 실패했습니다.");
       }
+
+      return response.json();
     },
   });
 }

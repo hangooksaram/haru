@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useLogin } from "@/features/auth/hooks/useLogin";
 import { sanitizeNextPath } from "@/features/auth/lib/sanitizeNextPath";
+import { appendDraftConflictParam } from "@/features/draft/lib/appendDraftConflictParam";
 
 type Props = {
   next?: string;
@@ -22,7 +23,12 @@ export function LoginForm({ next }: Props) {
     event.preventDefault();
     login.mutate(
       { email, password },
-      { onSuccess: () => router.push(sanitizeNextPath(next)) },
+      {
+        onSuccess: ({ draftConflict }) => {
+          const path = sanitizeNextPath(next);
+          router.push(draftConflict ? appendDraftConflictParam(path) : path);
+        },
+      },
     );
   }
 
