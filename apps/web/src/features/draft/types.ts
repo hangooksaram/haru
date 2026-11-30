@@ -31,6 +31,13 @@ export type CurrentDraft = {
   resumeStep: DraftStep;
 };
 
+// 계정 연결 충돌로 이어갈 시안을 고를 때 보여줄 두 시안.
+// current: 로그인 전 작성한 시안, replaced: 충돌로 보관된 계정 쪽 시안
+export type DraftConflict = {
+  current: { id: string; updatedAt: string };
+  replaced: { id: string; updatedAt: string };
+};
+
 export type DraftTextInput = {
   type: string;
   name: string;
