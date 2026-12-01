@@ -49,6 +49,7 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
     saveStatus,
     getValue,
     changeValue,
+    retrySave,
     saveBeforeNext,
     lastStep,
   } = useDraftTexts(templateId);
@@ -95,7 +96,9 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
           primaryLabel="다음: 결제"
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isSubmitting}
-          saveStatus={<DraftSaveStatus status={saveStatus} />}
+          saveStatus={
+            <DraftSaveStatus status={saveStatus} onRetry={retrySave} />
+          }
         />
       </DraftEditorHeader>
 

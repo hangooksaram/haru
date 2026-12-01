@@ -25,6 +25,9 @@ vi.mock("@/features/draft/components/TemplateSwitcher", () => ({
   ),
 }));
 vi.mock("sonner", () => ({ toast }));
+vi.mock("@/features/draft/lib/showAutosaveIntroOnce", () => ({
+  showAutosaveIntroOnce: vi.fn(),
+}));
 vi.mock("next/navigation", () => ({ useRouter }));
 vi.mock("@/features/draft/components/DraftIdProvider", () => ({ useDraftId }));
 vi.mock("@/features/draft/hooks/useCreateDraft", () => ({ useCreateDraft }));

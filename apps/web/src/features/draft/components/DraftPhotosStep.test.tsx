@@ -9,6 +9,9 @@ import type { Draft } from "@/features/draft/types";
 const { toast } = vi.hoisted(() => ({
   toast: { error: vi.fn() },
 }));
+const { showAutosaveIntroOnce } = vi.hoisted(() => ({
+  showAutosaveIntroOnce: vi.fn(),
+}));
 const { useRouter } = vi.hoisted(() => ({ useRouter: vi.fn() }));
 const { useDraftId } = vi.hoisted(() => ({ useDraftId: vi.fn() }));
 const { useDraft } = vi.hoisted(() => ({ useDraft: vi.fn() }));
@@ -41,6 +44,9 @@ vi.mock("@/features/draft/components/TemplateSwitcher", () => ({
   ),
 }));
 vi.mock("sonner", () => ({ toast }));
+vi.mock("@/features/draft/lib/showAutosaveIntroOnce", () => ({
+  showAutosaveIntroOnce,
+}));
 vi.mock("next/navigation", () => ({ useRouter }));
 vi.mock("@/features/draft/components/DraftIdProvider", () => ({ useDraftId }));
 vi.mock("@/features/draft/hooks/useRequireBasicInfo", () => ({
@@ -268,6 +274,26 @@ describe("DraftPhotosStep", () => {
     const call = uploadMutate.mock.calls[0][0];
     expect(call.label).toBeUndefined();
     expect(call.files).toEqual([file]);
+  });
+
+  it("사진을 올리면 자동 저장 안내를 띄운다", () => {
+    setup(createDraft([]), ["1"]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const input = screen
+      .getByRole("button", { name: "한꺼번에 올리기" })
+      .parentElement!.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    expect(showAutosaveIntroOnce).toHaveBeenCalled();
   });
 
   it("상단에 채운 사진 수와 전체 사진 수를 보여준다", () => {

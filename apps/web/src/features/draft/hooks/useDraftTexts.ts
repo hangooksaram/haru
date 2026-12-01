@@ -8,8 +8,10 @@ import { useDraft } from "@/features/draft/hooks/useDraft";
 import { useUpdateDraftTexts } from "@/features/draft/hooks/useUpdateDraftTexts";
 import { elementKey } from "@/features/draft/lib/elementKey";
 import { removeLineBreaks } from "@/features/draft/lib/removeLineBreaks";
+import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useTemplateTextElements } from "@/features/template/hooks/useTemplateTextElements";
+import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 
 import type { DraftStep, DraftTextInput } from "@/features/draft/types";
@@ -28,9 +30,13 @@ export function useDraftTexts(templateId: string) {
   const { data: elements, isLoading: isElementsLoading } =
     useTemplateTextElements(templateId);
   const { data: draft, isLoading: isDraftLoading } = useDraft(draftId ?? null);
-  const { mutateAsync: updateTexts } = useUpdateDraftTexts();
+  const { mutateAsync: updateTexts } = useUpdateDraftTexts(
+    draftId ?? undefined,
+  );
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [saveStatus, setSaveStatus] = useState<DraftTextSaveStatus>("idle");
+  // 입력할 때마다 올린다. 저장 결과는 그 사이 새 입력이 없을 때만 상태에 반영한다.
+  const editVersionRef = useRef(0);
   const [values, setValues] = useState<Record<string, string>>({});
   // 미리보기에는 입력을 마친(디바운스 저장된) 값만 반영한다. 매 타이핑마다 반영하지 않는다.
   const [debouncedValues, setDebouncedValues] = useState<
@@ -64,12 +70,13 @@ export function useDraftTexts(templateId: string) {
     setDebouncedValues(nextValues);
 
     if (!draftId) return;
+    const version = editVersionRef.current;
     setSaveStatus("saving");
     try {
       await updateTexts({ draftId, texts: payload, lastStep });
-      setSaveStatus("saved");
+      if (version === editVersionRef.current) setSaveStatus("saved");
     } catch (error) {
-      setSaveStatus("error");
+      if (version === editVersionRef.current) setSaveStatus("error");
       throw error;
     }
   }
@@ -99,6 +106,8 @@ export function useDraftTexts(templateId: string) {
     [textElements, debouncedValues],
   );
 
+  useBeforeUnloadWarning(saveStatus === "saving");
+
   const isLoading =
     !draftId || isElementsLoading || isDraftLoading || !elements;
 
@@ -109,7 +118,18 @@ export function useDraftTexts(templateId: string) {
   function changeValue(key: string, raw: string) {
     const next = { ...values, [key]: removeLineBreaks(raw) };
     setValues(next);
-    saveTexts(next);
+    if (!draftId) return;
+    // 디바운스 대기 중에도 저장 전이므로 바로 저장 중으로 표시한다.
+    editVersionRef.current += 1;
+    setSaveStatus("saving");
+    showAutosaveIntroOnce();
+    saveTexts.run(next);
+  }
+
+  // 정책: 저장에 실패하면 다시 시도 시 마지막 입력을 다시 저장한다.
+  function retrySave() {
+    saveTexts.cancel();
+    persistTexts(values).catch(() => {});
   }
 
   // 디바운스 대기 중인 입력도 이동 전에 저장한다.
@@ -117,6 +137,8 @@ export function useDraftTexts(templateId: string) {
   // 저장에 성공하면 true를 돌려준다. 성공하면 이동할 때까지 주 버튼을 잠근 채로 둔다.
   async function saveBeforeNext(nextStep: DraftStep): Promise<boolean> {
     setIsSubmitting(true);
+    // 같은 값을 화면을 벗어날 때 한 번 더 저장하지 않도록 대기 중인 자동 저장은 취소한다.
+    saveTexts.cancel();
     try {
       await persistTexts(values, nextStep);
     } catch {
@@ -136,6 +158,7 @@ export function useDraftTexts(templateId: string) {
     saveStatus,
     getValue,
     changeValue,
+    retrySave,
     saveBeforeNext,
     lastStep: draft?.lastStep,
   };

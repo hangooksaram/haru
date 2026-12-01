@@ -49,6 +49,7 @@ export function DraftBasicInfoStep({
     saveStatus,
     getValue,
     changeValue,
+    retrySave,
     saveBeforeNext,
     lastStep,
   } = useDraftTexts(templateId);
@@ -117,7 +118,9 @@ export function DraftBasicInfoStep({
           }
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isSubmitting}
-          saveStatus={<DraftSaveStatus status={saveStatus} />}
+          saveStatus={
+            <DraftSaveStatus status={saveStatus} onRetry={retrySave} />
+          }
         />
       </DraftEditorHeader>
 

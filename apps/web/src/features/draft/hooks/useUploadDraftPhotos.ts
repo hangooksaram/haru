@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { DRAFT_PHOTOS_BUCKET } from "@/features/draft/constants";
+import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { processPhotoFile } from "@/features/draft/lib/processPhotoFile";
 import { createClient } from "@/lib/supabase/client";
 
@@ -114,6 +115,7 @@ export function useUploadDraftPhotos(draftId: string) {
   const queryClient = useQueryClient();
 
   return useMutation({
+    scope: draftSaveScope(draftId, "photos"),
     mutationFn: async ({
       label,
       files,

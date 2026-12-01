@@ -2,6 +2,8 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
+
 import type { Draft } from "@/features/draft/types";
 
 type SwapDraftPhotosInput = {
@@ -14,6 +16,7 @@ export function useSwapDraftPhotos(draftId: string) {
   const queryKey = ["draft", draftId];
 
   return useMutation({
+    scope: draftSaveScope(draftId, "photos"),
     mutationFn: async ({ from, to }: SwapDraftPhotosInput) => {
       const response = await fetch(`/api/drafts/${draftId}/photos/swap`, {
         method: "PATCH",

@@ -26,8 +26,10 @@ import { useSwapDraftPhotos } from "@/features/draft/hooks/useSwapDraftPhotos";
 import { useUpdateDraftLastStep } from "@/features/draft/hooks/useUpdateDraftLastStep";
 import { useUploadDraftPhotos } from "@/features/draft/hooks/useUploadDraftPhotos";
 import { groupPhotoLabels } from "@/features/draft/lib/groupPhotoLabels";
+import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 import { useTemplatePhotoElements } from "@/features/template/hooks/useTemplatePhotoElements";
+import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
 
 import type { DraftPhotoGroup } from "@/features/draft/components/DraftPhotoGrid";
 import type { DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
@@ -75,6 +77,11 @@ export function DraftPhotosStep({
   const upload = useUploadDraftPhotos(draftId ?? "");
   const replace = useReplaceDraftPhoto(draftId ?? "");
   const swap = useSwapDraftPhotos(draftId ?? "");
+  const isPhotoSaving = [upload, replace, swap].some(
+    (mutation) => mutation.isPending,
+  );
+
+  useBeforeUnloadWarning(isPhotoSaving);
 
   const { activeElementName, selectElement } = useDraftPreviewContext();
 
@@ -167,6 +174,7 @@ export function DraftPhotosStep({
 
   function handleUpload(label: string | undefined, files: File[]) {
     setMessage(null);
+    showAutosaveIntroOnce();
     pendingUploadLabelsRef.current = [];
     upload.mutate(
       {
@@ -225,6 +233,7 @@ export function DraftPhotosStep({
 
   function handleReplace(photoId: string, file: File) {
     setMessage(null);
+    showAutosaveIntroOnce();
     setReplacingPhotoId(photoId);
     replace.mutate(
       { photoId, file },
@@ -246,6 +255,7 @@ export function DraftPhotosStep({
 
   function handleSwap(from: string, to: string) {
     setMessage(null);
+    showAutosaveIntroOnce();
     setBlurryLabels((prev) => {
       const next = new Set(prev);
       next.delete(from);
@@ -260,9 +270,9 @@ export function DraftPhotosStep({
   // 업로드·교체·순서 변경 중 가장 최근 요청의 결과를 보여준다.
   // 일부 사진만 실패한 업로드도 저장 완료로 보이면 안 되므로 실패로 본다.
   function getPhotoSaveStatus(): DraftTextSaveStatus {
-    const mutations = [upload, replace, swap];
-    if (mutations.some((mutation) => mutation.isPending)) return "saving";
+    if (isPhotoSaving) return "saving";
 
+    const mutations = [upload, replace, swap];
     const latest = mutations.reduce((a, b) =>
       b.submittedAt > a.submittedAt ? b : a,
     );
