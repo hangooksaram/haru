@@ -20,5 +20,6 @@ export type Template = {
   updatedAt: string | null;
   elements: TemplateElement[] | null;
   duration: number | null;
+  snapshotTime: number | null;
   summary: TemplateSummary | null;
 };

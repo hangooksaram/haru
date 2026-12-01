@@ -23,6 +23,7 @@ export type CreatomateTemplateDetail = CreatomateTemplate & {
     width: number;
     height: number;
     duration: number;
+    snapshot_time?: number;
     elements: CreatomateElement[];
   };
 };

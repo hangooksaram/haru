@@ -122,6 +122,7 @@ export function TemplateRow({ template }: { template: Template }) {
                   updatedAt: template.updatedAt,
                   elements: template.elements,
                   duration: template.duration,
+                  snapshotTime: template.snapshotTime,
                   summary: template.summary,
                 },
                 null,

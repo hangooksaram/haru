@@ -48,6 +48,7 @@ export async function importOrUpdateTemplate(
         updatedAt: new Date(detail.updated_at),
         elements,
         duration: detail.source.duration,
+        snapshotTime: detail.source.snapshot_time ?? null,
       },
       update: {
         name: detail.name,
@@ -55,6 +56,7 @@ export async function importOrUpdateTemplate(
         updatedAt: new Date(detail.updated_at),
         elements,
         duration: detail.source.duration,
+        snapshotTime: detail.source.snapshot_time ?? null,
       },
     });
 
