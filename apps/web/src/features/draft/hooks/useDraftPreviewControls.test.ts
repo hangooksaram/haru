@@ -1,7 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { useDraftPreview } from "./useDraftPreview";
+import { useDraftPreviewControls } from "./useDraftPreviewControls";
+import { useDraftPreviewInstance } from "./useDraftPreviewInstance";
 
 import type { DraftPhoto, DraftSavedText } from "@/features/draft/types";
 
@@ -71,8 +72,13 @@ async function setupReady(
   initialTexts: DraftSavedText[] = [],
 ) {
   const { result, rerender } = renderHook(
-    (props: { photos: DraftPhoto[]; texts: DraftSavedText[] }) =>
-      useDraftPreview({ templateId: "template-1", ...props }),
+    (props: { photos: DraftPhoto[]; texts: DraftSavedText[] }) => {
+      const instance = useDraftPreviewInstance({
+        templateId: "template-1",
+        ...props,
+      });
+      return { ...instance, ...useDraftPreviewControls(instance) };
+    },
     { initialProps: { photos: initialPhotos, texts: initialTexts } },
   );
 
@@ -93,7 +99,7 @@ async function setupReady(
   return { result, rerender, preview };
 }
 
-describe("useDraftPreview", () => {
+describe("useDraftPreviewControls", () => {
   beforeEach(() => {
     instances.length = 0;
   });
@@ -105,17 +111,16 @@ describe("useDraftPreview", () => {
       result.current.selectElement("상호명");
     });
 
-    expect(preview.setTime).toHaveBeenCalledWith(
-      ELEMENT.globalTime + 1,
-    );
+    expect(preview.setTime).toHaveBeenCalledWith(ELEMENT.globalTime + 1);
     expect(preview.pause).toHaveBeenCalled();
     expect(preview.play).not.toHaveBeenCalled();
   });
 
   it("사진·텍스트가 반영되면 해당 요소의 프레임으로 이동해 멈추고, 자동 재생하지 않는다", async () => {
-    const { rerender, preview } = await setupReady([], [
-      { name: "상호명", text: "기존" },
-    ]);
+    const { rerender, preview } = await setupReady(
+      [],
+      [{ name: "상호명", text: "기존" }],
+    );
 
     rerender({ photos: [], texts: [{ name: "상호명", text: "철수" }] });
     await flush();

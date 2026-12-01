@@ -1,7 +1,7 @@
 "use client";
 
 import { DraftPreviewFrame } from "@/features/draft/components/DraftPreviewFrame";
-import { useDraftPreview } from "@/features/draft/hooks/useDraftPreview";
+import { useDraftPreviewInstance } from "@/features/draft/hooks/useDraftPreviewInstance";
 
 import type { DraftPhoto, DraftSavedText } from "@/features/draft/types";
 
@@ -12,12 +12,13 @@ type Props = {
 };
 
 export function DraftVideoPreview({ templateId, photos, texts }: Props) {
-  const { containerRef, isLoading, isBuffering, error } = useDraftPreview({
-    templateId,
-    photos,
-    texts,
-    autoplay: true,
-  });
+  const { containerRef, isLoading, isBuffering, error } =
+    useDraftPreviewInstance({
+      templateId,
+      photos,
+      texts,
+      autoplay: true,
+    });
 
   return (
     <DraftPreviewFrame

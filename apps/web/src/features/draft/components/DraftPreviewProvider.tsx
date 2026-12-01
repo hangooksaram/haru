@@ -10,7 +10,8 @@ import {
 
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { useDraft } from "@/features/draft/hooks/useDraft";
-import { useDraftPreview } from "@/features/draft/hooks/useDraftPreview";
+import { useDraftPreviewControls } from "@/features/draft/hooks/useDraftPreviewControls";
+import { useDraftPreviewInstance } from "@/features/draft/hooks/useDraftPreviewInstance";
 
 import type { DraftPreviewSegment } from "@/features/draft/components/DraftPreviewPanel";
 import type { DraftPhoto, DraftSavedText } from "@/features/draft/types";
@@ -19,13 +20,17 @@ const EMPTY_PHOTOS: DraftPhoto[] = [];
 const EMPTY_TEXTS: DraftSavedText[] = [];
 const EMPTY_SEGMENTS: DraftPreviewSegment[] = [];
 
-type DraftPreviewContextValue = ReturnType<typeof useDraftPreview> & {
-  segments: DraftPreviewSegment[];
-  isCollapsed: boolean;
-  setIsCollapsed: (collapsed: boolean) => void;
-  setSegments: (segments: DraftPreviewSegment[]) => void;
-  setTextsOverride: (texts: DraftSavedText[] | null) => void;
-};
+type DraftPreviewContextValue = Pick<
+  ReturnType<typeof useDraftPreviewInstance>,
+  "containerRef" | "isLoading" | "isBuffering" | "error"
+> &
+  ReturnType<typeof useDraftPreviewControls> & {
+    segments: DraftPreviewSegment[];
+    isCollapsed: boolean;
+    setIsCollapsed: (collapsed: boolean) => void;
+    setSegments: (segments: DraftPreviewSegment[]) => void;
+    setTextsOverride: (texts: DraftSavedText[] | null) => void;
+  };
 
 const DraftPreviewContext = createContext<DraftPreviewContextValue | null>(
   null,
@@ -61,14 +66,19 @@ export function DraftPreviewProvider({ templateId, children }: ProviderProps) {
     setSegmentsState((prev) => (isSameSegments(prev, next) ? prev : next));
   }, []);
 
-  const preview = useDraftPreview({
+  const instance = useDraftPreviewInstance({
     templateId,
     photos: draft?.photos ?? EMPTY_PHOTOS,
     texts: textsOverride ?? draft?.texts ?? EMPTY_TEXTS,
   });
+  const controls = useDraftPreviewControls(instance);
 
   const value: DraftPreviewContextValue = {
-    ...preview,
+    containerRef: instance.containerRef,
+    isLoading: instance.isLoading,
+    isBuffering: instance.isBuffering,
+    error: instance.error,
+    ...controls,
     segments,
     isCollapsed,
     setIsCollapsed,
