@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+
+import { cn } from "@/lib/utils";
 
 import type { Template } from "@/features/template/types";
 
@@ -23,10 +25,14 @@ const PREVIEW_PLAYBACK_RATE = 8;
 export function TemplateVideoCard({ template, videoSrc }: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playPromiseRef = useRef<Promise<void> | null>(null);
+  // 영상이 실제로 재생 중일 때만 썸네일을 가린다. 로딩 중에는 썸네일을 유지해 빈 화면이 보이지 않게 한다.
+  const [isPlaying, setIsPlaying] = useState(false);
 
   function handlePreviewStart() {
     const video = videoRef.current;
     if (!video) return;
+    // 썸네일이 있으면 처음으로 되감기를 재생 직전에 한다. 썸네일이 덮고 있을 때라 되감는 장면이 보이지 않는다.
+    if (template.thumbnailUrl) video.currentTime = 0;
     video.playbackRate = PREVIEW_PLAYBACK_RATE;
     playPromiseRef.current = video.play().catch(() => {});
   }
@@ -36,7 +42,8 @@ export function TemplateVideoCard({ template, videoSrc }: Props) {
     if (!video) return;
     Promise.resolve(playPromiseRef.current).then(() => {
       video.pause();
-      video.currentTime = 0;
+      // 썸네일이 페이드인하는 동안 되감으면 화면이 튀어 보이므로, 썸네일이 없을 때만 바로 되감는다.
+      if (!template.thumbnailUrl) video.currentTime = 0;
     });
   }
 
@@ -57,8 +64,22 @@ export function TemplateVideoCard({ template, videoSrc }: Props) {
           loop
           playsInline
           preload="metadata"
+          onPlaying={() => setIsPlaying(true)}
+          onPause={() => setIsPlaying(false)}
           className="size-full object-cover"
         />
+        {template.thumbnailUrl && (
+          // 미리보기가 끝나면(일시정지) 썸네일을 다시 보여준다. 썸네일 ↔ 미리보기는 페이드로 전환한다.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={template.thumbnailUrl}
+            alt=""
+            className={cn(
+              "pointer-events-none absolute inset-0 size-full object-cover transition-opacity duration-300 motion-reduce:transition-none",
+              isPlaying ? "opacity-0" : "opacity-100",
+            )}
+          />
+        )}
       </div>
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold">{template.name}</span>
