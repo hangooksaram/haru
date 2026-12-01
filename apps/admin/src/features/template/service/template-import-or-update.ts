@@ -1,11 +1,14 @@
 import { prisma } from "@haru/db";
 
 import { getCreatomateTemplate } from "@/lib/creatomate";
-import { extractTemplateElements } from "@/features/template/service/extract-template-elements";
+import {
+  extractTemplateElements,
+  InvalidTemplateElementError,
+} from "@/features/template/service/extract-template-elements";
 
 export type ImportResult =
   | { success: true; id: string; result: "imported" | "updated" }
-  | { success: false; step: "fetch" | "save"; message: string };
+  | { success: false; step: "fetch" | "validate" | "save"; message: string };
 
 export async function importOrUpdateTemplate(
   id: string,
@@ -30,13 +33,19 @@ export async function importOrUpdateTemplate(
     };
   }
 
+  let elements;
+  try {
+    elements = extractTemplateElements(detail.source.elements);
+  } catch (error) {
+    if (!(error instanceof InvalidTemplateElementError)) throw error;
+    return { success: false, step: "validate", message: error.message };
+  }
+
   try {
     const existing = await prisma.template.findUnique({
       where: { id },
       select: { id: true },
     });
-
-    const elements = extractTemplateElements(detail.source.elements);
 
     await prisma.template.upsert({
       where: { id },
