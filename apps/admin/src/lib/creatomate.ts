@@ -1,4 +1,4 @@
-const CREATOMATE_API_URL = "https://api.creatomate.com/v1";
+const CREATOMATE_API_URL = "https://api.creatomate.com";
 
 export type CreatomateTemplate = {
   id: string;
@@ -44,7 +44,10 @@ async function requestCreatomate(
 
   return fetch(`${CREATOMATE_API_URL}${path}`, {
     ...init,
-    headers: { Authorization: `Bearer ${apiKey}` },
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      "Content-Type": "application/json",
+    },
   } as RequestInit);
 }
 
@@ -52,7 +55,7 @@ async function requestCreatomate(
 export const CREATOMATE_TEMPLATES_CACHE_TAG = "creatomate-templates";
 
 export async function getCreatomateTemplates(): Promise<CreatomateTemplate[]> {
-  const response = await requestCreatomate("/templates", {
+  const response = await requestCreatomate("/v1/templates", {
     next: { revalidate: 3600, tags: [CREATOMATE_TEMPLATES_CACHE_TAG] },
   });
 
@@ -69,7 +72,7 @@ export async function getCreatomateTemplate(
   id: string,
 ): Promise<CreatomateTemplateDetail | null> {
   const response = await requestCreatomate(
-    `/templates/${encodeURIComponent(id)}`,
+    `/v1/templates/${encodeURIComponent(id)}`,
     { cache: "no-store" },
   );
 
@@ -83,4 +86,48 @@ export async function getCreatomateTemplate(
   }
 
   return (await response.json()) as CreatomateTemplateDetail;
+}
+
+// render 객체 중 사용하는 필드. status: planned | waiting | transcribing | rendering | succeeded | failed
+export type CreatomateRender = {
+  id: string;
+  status: string;
+  url?: string;
+  error_message?: string;
+};
+
+// template_id 없이 RenderScript(source)를 그대로 보내 렌더를 요청한다. 즉시 202와 status: planned를 돌려준다.
+export async function requestCreatomateSourceRender(
+  source: Record<string, unknown>,
+): Promise<CreatomateRender> {
+  const response = await requestCreatomate("/v2/renders", {
+    method: "POST",
+    body: JSON.stringify(source),
+    cache: "no-store",
+  });
+
+  if (!response.ok) {
+    throw new Error(
+      `Creatomate 렌더 요청 실패: ${response.status} ${await response.text()}`,
+    );
+  }
+
+  return (await response.json()) as CreatomateRender;
+}
+
+export async function getCreatomateRender(
+  renderId: string,
+): Promise<CreatomateRender> {
+  const response = await requestCreatomate(
+    `/v2/renders/${encodeURIComponent(renderId)}`,
+    { cache: "no-store" },
+  );
+
+  if (!response.ok) {
+    throw new Error(
+      `Creatomate 렌더 조회 실패: ${response.status} ${await response.text()}`,
+    );
+  }
+
+  return (await response.json()) as CreatomateRender;
 }

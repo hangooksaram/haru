@@ -9,6 +9,7 @@ import { ImportActionButton } from "@/features/template/components/ImportActionB
 import { TemplateActiveToggle } from "@/features/template/components/TemplateActiveToggle";
 import { TemplatePriceInput } from "@/features/template/components/TemplatePriceInput";
 import { TemplateSummaryInput } from "@/features/template/components/TemplateSummaryInput";
+import { ThumbnailRefreshButton } from "@/features/template/components/ThumbnailRefreshButton";
 import type { Template } from "@/features/template/types";
 
 const STATUS_LABEL: Record<Template["status"], string> = {
@@ -107,6 +108,12 @@ export function TemplateRow({ template }: { template: Template }) {
               <ImportActionButton
                 templateId={template.id}
                 mode={template.status === "not_imported" ? "import" : "update"}
+              />
+            ) : null}
+            {canExpand ? (
+              <ThumbnailRefreshButton
+                templateId={template.id}
+                snapshotTime={template.snapshotTime}
               />
             ) : null}
           </div>
