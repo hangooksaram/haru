@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { HeroSlide } from "@/components/video-slides";
+import { useHeroScrollJump } from "@/hooks/useHeroScrollJump";
 import { CONTAINER_INSET_LEFT, CONTAINER_INSET_RIGHT } from "@/lib/layout";
 import { HERO_TITLE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
@@ -19,6 +20,9 @@ export function DesktopHeroVideo({ slides }: Props) {
   const [idx, setIdx] = useState(0);
   const [muted, setMuted] = useState(true);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const heroRef = useRef<HTMLDivElement | null>(null);
+
+  useHeroScrollJump(heroRef);
 
   useEffect(() => {
     if (videoRef.current) {
@@ -37,7 +41,10 @@ export function DesktopHeroVideo({ slides }: Props) {
   const current = slides[idx];
 
   return (
-    <div className="home-hero-video relative -mt-16 hidden bg-ink h-190 w-full overflow-hidden text-white/70 sm:block">
+    <div
+      ref={heroRef}
+      className="home-hero-video relative -mt-16 hidden bg-ink h-svh w-full overflow-hidden text-white/70 sm:block"
+    >
       {/* 등장 애니메이션의 키프레임·지연 값은 디자인 시스템 허용 예외(3)다.
           지연은 클래스로 주므로 animation 축약형 대신 개별 속성을 써서 지연을 덮어쓰지 않는다. */}
       <style>{`
