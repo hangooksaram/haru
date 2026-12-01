@@ -10,6 +10,7 @@ const baseOrder: PurchasedOrderVideo = {
   id: "order-1",
   templateId: "template-1",
   templateName: "프로포즈",
+  templateThumbnailUrl: null,
   purchasedAt: new Date("2026-11-01"),
   videoStatus: "succeeded",
   videoUrl: "https://example.com/video.mp4",

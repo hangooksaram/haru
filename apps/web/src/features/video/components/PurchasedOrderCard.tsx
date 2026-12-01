@@ -44,7 +44,10 @@ export function PurchasedOrderCard({ order }: Props) {
           onClick={() => setIsPlaying(true)}
           className="text-left disabled:cursor-not-allowed"
         >
-          <VideoThumbnail templateId={order.templateId}>
+          <VideoThumbnail
+            templateId={order.templateId}
+            thumbnailUrl={order.templateThumbnailUrl}
+          >
             {!videoUrl && (
               <span className="bg-background/85 text-foreground m-3.5 rounded-full px-2.5 py-1 text-xs font-medium">
                 {getVideoStatusLabel(order.videoStatus)}

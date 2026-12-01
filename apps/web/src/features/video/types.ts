@@ -4,6 +4,7 @@ export type EditingDraftVideo = {
   id: string;
   templateId: string;
   templateName: string;
+  templateThumbnailUrl: string | null;
   updatedAt: Date;
   resumeStep: DraftStep;
 };
@@ -12,6 +13,7 @@ export type PendingOrderVideo = {
   id: string;
   templateId: string;
   templateName: string;
+  templateThumbnailUrl: string | null;
   updatedAt: Date;
 };
 
@@ -19,6 +21,7 @@ export type PurchasedOrderVideo = {
   id: string;
   templateId: string;
   templateName: string;
+  templateThumbnailUrl: string | null;
   purchasedAt: Date;
 } & OrderVideoState;
 

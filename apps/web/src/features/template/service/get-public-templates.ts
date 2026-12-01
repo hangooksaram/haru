@@ -1,5 +1,6 @@
 import { prisma } from "@haru/db";
 
+import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
 import { countPhotoElements } from "@/features/template/lib/countPhotoElements";
 import type { Template, TemplateSummary } from "@/features/template/types";
 
@@ -16,6 +17,8 @@ export async function getPublicTemplates(): Promise<Template[]> {
       duration: true,
       elements: true,
       summary: true,
+      thumbnailStoragePath: true,
+      thumbnailUpdatedAt: true,
     },
   });
 
@@ -27,5 +30,6 @@ export async function getPublicTemplates(): Promise<Template[]> {
     duration: template.duration,
     photoCount: countPhotoElements(template.elements),
     summary: template.summary as TemplateSummary | null,
+    thumbnailUrl: buildTemplateThumbnailUrl(template),
   }));
 }

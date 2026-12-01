@@ -14,7 +14,10 @@ type Props = {
 export function PendingOrderCard({ order }: Props) {
   return (
     <div className="flex flex-col gap-2.5">
-      <VideoThumbnail templateId={order.templateId} />
+      <VideoThumbnail
+        templateId={order.templateId}
+        thumbnailUrl={order.templateThumbnailUrl}
+      />
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold">{order.templateName}</span>
         <span className="text-muted-foreground text-xs">

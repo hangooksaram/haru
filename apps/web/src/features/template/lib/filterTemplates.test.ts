@@ -13,6 +13,7 @@ function createTemplate(override: Partial<Template>): Template {
     duration: 30,
     photoCount: 5,
     summary: null,
+    thumbnailUrl: null,
     ...override,
   };
 }

@@ -32,7 +32,10 @@ export function EditingDraftCard({ draft }: Props) {
       onClick={handleClick}
       className="group flex flex-col gap-2.5 text-left"
     >
-      <VideoThumbnail templateId={draft.templateId} />
+      <VideoThumbnail
+        templateId={draft.templateId}
+        thumbnailUrl={draft.templateThumbnailUrl}
+      />
       <div className="flex flex-col gap-0.5">
         <span className="text-sm font-semibold">{draft.templateName}</span>
         <span className="text-muted-foreground text-xs">

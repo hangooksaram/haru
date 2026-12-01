@@ -18,6 +18,7 @@ const draft = {
   id: "draft-1",
   templateId: "template-1",
   templateName: "프로포즈",
+  templateThumbnailUrl: null,
   updatedAt: new Date("2026-11-01"),
   resumeStep: "subtitle" as const,
 };

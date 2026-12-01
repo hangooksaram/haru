@@ -1,6 +1,7 @@
 import { prisma } from "@haru/db";
 
 import { TemplateNotFoundError } from "@/features/draft/errors";
+import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
 import { countPhotoElements } from "@/features/template/lib/countPhotoElements";
 import { resolveTemplateSummary } from "@/features/template/lib/resolveTemplateSummary";
 
@@ -25,6 +26,8 @@ export async function getPublicTemplate(
       duration: true,
       elements: true,
       summary: true,
+      thumbnailStoragePath: true,
+      thumbnailUpdatedAt: true,
     },
   });
 
@@ -41,5 +44,6 @@ export async function getPublicTemplate(
       template.summary as TemplateSummary | null,
       lang,
     ),
+    thumbnailUrl: buildTemplateThumbnailUrl(template),
   };
 }

@@ -1,4 +1,4 @@
-// 썸네일이 API에 없어서, id로 배경색 클래스를 정해 placeholder로 사용한다.
+// 썸네일이 없는 템플릿은 id로 배경색 클래스를 정해 placeholder로 사용한다.
 const PLACEHOLDER_BG_CLASSES = [
   "bg-sky-100",
   "bg-pink-100",

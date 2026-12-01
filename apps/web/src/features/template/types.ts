@@ -11,6 +11,7 @@ export type Template = {
   duration: number;
   photoCount: number;
   summary: TemplateSummary | null;
+  thumbnailUrl: string | null;
 };
 
 export type TemplateTextElementType = "기본정보" | "자막";

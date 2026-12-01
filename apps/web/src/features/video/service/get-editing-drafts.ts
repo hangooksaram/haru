@@ -1,5 +1,6 @@
 import { prisma } from "@haru/db";
 
+import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
 import { resolveDraftResumeStep } from "@/features/draft/lib/resolveDraftResumeStep";
 
 import type { DraftSavedText } from "@/features/draft/types";
@@ -12,7 +13,14 @@ export async function getEditingDrafts(
     where: { userId, status: "editing", deletedAt: null },
     orderBy: { updatedAt: "desc" },
     include: {
-      template: { select: { name: true, elements: true } },
+      template: {
+        select: {
+          name: true,
+          elements: true,
+          thumbnailStoragePath: true,
+          thumbnailUpdatedAt: true,
+        },
+      },
       photos: { select: { name: true } },
     },
   });
@@ -21,6 +29,7 @@ export async function getEditingDrafts(
     id: draft.id,
     templateId: draft.templateId,
     templateName: draft.template.name,
+    templateThumbnailUrl: buildTemplateThumbnailUrl(draft.template),
     updatedAt: draft.updatedAt,
     resumeStep: resolveDraftResumeStep({
       lastStep: draft.lastStep,
