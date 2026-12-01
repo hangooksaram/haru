@@ -83,7 +83,7 @@ function setup({
   useTemplateTextElements.mockReturnValue({
     data: [
       { type: "기본정보", name: "상호명", text: "하루" },
-      { type: "자막", name: "1", text: "첫 장면" },
+      { type: "자막", name: "1", text: "첫 장면", maxLength: 5 },
     ],
     isLoading: false,
   });
@@ -146,6 +146,40 @@ describe("DraftSubtitleStep", () => {
         { type: "자막", name: "1", text: "안녕" },
       ],
     });
+  });
+
+  it("최대 글자 수에 도달하면 더 입력할 수 없다", async () => {
+    setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+    await user.type(screen.getByPlaceholderText("첫 장면"), "가나다라마바");
+
+    expect(screen.getByPlaceholderText("첫 장면")).toHaveValue("가나다라마");
+  });
+
+  it("붙여넣기로 최대 글자 수를 넘으면 넘는 부분을 잘라낸다", async () => {
+    setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+    await user.click(screen.getByPlaceholderText("첫 장면"));
+    await user.paste("안녕하세요 반가워요");
+
+    expect(screen.getByPlaceholderText("첫 장면")).toHaveValue("안녕하세요 ");
+  });
+
+  it("자막 입력창에 현재 글자 수와 최대 글자 수를 보여준다", async () => {
+    setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+    expect(screen.getByText("0/5")).toBeInTheDocument();
+
+    await user.type(screen.getByPlaceholderText("첫 장면"), " 안 녕 ");
+
+    // 글자 수는 공백을 빼고 센다.
+    expect(screen.getByText("2/5")).toBeInTheDocument();
   });
 
   it("시안이 없으면 시안을 만들지 않고 입력창도 보여주지 않는다", async () => {

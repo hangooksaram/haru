@@ -10,6 +10,7 @@ import { elementKey } from "@/features/draft/lib/elementKey";
 import { removeLineBreaks } from "@/features/draft/lib/removeLineBreaks";
 import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
+import { truncateToMaxLength } from "@/features/draft/lib/truncateToMaxLength";
 import { useTemplateTextElements } from "@/features/template/hooks/useTemplateTextElements";
 import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
@@ -22,6 +23,25 @@ const EMPTY_BASIC_INFO_PREVIEW_TEXT = " ";
 const EMPTY_TEXT_ELEMENTS: TemplateTextElement[] = [];
 
 export type DraftTextSaveStatus = "idle" | "saving" | "saved" | "error";
+
+function findMaxLength(
+  elements: TemplateTextElement[],
+  key: string,
+): number | undefined {
+  return elements.find((element) => elementKey(element) === key)?.maxLength;
+}
+
+// 입력값 검증: 줄바꿈은 공백으로 바꾸고, 최대 글자 수를 넘는 부분은 잘라낸다.
+// 한글 조합 중에는 잘라내지 않고 조합이 끝난 뒤에 잘라낸다.
+function sanitizeText(
+  raw: string,
+  maxLength: number | undefined,
+  isComposing = false,
+): string {
+  const text = removeLineBreaks(raw);
+  if (isComposing || maxLength === undefined) return text;
+  return truncateToMaxLength(text, maxLength);
+}
 
 // 기본정보·자막 입력 화면이 함께 쓰는 입력값 관리 훅이다.
 // 입력값 상태, 서버에 저장된 값 복원, 자동 저장을 맡는다. 시안은 만들지 않는다.
@@ -46,15 +66,19 @@ export function useDraftTexts(templateId: string) {
   const textElements = elements ?? EMPTY_TEXT_ELEMENTS;
 
   useEffect(() => {
-    if (!draftId || !draft || hydratedDraftId.current === draftId) return;
+    if (!draftId || !draft || !elements) return;
+    if (hydratedDraftId.current === draftId) return;
     hydratedDraftId.current = draftId;
     // 템플릿의 텍스트 요소가 바뀌었을 수 있으므로 복원한 값도 입력 검증을 거친다.
     const restored = Object.fromEntries(
-      draft.texts.map(({ name, text }) => [name, removeLineBreaks(text)]),
+      draft.texts.map(({ name, text }) => [
+        name,
+        sanitizeText(text, findMaxLength(elements, name)),
+      ]),
     );
     setValues(restored);
     setDebouncedValues(restored);
-  }, [draftId, draft]);
+  }, [draftId, draft, elements]);
 
   async function persistTexts(
     nextValues: Record<string, string>,
@@ -115,8 +139,15 @@ export function useDraftTexts(templateId: string) {
     return values[elementKey(element)] ?? "";
   }
 
-  function changeValue(key: string, raw: string) {
-    const next = { ...values, [key]: removeLineBreaks(raw) };
+  function changeValue(key: string, raw: string, isComposing = false) {
+    const text = sanitizeText(
+      raw,
+      findMaxLength(textElements, key),
+      isComposing,
+    );
+    // 조합이 끝난 뒤 다시 검증할 때 값이 그대로면 저장하지 않는다.
+    if (text === values[key]) return;
+    const next = { ...values, [key]: text };
     setValues(next);
     if (!draftId) return;
     // 디바운스 대기 중에도 저장 전이므로 바로 저장 중으로 표시한다.

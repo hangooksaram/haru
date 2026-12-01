@@ -8,6 +8,7 @@ import type {
 type ResolvedDraftTextElement = {
   name: string;
   type: TemplateTextElementType;
+  maxLength?: number;
 };
 
 function normalizeType(type: string): TemplateTextElementType | null {
@@ -27,10 +28,14 @@ export function resolveDraftTextElement(
   const normalizedType = normalizeType(type);
   if (!normalizedType) return null;
 
-  const exists = templateTextElements.some(
+  const matched = templateTextElements.find(
     (element) => element.type === normalizedType && element.name === name,
   );
-  if (!exists) return null;
+  if (!matched) return null;
 
-  return { name: elementKey({ type: normalizedType, name }), type: normalizedType };
+  return {
+    name: elementKey({ type: normalizedType, name }),
+    type: normalizedType,
+    maxLength: matched.maxLength,
+  };
 }

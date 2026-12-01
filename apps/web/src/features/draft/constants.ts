@@ -32,3 +32,8 @@ export const DRAFT_STEP_SEGMENTS: Record<DraftStep, string> = {
   subtitle: "subtitle",
   payment: "payment",
 };
+
+// 공백 = 유니코드 공백 문자(스페이스·탭·줄바꿈·전각 공백 등, \s로 커버)
+// + 화면에 보이지 않는 문자(제로폭 공백, 한글 채움 문자).
+// trim()은 제로폭 공백·한글 채움 문자를 지우지 않으므로 직접 정의한다. 정규식 문자 클래스 안에 넣어 쓴다.
+export const BLANK_CHARS = "\\s\\u200b\\u115f\\u1160\\u3164\\uffa0";

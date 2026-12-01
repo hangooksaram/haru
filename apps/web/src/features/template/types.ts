@@ -20,6 +20,8 @@ export type TemplateTextElement = {
   type: TemplateTextElementType;
   name: string;
   text: string;
+  // 자막만 있다. 템플릿 가져오기 때 저장한 최대 글자 수
+  maxLength?: number;
 };
 
 export type TemplateLang = "ko" | "en";

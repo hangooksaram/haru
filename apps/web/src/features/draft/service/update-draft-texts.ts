@@ -6,6 +6,8 @@ import {
   InvalidDraftTextError,
 } from "@/features/draft/errors";
 import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
+import { collapseBlankText } from "@/features/draft/lib/collapseBlankText";
+import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
 import { resolveDraftTextElement } from "@/features/draft/lib/resolveDraftTextElement";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
@@ -44,13 +46,22 @@ export async function updateDraftTexts(
       throw new InvalidDraftTextError("시안 템플릿에 없는 텍스트 요소입니다.");
     }
 
+    if (
+      matched.maxLength !== undefined &&
+      countNonBlankChars(item.text) > matched.maxLength
+    ) {
+      throw new InvalidDraftTextError(
+        `자막은 최대 ${matched.maxLength}자까지 입력할 수 있습니다.`,
+      );
+    }
+
     const trimmed = trimBlankText(item.text);
 
     if (matched.type === "기본정보" && trimmed === "") {
       throw new InvalidDraftTextError("기본정보는 빈 값으로 저장할 수 없습니다.");
     }
 
-    return { name: matched.name, text: trimmed };
+    return { name: matched.name, text: collapseBlankText(trimmed) };
   });
 
   await prisma.draft.update({

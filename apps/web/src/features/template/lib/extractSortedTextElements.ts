@@ -9,12 +9,23 @@ function isSubtitlePrefix(prefix: string): boolean {
 function toSubtitleElement(
   name: string,
   text: string,
+  maxLength: unknown,
 ): TemplateTextElement | null {
   const separatorIndex = name.indexOf("_");
   if (separatorIndex === -1) return null;
   if (!isSubtitlePrefix(name.slice(0, separatorIndex))) return null;
 
-  return { type: "자막", name: name.slice(separatorIndex + 1), text };
+  return {
+    type: "자막",
+    name: name.slice(separatorIndex + 1),
+    text,
+    ...(typeof maxLength === "number" ? { maxLength } : {}),
+  };
+}
+
+// 자막 name은 "번호*최대 글자 수" 형식이므로 * 앞의 번호로 정렬한다.
+function subtitleNumber(name: string): number {
+  return Number(name.split("*")[0]);
 }
 
 function toBasicInfoElements(text: string): TemplateTextElement[] {
@@ -28,17 +39,18 @@ function toBasicInfoElements(text: string): TemplateTextElement[] {
 function toTextElements(element: unknown): TemplateTextElement[] {
   if (typeof element !== "object" || element === null) return [];
 
-  const { type, name, text } = element as {
+  const { type, name, text, maxLength } = element as {
     type?: unknown;
     name?: unknown;
     text?: unknown;
+    maxLength?: unknown;
   };
 
   if (type !== "text" || typeof name !== "string" || typeof text !== "string") {
     return [];
   }
 
-  const subtitle = toSubtitleElement(name, text);
+  const subtitle = toSubtitleElement(name, text, maxLength);
   if (subtitle) return [subtitle];
 
   return toBasicInfoElements(text);
@@ -64,7 +76,7 @@ function sortSubtitles(elements: TemplateTextElement[]): TemplateTextElement[] {
     .filter((index) => result[index].type === "자막");
   const sortedSubtitles = subtitleIndexes
     .map((index) => result[index])
-    .sort((a, b) => Number(a.name) - Number(b.name));
+    .sort((a, b) => subtitleNumber(a.name) - subtitleNumber(b.name));
 
   subtitleIndexes.forEach((index, i) => {
     result[index] = sortedSubtitles[i];

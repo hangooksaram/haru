@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DraftPreviewFrame } from "@/features/draft/components/DraftPreviewFrame";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
+import { removeMaxLengthMark } from "@/features/draft/lib/removeMaxLengthMark";
 import { cn } from "@/lib/utils";
 
 import type { Ref } from "react";
@@ -104,7 +105,7 @@ export function DraftPreviewPanel({
                 {activeIndex + 1} / {segments.length}
               </Badge>
               <span className="truncate text-base font-medium">
-                {removeHyphens(activeSegment.name)}
+                {removeHyphens(removeMaxLengthMark(activeSegment.name))}
               </span>
             </div>
           ) : (

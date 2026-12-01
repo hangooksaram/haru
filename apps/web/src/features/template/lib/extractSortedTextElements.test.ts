@@ -60,6 +60,26 @@ describe("extractSortedTextElements", () => {
     ]);
   });
 
+  it("자막은 저장된 maxLength를 그대로 쓰고, * 앞의 번호로 정렬한다", () => {
+    const elements = [
+      { type: "text", name: "자막_10*5", text: "", maxLength: 5 },
+      { type: "text", name: "자막_02*23", text: "", maxLength: 23 },
+    ];
+
+    expect(extractSortedTextElements(elements)).toEqual([
+      { type: "자막", name: "02*23", text: "", maxLength: 23 },
+      { type: "자막", name: "10*5", text: "", maxLength: 5 },
+    ]);
+  });
+
+  it("기본정보는 최대 글자 수 제한을 두지 않는다", () => {
+    const elements = [{ type: "text", name: "Title", text: "{{신랑}}" }];
+
+    expect(extractSortedTextElements(elements)[0]).not.toHaveProperty(
+      "maxLength",
+    );
+  });
+
   it("type이 text가 아닌 요소는 제외한다", () => {
     const elements = [
       { type: "image", name: "사진", source: "{{사진}}" },
