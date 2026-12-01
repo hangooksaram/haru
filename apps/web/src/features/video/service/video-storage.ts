@@ -41,7 +41,7 @@ export async function uploadVideoFile({
 }: UploadVideoFileParams): Promise<void> {
   await getClient().send(
     new PutObjectCommand({
-      Bucket: process.env.R2_BUCKET,
+      Bucket: process.env.R2_VIDEO_BUCKET,
       Key: path,
       Body: body,
       ContentType: contentType,
@@ -53,7 +53,7 @@ export async function uploadVideoFile({
 export async function getVideoFileSignedUrl(path: string): Promise<string> {
   return getSignedUrl(
     getClient(),
-    new GetObjectCommand({ Bucket: process.env.R2_BUCKET, Key: path }),
+    new GetObjectCommand({ Bucket: process.env.R2_VIDEO_BUCKET, Key: path }),
     { expiresIn: SIGNED_URL_EXPIRES_IN_SECONDS },
   );
 }
