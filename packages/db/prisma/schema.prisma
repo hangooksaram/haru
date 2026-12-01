@@ -20,6 +20,8 @@ model Template {
   updatedAt DateTime @map("updated_at") @db.Timestamptz(6)
   elements  Json
   duration  Float
+  // 외부 값 그대로 (source.snapshot_time). 영상 길이를 넘어도 보정하지 않는다
+  snapshotTime Float? @map("snapshot_time")
 
   // 가져오기 기능은 이 4개 필드를 채우지 않는다 (별도 "템플릿 공개 관리" / "템플릿 소개 관리" 기능 담당).
   price     Int?
