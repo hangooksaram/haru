@@ -148,6 +148,16 @@ describe("DraftSubtitleStep", () => {
     });
   });
 
+  it("입력하지 않은 자막은 기본 문구가 적용된다는 안내 문구를 보여준다", () => {
+    setup();
+
+    render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+
+    expect(
+      screen.getByText("입력하지 않은 자막은 기본 문구가 적용됩니다"),
+    ).toBeInTheDocument();
+  });
+
   it("최대 글자 수에 도달하면 더 입력할 수 없다", async () => {
     setup();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });

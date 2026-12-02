@@ -1,6 +1,6 @@
 "use client";
 
-import { Eye } from "lucide-react";
+import { Eye, Info } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
@@ -111,6 +111,10 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
           description="장면마다 보여줄 문구를 입력해 주세요"
           progress={{ filled: filledCount, total: subtitleElements.length }}
         />
+        <p className="bg-muted text-foreground mt-3 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium">
+          <Info className="text-primary size-4 shrink-0" />
+          입력하지 않은 자막은 기본 문구가 적용됩니다
+        </p>
 
         <section className="mt-8 flex flex-col gap-4">
           {subtitleElements.map((element) => (
