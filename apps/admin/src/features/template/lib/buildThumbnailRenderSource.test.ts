@@ -20,4 +20,33 @@ describe("buildThumbnailRenderSource", () => {
     expect(buildThumbnailRenderSource(source, 12).snapshot_time).toBe(10);
     expect(source.snapshot_time).toBe(12);
   });
+
+  it("{{placeholder}}는 composition 안쪽까지 기본값으로 치환하고(없으면 빈 문자열), 나머지 요소와 원본은 그대로 둔다", () => {
+    const source = {
+      duration: 10,
+      elements: [
+        { id: "a", type: "text", text: " {{신랑|오현재}} ♥ {{신부}} " },
+        { id: "b", type: "text", text: "고정 문구" },
+        { id: "c", type: "image", source: "https://example.com/a.jpg" },
+        {
+          id: "d",
+          type: "composition",
+          elements: [{ id: "e", type: "text", text: "{{날짜|2026.12.02}}" }],
+        },
+      ],
+    };
+
+    expect(buildThumbnailRenderSource(source, 1).elements).toEqual([
+      { id: "a", type: "text", text: " 오현재 ♥  " },
+      { id: "b", type: "text", text: "고정 문구" },
+      { id: "c", type: "image", source: "https://example.com/a.jpg" },
+      {
+        id: "d",
+        type: "composition",
+        elements: [{ id: "e", type: "text", text: "2026.12.02" }],
+      },
+    ]);
+    expect(source.elements[0].text).toBe(" {{신랑|오현재}} ♥ {{신부}} ");
+    expect(source.elements[3].elements?.[0].text).toBe("{{날짜|2026.12.02}}");
+  });
 });
