@@ -50,10 +50,12 @@ function toTextElements(element: unknown): TemplateTextElement[] {
     return [];
   }
 
-  const subtitle = toSubtitleElement(name, text, maxLength);
-  if (subtitle) return [subtitle];
+  // placeholder가 있으면 이름이 자막_이어도 기본정보로 본다.
+  const basicInfo = toBasicInfoElements(text);
+  if (basicInfo.length > 0) return basicInfo;
 
-  return toBasicInfoElements(text);
+  const subtitle = toSubtitleElement(name, text, maxLength);
+  return subtitle ? [subtitle] : [];
 }
 
 function removeDuplicateBasicInfo(

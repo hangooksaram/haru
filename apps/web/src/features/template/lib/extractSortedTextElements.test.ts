@@ -42,6 +42,21 @@ describe("extractSortedTextElements", () => {
     ]);
   });
 
+  it("자막_ 이름이어도 텍스트에 placeholder가 있으면 기본정보로 분리한다", () => {
+    const elements = [
+      {
+        type: "text",
+        name: "자막_101*20",
+        text: "저는 {{신랑이름|김민수}} 입니다",
+        maxLength: 20,
+      },
+    ];
+
+    expect(extractSortedTextElements(elements)).toEqual([
+      { type: "기본정보", name: "신랑이름", text: "" },
+    ]);
+  });
+
   it("자막은 번호 오름차순으로 정렬하고, 기본정보는 원래 순서를 유지한다", () => {
     const elements = [
       { type: "text", name: "A", text: "{{B}}" },
