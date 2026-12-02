@@ -133,9 +133,9 @@ export function DraftBasicInfoStep({
                 if (node) fieldNodesRef.current.set(elementKey(element), node);
                 else fieldNodesRef.current.delete(elementKey(element));
               }}
-              className="flex flex-col gap-1.5 text-base font-medium"
+              className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-base font-medium sm:grid-cols-[8rem_1fr] sm:items-center"
             >
-              {removeHyphens(element.name)}
+              <span>{removeHyphens(element.name)}</span>
               <Input
                 value={getValue(element)}
                 placeholder={element.text}
@@ -150,7 +150,7 @@ export function DraftBasicInfoStep({
               />
               {isEmpty(element) &&
                 (hasTriedNext || touchedKeys.has(elementKey(element))) && (
-                  <p className="text-destructive text-sm font-normal">
+                  <p className="text-destructive text-sm font-normal sm:col-start-2">
                     필수 입력입니다.
                   </p>
                 )}
