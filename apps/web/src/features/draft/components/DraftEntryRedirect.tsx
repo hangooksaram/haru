@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
+import { DraftStepSkeleton } from "@/features/draft/components/DraftStepSkeleton";
 import { DRAFT_STEP_SEGMENTS } from "@/features/draft/constants";
 import { useDraft } from "@/features/draft/hooks/useDraft";
 
@@ -36,5 +37,5 @@ export function DraftEntryRedirect({ templateId }: Props) {
     router.replace(`/draft/${templateId}/basic-info`);
   }, [draftId, isFreshlyCreated, draft, isError, templateId, router]);
 
-  return null;
+  return <DraftStepSkeleton />;
 }

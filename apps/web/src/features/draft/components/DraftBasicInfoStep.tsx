@@ -7,13 +7,13 @@ import { toast } from "sonner";
 import { DraftStepBar } from "@/components/DraftStepBar";
 import { DraftStepTitle } from "@/components/DraftStepTitle";
 import { Input } from "@/components/ui/input";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
   DraftEditorBody,
   DraftEditorHeader,
 } from "@/features/draft/components/DraftEditorShell";
 import { DraftPreviewBinding } from "@/features/draft/components/DraftPreviewProvider";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
+import { DraftStepSkeleton } from "@/features/draft/components/DraftStepSkeleton";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useCreateDraftOnEntry } from "@/features/draft/hooks/useCreateDraftOnEntry";
 import { elementKey } from "@/features/draft/lib/elementKey";
@@ -58,16 +58,7 @@ export function DraftBasicInfoStep({
   const [touchedKeys, setTouchedKeys] = useState<Set<string>>(new Set());
   const [hasTriedNext, setHasTriedNext] = useState(false);
 
-  if (isLoading) {
-    return (
-      <DraftEditorBody className="gap-4">
-        <Skeleton className="h-4 w-24" />
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-9 rounded-md" />
-        ))}
-      </DraftEditorBody>
-    );
-  }
+  if (isLoading) return <DraftStepSkeleton />;
 
   const basicInfoElements = elements.filter(
     (element) => element.type === "기본정보",
