@@ -5,6 +5,7 @@ export async function resetOrderDraftData() {
   await prisma.$transaction([
     prisma.payment.deleteMany(),
     prisma.orderPhoto.deleteMany(),
+    prisma.video.deleteMany(),
     prisma.order.deleteMany(),
     prisma.draftPhoto.deleteMany(),
     prisma.draft.deleteMany(),
