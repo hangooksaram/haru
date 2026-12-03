@@ -16,7 +16,6 @@ import {
   DraftPreviewBinding,
   useDraftPreviewContext,
 } from "@/features/draft/components/DraftPreviewProvider";
-import { DraftFieldHint } from "@/features/draft/components/DraftFieldHint";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo";
@@ -24,6 +23,7 @@ import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
 import { elementKey } from "@/features/draft/lib/elementKey";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
+import { cn } from "@/lib/utils";
 
 type Props = {
   templateId: string;
@@ -33,7 +33,7 @@ type Props = {
 // 입력 폼에 미리보기가 보여주는 요소를 표시한다.
 function PreviewingBadge() {
   return (
-    <span className="bg-foreground text-background mt-1.5 flex w-fit shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-sm font-medium">
+    <span className="bg-foreground text-background flex w-fit shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-sm font-medium">
       <Eye className="size-3.5" />
       미리보기 중
     </span>
@@ -120,45 +120,52 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
 
         <section className="mt-8 flex flex-col gap-4">
           {subtitleElements.map((element, index) => {
-            const hintId = `${fieldIdPrefix}-${index}-hint`;
+            const countId = `${fieldIdPrefix}-${index}-count`;
 
             return (
-              <div key={elementKey(element)} className="flex flex-col gap-1.5">
-                <div className="flex items-start gap-3">
-                  <div className="flex flex-1 flex-col gap-1.5">
-                    <Input
-                      className="h-9"
-                      aria-describedby={hintId}
-                      value={getValue(element)}
-                      placeholder={element.text}
-                      onChange={(event) =>
-                        changeValue(
-                          elementKey(element),
-                          event.target.value,
-                          (event.nativeEvent as InputEvent).isComposing,
-                        )
-                      }
-                      onCompositionEnd={(event) =>
-                        changeValue(
-                          elementKey(element),
-                          event.currentTarget.value,
-                        )
-                      }
-                      onFocus={() => selectElement(elementKey(element))}
-                    />
-                    <DraftFieldHint
-                      id={hintId}
-                      count={
-                        element.maxLength !== undefined
-                          ? `${countNonBlankChars(getValue(element))}/${element.maxLength}`
-                          : undefined
-                      }
-                    />
-                  </div>
-                  {elementKey(element) === activeElementName && (
-                    <PreviewingBadge />
+              <div
+                key={elementKey(element)}
+                className="flex items-center gap-3"
+              >
+                <div className="relative flex-1">
+                  <Input
+                    className={cn(
+                      "h-9",
+                      element.maxLength !== undefined && "pr-16",
+                    )}
+                    aria-describedby={
+                      element.maxLength !== undefined ? countId : undefined
+                    }
+                    value={getValue(element)}
+                    placeholder={element.text}
+                    onChange={(event) =>
+                      changeValue(
+                        elementKey(element),
+                        event.target.value,
+                        (event.nativeEvent as InputEvent).isComposing,
+                      )
+                    }
+                    onCompositionEnd={(event) =>
+                      changeValue(
+                        elementKey(element),
+                        event.currentTarget.value,
+                      )
+                    }
+                    onFocus={() => selectElement(elementKey(element))}
+                  />
+                  {element.maxLength !== undefined && (
+                    <span
+                      id={countId}
+                      className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm font-normal tabular-nums"
+                    >
+                      {countNonBlankChars(getValue(element))}/
+                      {element.maxLength}
+                    </span>
                   )}
                 </div>
+                {elementKey(element) === activeElementName && (
+                  <PreviewingBadge />
+                )}
               </div>
             );
           })}
