@@ -119,7 +119,7 @@ export function DraftBasicInfoStep({
         <DraftStepTitle
           sticky
           title="기본정보"
-          description="입력한 정보가 영상 속 문구로 들어가요"
+          description="영상 제작에 꼭 필요한 정보예요. 모두 입력해 주세요"
           progress={{
             filled: basicInfoElements.length - missingCount,
             total: basicInfoElements.length,
