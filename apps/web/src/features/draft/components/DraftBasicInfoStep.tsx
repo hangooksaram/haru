@@ -1,7 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { CircleAlert } from "lucide-react";
 import { toast } from "sonner";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
@@ -54,6 +55,7 @@ export function DraftBasicInfoStep({
     lastStep,
   } = useDraftTexts(templateId);
   const fieldNodesRef = useRef(new Map<string, HTMLElement>());
+  const fieldIdPrefix = useId();
   // 처음 들어왔을 때부터 빈 칸마다 에러를 띄우지 않도록, 건드리고 벗어난 칸이나 다음을 누른 뒤에만 보여준다.
   const [touchedKeys, setTouchedKeys] = useState<Set<string>>(new Set());
   const [hasTriedNext, setHasTriedNext] = useState(false);
@@ -76,13 +78,7 @@ export function DraftBasicInfoStep({
       toast.error("기본정보를 모두 입력해 주세요.");
 
       const node = fieldNodesRef.current.get(elementKey(firstEmpty));
-      if (node) {
-        node.scrollIntoView?.({ behavior: "smooth", block: "center" });
-        node.classList.add("ring-2", "ring-destructive", "ring-offset-2");
-        setTimeout(() => {
-          node.classList.remove("ring-2", "ring-destructive", "ring-offset-2");
-        }, 1600);
-      }
+      node?.scrollIntoView?.({ behavior: "smooth", block: "center" });
 
       return;
     }
@@ -119,43 +115,61 @@ export function DraftBasicInfoStep({
         <DraftStepTitle
           sticky
           title="기본정보"
-          description="영상 제작에 꼭 필요한 정보예요. 모두 입력해 주세요"
+          description="영상 제작에 꼭 필요한 정보예요. 모두 입력해 주세요."
           progress={{
             filled: basicInfoElements.length - missingCount,
             total: basicInfoElements.length,
           }}
         />
         <section className="mt-8 flex flex-col gap-4">
-          {basicInfoElements.map((element) => (
-            <label
-              key={elementKey(element)}
-              ref={(node) => {
-                if (node) fieldNodesRef.current.set(elementKey(element), node);
-                else fieldNodesRef.current.delete(elementKey(element));
-              }}
-              className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-base font-medium sm:grid-cols-[8rem_1fr] sm:items-center"
-            >
-              <span>{removeHyphens(element.name)}</span>
-              <Input
-                value={getValue(element)}
-                placeholder={element.text}
-                onChange={(event) =>
-                  changeValue(elementKey(element), event.target.value)
-                }
-                onBlur={() =>
-                  setTouchedKeys((prev) =>
-                    new Set(prev).add(elementKey(element)),
-                  )
-                }
-              />
-              {isEmpty(element) &&
-                (hasTriedNext || touchedKeys.has(elementKey(element))) && (
-                  <p className="text-destructive text-sm font-normal sm:col-start-2">
-                    필수 입력입니다.
-                  </p>
-                )}
-            </label>
-          ))}
+          {basicInfoElements.map((element, index) => {
+            const hasError =
+              isEmpty(element) &&
+              (hasTriedNext || touchedKeys.has(elementKey(element)));
+            const inputId = `${fieldIdPrefix}-${index}`;
+            const errorId = `${inputId}-error`;
+
+            return (
+              <div key={elementKey(element)} className="flex flex-col gap-1.5">
+                {/* 에러 문구를 라벨 줄에 두어, 나타나거나 사라져도 아래 칸이 밀리지 않게 한다. */}
+                <div className="flex items-center justify-between gap-2">
+                  <label htmlFor={inputId} className="text-base font-medium">
+                    {removeHyphens(element.name)}
+                  </label>
+                  {hasError && (
+                    <p
+                      id={errorId}
+                      className="text-destructive flex items-center gap-1 text-sm"
+                    >
+                      <CircleAlert className="size-3.5 shrink-0" aria-hidden />
+                      필수 입력입니다.
+                    </p>
+                  )}
+                </div>
+                <Input
+                  id={inputId}
+                  aria-describedby={hasError ? errorId : undefined}
+                  ref={(node) => {
+                    if (node)
+                      fieldNodesRef.current.set(elementKey(element), node);
+                    else fieldNodesRef.current.delete(elementKey(element));
+                  }}
+                  className="h-9"
+                  aria-invalid={hasError}
+                  value={getValue(element)}
+                  placeholder={element.text}
+                  onChange={(event) =>
+                    changeValue(elementKey(element), event.target.value)
+                  }
+                  onBlur={() =>
+                    setTouchedKeys((prev) =>
+                      new Set(prev).add(elementKey(element)),
+                    )
+                  }
+                />
+              </div>
+            );
+          })}
         </section>
       </DraftEditorBody>
 

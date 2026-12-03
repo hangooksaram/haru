@@ -16,10 +16,7 @@ export function DraftStepSkeleton() {
         <Skeleton className="mt-1 h-5 w-56" />
         <div className="mt-8 flex flex-col gap-4">
           {Array.from({ length: 4 }).map((_, index) => (
-            <div
-              key={index}
-              className="grid grid-cols-1 gap-x-4 gap-y-1.5 sm:grid-cols-[8rem_1fr] sm:items-center"
-            >
+            <div key={index} className="flex flex-col gap-1.5">
               <Skeleton className="h-6 w-20" />
               <Skeleton className="h-9" />
             </div>
