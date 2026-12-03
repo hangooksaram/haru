@@ -58,7 +58,7 @@ export function HeroSection() {
         className="mx-auto block w-full max-w-50"
       >
         <g className="hero-blob">
-          <path className="fill-sky-100"
+          <path className="fill-brand-soft"
             d="M95 120 C90 40 200 -10 300 25 C400 55 500 90 490 190 C480 290 430 370 320 385 C210 400 110 380 60 300 C20 235 100 190 95 120Z"
           />
         </g>
@@ -90,7 +90,7 @@ export function HeroSection() {
               strokeWidth="3"
               strokeLinejoin="round"
             />
-            <rect className="fill-sky-200 stroke-ink"
+            <rect className="fill-amber-200 stroke-ink"
               x="12"
               y="12"
               width="96"
@@ -99,7 +99,7 @@ export function HeroSection() {
               strokeWidth="2.5"
             />
             <circle className="fill-yellow-300 stroke-ink" cx="84" cy="36" r="11" strokeWidth="2.5" />
-            <path className="fill-sky-400 stroke-ink"
+            <path className="fill-brand stroke-ink"
               d="M12 112 L42 72 L66 98 L84 82 L108 112Z"
               strokeWidth="2.5"
               strokeLinejoin="round"
@@ -156,7 +156,7 @@ export function HeroSection() {
               strokeWidth="2.5"
             />
             <circle className="stroke-ink" cx="46" cy="70" r="22" fill="none" strokeWidth="4" />
-            <circle className="stroke-sky-700" cx="74" cy="70" r="22" fill="none" strokeWidth="4" />
+            <circle className="stroke-brand-deep" cx="74" cy="70" r="22" fill="none" strokeWidth="4" />
             <path className="fill-white stroke-ink"
               d="M46 46 L40 38 L46 31 L52 38Z"
               strokeWidth="2"
@@ -171,7 +171,7 @@ export function HeroSection() {
           </g>
         </g>
         <g transform="translate(236 190)">
-          <path className="fill-sky-400 stroke-ink"
+          <path className="fill-brand stroke-ink"
             d="M12 16 Q140 8 266 14 Q272 90 267 176 Q140 182 10 177 Q4 96 12 16Z"
             strokeWidth="3"
             strokeLinejoin="round"
@@ -181,20 +181,20 @@ export function HeroSection() {
             strokeWidth="3"
             strokeLinejoin="round"
           />
-          <path className="fill-sky-100 stroke-ink"
+          <path className="fill-brand-soft stroke-ink"
             d="M16 18 Q130 12 244 17 Q248 78 245 128 Q130 134 15 129 Q12 78 16 18Z"
             strokeWidth="2.5"
             strokeLinejoin="round"
           />
           <g className="hero-pulse">
-            <circle className="fill-sky-400 stroke-ink" cx="130" cy="74" r="26" strokeWidth="3" />
+            <circle className="fill-brand stroke-ink" cx="130" cy="74" r="26" strokeWidth="3" />
             <path className="fill-white stroke-ink"
               d="M122 60 L146 74 L122 88Z"
               strokeWidth="2.5"
               strokeLinejoin="round"
             />
           </g>
-          <path className="stroke-sky-200"
+          <path className="stroke-amber-200"
             d="M24 147 Q130 144 236 148"
             fill="none"
             strokeWidth="6"
@@ -239,7 +239,7 @@ export function HeroSection() {
           r="5"
         />
         <circle
-          className="hero-twinkle fill-sky-400 [animation-delay:.9s]"
+          className="hero-twinkle fill-brand [animation-delay:.9s]"
           cx="400"
           cy="150"
           r="4"

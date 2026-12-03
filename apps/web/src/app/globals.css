@@ -15,7 +15,7 @@
   --primary: #ffc970;
   --primary-foreground: #3a2a10;
   --secondary: #f6efe8;
-  --secondary-foreground: oklch(0.205 0 0);
+  --secondary-foreground: #2b2320;
   --muted: #f6efe8;
   /* muted 배경 위 4.5:1 이상 (WCAG 1.4.3) */
   --muted-foreground: #74665e;
@@ -25,7 +25,7 @@
   --border: #efe6df;
   --input: #efe6df;
   /* 입력창 경계: 흰 배경 대비 3:1 이상 (WCAG 1.4.11) */
-  --input-border: oklch(0.645 0 0);
+  --input-border: #8a7c73;
   /* 포커스 링: 흰 배경 대비 3:1 이상 (WCAG 1.4.11) */
   --ring: #8f5b00;
   --brand: #ffc970;
@@ -131,28 +131,28 @@ html {
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: var(--color-sky-400);
-  --primary-foreground: var(--color-neutral-950);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: color-mix(in oklch, var(--color-sky-400) 15%, transparent);
-  --accent-foreground: var(--color-sky-200);
+  --background: #1a1613;
+  --foreground: #f6efe8;
+  --card: #241e1a;
+  --card-foreground: #f6efe8;
+  --popover: #241e1a;
+  --popover-foreground: #f6efe8;
+  --primary: #ffc970;
+  --primary-foreground: #3a2a10;
+  --secondary: #2e2722;
+  --secondary-foreground: #f6efe8;
+  --muted: #2e2722;
+  --muted-foreground: #b3a59b;
+  --accent: color-mix(in oklch, #ffc970 15%, transparent);
+  --accent-foreground: #ffe8c2;
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --input-border: oklch(1 0 0 / 35%);
-  --ring: var(--color-sky-400);
-  --brand: var(--color-sky-400);
-  --brand-deep: var(--color-sky-300);
-  --brand-soft: color-mix(in oklch, var(--color-sky-400) 15%, transparent);
+  --ring: #ffc970;
+  --brand: #ffc970;
+  --brand-deep: #ffdca0;
+  --brand-soft: color-mix(in oklch, #ffc970 15%, transparent);
   --success-deep: var(--color-emerald-300);
   --success-soft: color-mix(
     in oklch,
