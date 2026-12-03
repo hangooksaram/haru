@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useRef, useState } from "react";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Info } from "lucide-react";
 import { toast } from "sonner";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
@@ -115,12 +115,16 @@ export function DraftBasicInfoStep({
         <DraftStepTitle
           sticky
           title="기본정보"
-          description="영상 제작에 꼭 필요한 정보예요. 모두 입력해 주세요."
+          description="영상에 들어갈 정보를 입력해 주세요"
           progress={{
             filled: basicInfoElements.length - missingCount,
             total: basicInfoElements.length,
           }}
         />
+        <p className="bg-muted text-foreground mt-3 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium">
+          <Info className="text-primary size-4 shrink-0" />
+          영상 제작에 꼭 필요한 정보라 모두 입력해야 해요
+        </p>
         <section className="mt-8 flex flex-col gap-4">
           {basicInfoElements.map((element, index) => {
             const hasError =
