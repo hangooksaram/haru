@@ -80,16 +80,21 @@ export function DraftStepBar({
               className="flex items-center"
             >
               {href ? (
-                <Link href={href} className="flex items-center gap-1.5">
+                <Link
+                  href={href}
+                  className="group flex cursor-pointer items-center gap-1.5 rounded-md outline-none"
+                >
                   <StepCircle
                     index={index}
                     isCompleted={isCompleted}
                     isCurrent={isCurrent}
+                    isNavigable
                   />
                   <StepLabel
                     label={label}
                     isReached={isReached}
                     isCurrent={isCurrent}
+                    isNavigable
                   />
                 </Link>
               ) : (
@@ -159,16 +164,31 @@ type StepCircleProps = {
   index: number;
   isCompleted: boolean;
   isCurrent: boolean;
+  isNavigable?: boolean;
 };
 
-function StepCircle({ index, isCompleted, isCurrent }: StepCircleProps) {
+function StepCircle({
+  index,
+  isCompleted,
+  isCurrent,
+  isNavigable,
+}: StepCircleProps) {
+  const isFilled = isCompleted || isCurrent;
+
   return (
     <span
       className={cn(
         "flex size-6 items-center justify-center rounded-full text-sm font-bold",
-        isCompleted || isCurrent
+        isFilled
           ? "bg-primary text-primary-foreground"
           : "border-border text-muted-foreground border-2",
+        // 정책: 이동할 수 있는 단계만 호버·키보드 포커스·누름에 강조한다. 모션 줄이기면 크기는 그대로 둔다.
+        // hover:는 Tailwind v4에서 @media (hover: hover) 안에만 생성된다.
+        isNavigable &&
+          "transition-[background-color,scale] duration-150 ease-out motion-safe:group-hover:scale-[1.08] motion-safe:group-focus-visible:scale-[1.08] motion-safe:group-active:scale-[1.08]",
+        isNavigable &&
+          !isFilled &&
+          "group-hover:bg-primary/25 group-focus-visible:bg-primary/25 group-active:bg-primary/25",
       )}
     >
       {isCompleted ? (
@@ -195,9 +215,15 @@ type StepLabelProps = {
   label: string;
   isReached: boolean;
   isCurrent: boolean;
+  isNavigable?: boolean;
 };
 
-function StepLabel({ label, isReached, isCurrent }: StepLabelProps) {
+function StepLabel({
+  label,
+  isReached,
+  isCurrent,
+  isNavigable,
+}: StepLabelProps) {
   return (
     <span
       className={cn(
@@ -207,6 +233,8 @@ function StepLabel({ label, isReached, isCurrent }: StepLabelProps) {
           : isReached
             ? "text-foreground font-medium"
             : "text-muted-foreground font-medium",
+        isNavigable &&
+          "text-foreground/75 group-hover:text-foreground group-focus-visible:text-foreground group-active:text-foreground transition-colors duration-150 ease-out",
       )}
     >
       {label}
