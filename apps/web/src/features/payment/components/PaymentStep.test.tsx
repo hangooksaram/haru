@@ -18,6 +18,12 @@ vi.mock("@/features/draft/components/TemplateSwitcher", () => ({
 }));
 vi.mock("@/features/draft/components/DraftIdProvider", () => ({ useDraftId }));
 vi.mock("@/features/draft/hooks/useDraft", () => ({ useDraft }));
+const { useRequireBasicInfo } = vi.hoisted(() => ({
+  useRequireBasicInfo: vi.fn(),
+}));
+vi.mock("@/features/draft/hooks/useRequireBasicInfo", () => ({
+  useRequireBasicInfo,
+}));
 vi.mock("@/features/template/hooks/useTemplate", () => ({ useTemplate }));
 vi.mock("@/features/template/hooks/useTemplateTextElements", () => ({
   useTemplateTextElements: () => ({ data: [] }),
@@ -72,6 +78,15 @@ function setup() {
 }
 
 describe("PaymentStep", () => {
+  // 기본정보가 비었을 때 보내는 동작은 useRequireBasicInfo.test.ts에서 검증한다.
+  it("기본정보를 모두 입력하지 않고 결제 단계에 들어오면 기본정보 단계로 보내도록 확인한다", () => {
+    setup();
+
+    render(<PaymentStep templateId="template-1" />);
+
+    expect(useRequireBasicInfo).toHaveBeenCalledWith("template-1");
+  });
+
   it("결제 스텝에서 전체 영상을 미리 볼 수 있다", () => {
     setup();
 

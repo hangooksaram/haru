@@ -15,6 +15,7 @@ import { useIsAnonymousUser } from "@/features/auth/hooks/useIsAnonymousUser";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { DraftVideoPreview } from "@/features/draft/components/DraftVideoPreview";
 import { useDraft } from "@/features/draft/hooks/useDraft";
+import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo";
 import { elementKey } from "@/features/draft/lib/elementKey";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useCreateOrderWithGuestResume } from "@/features/order/hooks/useCreateOrderWithGuestResume";
@@ -101,6 +102,7 @@ export function PaymentStep({ templateId }: Props) {
   const { draftId } = useDraftId();
   const { data: draft } = useDraft(draftId ?? null);
   const { data: template } = useTemplate(templateId);
+  useRequireBasicInfo(templateId);
   const { data: textElements } = useTemplateTextElements(templateId);
   const isAnonymous = useIsAnonymousUser();
   const [orderId, setOrderId] = useState<string | null>(null);
