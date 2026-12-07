@@ -7,7 +7,6 @@ import { toast } from "sonner";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
 import { DraftStepTitle } from "@/components/DraftStepTitle";
-import { Input } from "@/components/ui/input";
 import {
   DraftEditorBody,
   DraftEditorHeader,
@@ -15,6 +14,7 @@ import {
 import { DraftPreviewBinding } from "@/features/draft/components/DraftPreviewProvider";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
 import { DraftStepSkeleton } from "@/features/draft/components/DraftStepSkeleton";
+import { DraftTextInput } from "@/features/draft/components/DraftTextInput";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useCreateDraftOnEntry } from "@/features/draft/hooks/useCreateDraftOnEntry";
 import { elementKey } from "@/features/draft/lib/elementKey";
@@ -147,7 +147,7 @@ export function DraftBasicInfoStep({
                     </p>
                   )}
                 </div>
-                <Input
+                <DraftTextInput
                   id={inputId}
                   aria-describedby={hasError ? errorId : undefined}
                   ref={(node) => {
@@ -155,7 +155,6 @@ export function DraftBasicInfoStep({
                       fieldNodesRef.current.set(elementKey(element), node);
                     else fieldNodesRef.current.delete(elementKey(element));
                   }}
-                  className="h-9"
                   aria-invalid={hasError}
                   value={getValue(element)}
                   placeholder={element.text}

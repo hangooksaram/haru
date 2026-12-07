@@ -6,7 +6,6 @@ import { Eye } from "lucide-react";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
 import { DraftStepTitle } from "@/components/DraftStepTitle";
-import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
   DraftEditorBody,
@@ -17,6 +16,7 @@ import {
   useDraftPreviewContext,
 } from "@/features/draft/components/DraftPreviewProvider";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
+import { DraftTextInput } from "@/features/draft/components/DraftTextInput";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo";
 import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
@@ -125,11 +125,8 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
                 className="flex items-center gap-3"
               >
                 <div className="relative flex-1">
-                  <Input
-                    className={cn(
-                      "h-9",
-                      element.maxLength !== undefined && "pr-16",
-                    )}
+                  <DraftTextInput
+                    className={cn(element.maxLength !== undefined && "pr-16")}
                     aria-describedby={
                       element.maxLength !== undefined ? countId : undefined
                     }
