@@ -152,9 +152,10 @@ export function DraftPhotosStep({
 
   if (!draftId || isDraftLoading || isLabelsLoading || !draft || !labels) {
     return (
-      <DraftEditorBody className="gap-4">
-        <Skeleton className="h-5 w-16" />
-        <div className="flex flex-col gap-3">
+      <DraftEditorBody>
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="mt-1 h-5 w-56" />
+        <div className="mt-7 flex flex-col gap-3">
           {Array.from({ length: 4 }).map((_, index) => (
             <Skeleton key={index} className="h-24 rounded-xl" />
           ))}
@@ -384,7 +385,7 @@ export function DraftPhotosStep({
                 type="button"
                 variant={photoCount === 0 ? "default" : "outline"}
                 size="sm"
-                className="h-8 text-base"
+                className="h-7 text-base"
                 disabled={upload.isPending}
                 onClick={() => batchFileInputRef.current?.click()}
               >

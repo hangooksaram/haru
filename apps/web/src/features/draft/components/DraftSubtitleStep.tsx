@@ -68,11 +68,14 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
 
   if (isLoading) {
     return (
-      <DraftEditorBody className="gap-4">
-        <Skeleton className="h-4 w-24" />
-        {Array.from({ length: 4 }).map((_, index) => (
-          <Skeleton key={index} className="h-9 rounded-md" />
-        ))}
+      <DraftEditorBody>
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="mt-1 h-5 w-56" />
+        <div className="mt-7 flex flex-col gap-4">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <Skeleton key={index} className="h-9 rounded-md" />
+          ))}
+        </div>
       </DraftEditorBody>
     );
   }
@@ -118,7 +121,7 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
           progress={{ filled: filledCount, total: subtitleElements.length }}
         />
 
-        <section className="mt-8 flex flex-col gap-4">
+        <section className="mt-4 flex flex-col gap-4">
           {subtitleElements.map((element, index) => {
             const countId = `${fieldIdPrefix}-${index}-count`;
             const isSelected = elementKey(element) === activeElementName;
