@@ -45,7 +45,9 @@ describe("DraftPhotoGrid", () => {
 
     const files = [createFile("a.jpg")];
     // 채워진 슬롯(이미지)이나 라벨 헤더 등, 빈 슬롯 바깥에 놓아도 동작해야 한다.
-    fireEvent.drop(screen.getByText("아기돌사진"), { dataTransfer: { files } });
+    fireEvent.drop(screen.getAllByText("아기돌사진")[0], {
+      dataTransfer: { files },
+    });
 
     expect(onUpload).toHaveBeenCalledWith("아기돌사진_02", files);
   });

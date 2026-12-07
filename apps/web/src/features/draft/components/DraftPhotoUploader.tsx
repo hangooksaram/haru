@@ -11,6 +11,7 @@ type Props = {
   onSelect: (files: File[]) => void;
   disabled: boolean;
   variant?: Variant;
+  isSelected?: boolean;
 };
 
 const VARIANT_LABEL: Record<Variant, string> = {
@@ -23,6 +24,7 @@ export function DraftPhotoUploader({
   onSelect,
   disabled,
   variant = "default",
+  isSelected,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -51,6 +53,7 @@ export function DraftPhotoUploader({
         variant === "default" &&
           cn(
             "text-muted-foreground border-2 border-dashed",
+            isSelected && "md:border-foreground md:border-solid",
             disabled
               ? "cursor-not-allowed opacity-50"
               : "hover:border-primary hover:text-primary",

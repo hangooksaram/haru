@@ -88,6 +88,17 @@ export function DraftPhotosStep({
 
   useRequireBasicInfo(templateId);
 
+  // 정책: 이 단계의 요소가 선택돼 있지 않으면 첫 슬롯을 자동으로 선택한다.
+  const firstSlotName = labels
+    ? groupPhotoLabels(labels)[0]?.slotNames[0]
+    : undefined;
+  const isOwnElementSelected =
+    activeElementName !== null && !!labels?.includes(activeElementName);
+
+  useEffect(() => {
+    if (firstSlotName && !isOwnElementSelected) selectElement(firstSlotName);
+  }, [firstSlotName, isOwnElementSelected]);
+
   // 화면 전체에 파일을 놓으면 빈 라벨부터 순서대로 채운다. 드래그 중에만 안내를 보여준다.
   useEffect(() => {
     function hasFiles(event: globalThis.DragEvent) {
@@ -290,6 +301,8 @@ export function DraftPhotosStep({
 
       const firstEmpty = segments.find((segment) => !segment.filled)?.name;
       if (firstEmpty) {
+        // 접힌 카드 안의 슬롯이면 보이지 않으므로 먼저 선택해 카드를 펼친다.
+        selectElement(firstEmpty);
         setHighlightSlotName(firstEmpty);
         setHighlightToken((token) => token + 1);
       }

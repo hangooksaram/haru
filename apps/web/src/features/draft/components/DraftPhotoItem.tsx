@@ -21,6 +21,7 @@ type Props = {
   onReplace: (file: File) => void;
   onUpload: (files: File[]) => void;
   onSelect: () => void;
+  isSelected?: boolean;
   isReplacing: boolean;
   uploadDisabled: boolean;
   registerNode: (label: string, node: HTMLElement | null) => void;
@@ -35,6 +36,7 @@ export function DraftPhotoItem({
   onReplace,
   onUpload,
   onSelect,
+  isSelected,
   isReplacing,
   uploadDisabled,
   registerNode,
@@ -63,6 +65,7 @@ export function DraftPhotoItem({
         <DraftPhotoUploader
           onSelect={onUpload}
           disabled={uploadDisabled || status === "uploading"}
+          isSelected={isSelected}
           variant={
             status === "uploading"
               ? "uploading"

@@ -1,5 +1,6 @@
 import { DndContext } from "@dnd-kit/core";
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
 import { DraftPhotoLabelCard } from "./DraftPhotoLabelCard";
@@ -14,7 +15,12 @@ describe("DraftPhotoLabelCard", () => {
             {
               name: "아기돌사진_01",
               caption: "01",
-              photo: { id: "p1", name: "아기돌사진_01", position: 0, url: "/a.jpg" },
+              photo: {
+                id: "p1",
+                name: "아기돌사진_01",
+                position: 0,
+                url: "/a.jpg",
+              },
               status: "empty",
             },
             {
@@ -30,7 +36,7 @@ describe("DraftPhotoLabelCard", () => {
               status: "empty",
             },
           ]}
-          activeElementName={null}
+          activeElementName="아기돌사진_01"
           onUpload={vi.fn()}
           onReplace={vi.fn()}
           onSelect={vi.fn()}
@@ -46,37 +52,64 @@ describe("DraftPhotoLabelCard", () => {
     expect(screen.getByAltText("01")).toBeInTheDocument();
   });
 
-  it("미리보기가 보여주는 요소가 이 라벨의 슬롯이면 라벨 줄에 미리보기 중, 그 슬롯에 현재 장면을 보여준다", () => {
-    render(
-      <DndContext>
-        <DraftPhotoLabelCard
-          label="아기돌사진"
-          slots={[
-            {
-              name: "아기돌사진_01",
-              caption: "01",
-              photo: null,
-              status: "empty",
-            },
-            {
-              name: "아기돌사진_02",
-              caption: "02",
-              photo: null,
-              status: "empty",
-            },
-          ]}
-          activeElementName="아기돌사진_02"
-          onUpload={vi.fn()}
-          onReplace={vi.fn()}
-          onSelect={vi.fn()}
-          replacingPhotoId={null}
-          uploadDisabled={false}
-          registerNode={vi.fn()}
-        />
-      </DndContext>,
-    );
+  it("선택 슬롯이 없는 라벨 카드는 한 줄로 접고, 누르면 그 카드의 첫 슬롯을 선택한다", async () => {
+    const onSelect = vi.fn();
+    const user = userEvent.setup();
+    renderCard({ activeElementName: "다른라벨_01", onSelect });
 
-    expect(screen.getByText("미리보기 중")).toBeInTheDocument();
-    expect(screen.getByText("현재 장면")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /아기돌사진/ }));
+
+    expect(onSelect).toHaveBeenCalledWith("아기돌사진_01");
+  });
+
+  it("선택 슬롯이 있는 카드는 접지 않는다", () => {
+    renderCard({ activeElementName: "아기돌사진_02" });
+
+    expect(
+      screen.queryByRole("button", { name: /아기돌사진/ }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("선택 표시에 아이콘·뱃지·문구를 쓰지 않는다", () => {
+    renderCard({ activeElementName: "아기돌사진_02" });
+
+    expect(screen.queryByText(/미리보기 중|현재 장면/)).not.toBeInTheDocument();
   });
 });
+
+function renderCard({
+  activeElementName,
+  onSelect = vi.fn(),
+}: {
+  activeElementName: string;
+  onSelect?: (name: string) => void;
+}) {
+  render(
+    <DndContext>
+      <DraftPhotoLabelCard
+        label="아기돌사진"
+        slots={[
+          {
+            name: "아기돌사진_01",
+            caption: "01",
+            photo: null,
+            status: "empty",
+          },
+          {
+            name: "아기돌사진_02",
+            caption: "02",
+            photo: null,
+            status: "empty",
+          },
+        ]}
+        activeElementName={activeElementName}
+        onUpload={vi.fn()}
+        onReplace={vi.fn()}
+        onSelect={onSelect}
+        replacingPhotoId={null}
+        uploadDisabled={false}
+        registerNode={vi.fn()}
+      />
+    </DndContext>,
+  );
+}
