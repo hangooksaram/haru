@@ -5,9 +5,9 @@ import { isBasicInfoComplete } from "./isBasicInfoComplete";
 import type { TemplateTextElement } from "@/features/template/types";
 
 const ELEMENTS: TemplateTextElement[] = [
-  { type: "기본정보", name: "상호명", text: "하루" },
-  { type: "기본정보", name: "전화번호", text: "010" },
-  { type: "자막", name: "1", text: "첫 장면" },
+  { type: "기본정보", name: "상호명", label: "상호명", text: "하루" },
+  { type: "기본정보", name: "전화번호", label: "전화번호", text: "010" },
+  { type: "자막", name: "자막_1", label: "자막 1", text: "첫 장면" },
 ];
 
 describe("isBasicInfoComplete", () => {

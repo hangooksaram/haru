@@ -1,7 +1,7 @@
 import { prisma } from "@haru/db";
 
 import { TemplateNotFoundError } from "@/features/draft/errors";
-import { extractSortedTextElements } from "@/features/template/lib/extractSortedTextElements";
+import { pickTemplateTextElements } from "@/features/template/lib/pickTemplateTextElements";
 
 import type { TemplateTextElement } from "@/features/template/types";
 
@@ -15,5 +15,5 @@ export async function getTemplateTextElements(
 
   if (!template) throw new TemplateNotFoundError(templateId);
 
-  return extractSortedTextElements(template.elements);
+  return pickTemplateTextElements(template.elements);
 }

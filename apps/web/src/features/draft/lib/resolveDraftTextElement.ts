@@ -1,5 +1,3 @@
-import { elementKey } from "@/features/draft/lib/elementKey";
-
 import type {
   TemplateTextElement,
   TemplateTextElementType,
@@ -34,7 +32,7 @@ export function resolveDraftTextElement(
   if (!matched) return null;
 
   return {
-    name: elementKey({ type: normalizedType, name }),
+    name: matched.name,
     type: normalizedType,
     maxLength: matched.maxLength,
   };

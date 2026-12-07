@@ -14,7 +14,6 @@ import { useEffect, useRef, useState } from "react";
 import { type DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import { DraftPhotoLabelCard } from "@/features/draft/components/DraftPhotoLabelCard";
 import { firstEmptySlotName } from "@/features/draft/lib/firstEmptySlotName";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { cn } from "@/lib/utils";
 
 import type { DraftPhoto } from "@/features/draft/types";
@@ -156,10 +155,6 @@ export function DraftPhotoGrid({
                 activeElementName={activeElementName}
                 slots={group.slots.map((slot) => ({
                   name: slot.name,
-                  caption:
-                    group.slots.length === 1
-                      ? removeHyphens(group.label)
-                      : removeHyphens(slot.name.slice(group.label.length + 1)),
                   photo: slot.photo,
                   status: slot.status,
                   isBlurry: slot.isBlurry,

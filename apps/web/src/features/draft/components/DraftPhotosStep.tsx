@@ -320,7 +320,7 @@ export function DraftPhotosStep({
   const labelGroups = groupPhotoLabels(labels);
   const groups: DraftPhotoGroup[] = labelGroups.map((group) => ({
     label: group.label,
-    slots: group.slotNames.map((name) => {
+    slots: group.slots.map(({ name }) => {
       const status: DraftPhotoSlotStatus = uploadingLabels.has(name)
         ? "uploading"
         : failedLabels.has(name)
@@ -338,6 +338,7 @@ export function DraftPhotosStep({
   const segments = groups.flatMap((group) =>
     group.slots.map((slot) => ({
       name: slot.name,
+      label: group.label,
       filled: slot.photo !== null,
     })),
   );

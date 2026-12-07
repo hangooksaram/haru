@@ -7,7 +7,7 @@ import {
 } from "@/features/draft/errors";
 import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
 import { computePhotoSwap } from "@/features/draft/lib/computePhotoSwap";
-import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
+import { pickTemplatePhotoElements } from "@/features/template/lib/pickTemplatePhotoElements";
 
 export async function swapDraftPhotos(
   draftId: string,
@@ -28,7 +28,9 @@ export async function swapDraftPhotos(
   assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const labels = extractSortedPhotoElements(draft.template.elements);
+  const labels = pickTemplatePhotoElements(draft.template.elements).map(
+    ({ name }) => name,
+  );
 
   if (
     labelA === labelB ||

@@ -5,7 +5,6 @@ import { CheckCircle2 } from "lucide-react";
 import { useRef } from "react";
 
 import { DraftPhotoUploader } from "@/features/draft/components/DraftPhotoUploader";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { cn } from "@/lib/utils";
 
 import type { DraftPhoto } from "@/features/draft/types";
@@ -14,7 +13,7 @@ export type DraftPhotoSlotStatus = "empty" | "uploading" | "failed";
 
 type Props = {
   label: string;
-  caption?: string;
+  caption: string;
   photo: DraftPhoto | null;
   status: DraftPhotoSlotStatus;
   isBlurry?: boolean;
@@ -42,7 +41,6 @@ export function DraftPhotoItem({
   const inputRef = useRef<HTMLInputElement>(null);
   const draggable = useDraggable({ id: label, disabled: !photo });
   const droppable = useDroppable({ id: label });
-  const displayCaption = caption ?? removeHyphens(label);
 
   function setNodeRef(node: HTMLElement | null) {
     draggable.setNodeRef(node);
@@ -88,7 +86,7 @@ export function DraftPhotoItem({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={photo.url}
-        alt={displayCaption}
+        alt={caption}
         className="h-full w-full object-cover"
       />
       <div

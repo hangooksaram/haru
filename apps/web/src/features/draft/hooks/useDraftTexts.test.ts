@@ -31,7 +31,7 @@ function setup(mutateAsync: ReturnType<typeof vi.fn>) {
   useDraftId.mockReturnValue({ draftId: "draft-1" });
   useDraft.mockReturnValue({ data: { texts: [] }, isLoading: false });
   useTemplateTextElements.mockReturnValue({
-    data: [{ type: "기본정보", name: "상호명", text: "" }],
+    data: [{ type: "기본정보", name: "상호명", label: "상호명", text: "" }],
     isLoading: false,
   });
   useUpdateDraftTexts.mockReturnValue({ mutateAsync });

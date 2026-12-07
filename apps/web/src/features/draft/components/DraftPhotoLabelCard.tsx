@@ -6,14 +6,12 @@ import {
   DraftPhotoItem,
   type DraftPhotoSlotStatus,
 } from "@/features/draft/components/DraftPhotoItem";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { cn } from "@/lib/utils";
 
 import type { DraftPhoto } from "@/features/draft/types";
 
 export type DraftPhotoLabelCardSlot = {
   name: string;
-  caption: string;
   photo: DraftPhoto | null;
   status: DraftPhotoSlotStatus;
   isBlurry?: boolean;
@@ -70,7 +68,7 @@ export function DraftPhotoLabelCard({
     <div className="bg-muted/40 flex items-center justify-start gap-4 rounded-xl p-3">
       <div className="flex min-w-32 shrink-0 flex-col gap-1">
         <span className="text-lg font-semibold break-words">
-          {removeHyphens(label)}
+          {label}
         </span>
         <span
           className={cn(
@@ -92,7 +90,7 @@ export function DraftPhotoLabelCard({
           <div key={slot.name} className="relative h-20 w-20 shrink-0">
             <DraftPhotoItem
               label={slot.name}
-              caption={slot.caption}
+              caption={label}
               photo={slot.photo}
               status={slot.status}
               isBlurry={slot.isBlurry}

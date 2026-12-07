@@ -19,7 +19,6 @@ import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo";
 import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
-import { elementKey } from "@/features/draft/lib/elementKey";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 import { cn } from "@/lib/utils";
@@ -82,7 +81,8 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
     (element) => trimBlankText(getValue(element)) !== "",
   ).length;
   const segments = elements.map((element) => ({
-    name: elementKey(element),
+    name: element.name,
+    label: element.label,
     filled: trimBlankText(getValue(element)) !== "",
   }));
 
@@ -119,7 +119,7 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
         <section className="mt-8 flex flex-col gap-4">
           {subtitleElements.map((element) => (
             <label
-              key={elementKey(element)}
+              key={element.name}
               className="flex flex-col gap-1.5 text-base font-medium"
             >
               <div className="flex items-center gap-3">
@@ -130,18 +130,15 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
                     placeholder={element.text}
                     onChange={(event) =>
                       changeValue(
-                        elementKey(element),
+                        element.name,
                         event.target.value,
                         (event.nativeEvent as InputEvent).isComposing,
                       )
                     }
                     onCompositionEnd={(event) =>
-                      changeValue(
-                        elementKey(element),
-                        event.currentTarget.value,
-                      )
+                      changeValue(element.name, event.currentTarget.value)
                     }
-                    onFocus={() => selectElement(elementKey(element))}
+                    onFocus={() => selectElement(element.name)}
                   />
                   {element.maxLength !== undefined && (
                     <span className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm font-normal tabular-nums">
@@ -150,9 +147,7 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
                     </span>
                   )}
                 </div>
-                {elementKey(element) === activeElementName && (
-                  <PreviewingBadge />
-                )}
+                {element.name === activeElementName && <PreviewingBadge />}
               </div>
             </label>
           ))}

@@ -15,7 +15,6 @@ import { useIsAnonymousUser } from "@/features/auth/hooks/useIsAnonymousUser";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { DraftVideoPreview } from "@/features/draft/components/DraftVideoPreview";
 import { useDraft } from "@/features/draft/hooks/useDraft";
-import { elementKey } from "@/features/draft/lib/elementKey";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useCreateOrderWithGuestResume } from "@/features/order/hooks/useCreateOrderWithGuestResume";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
@@ -65,7 +64,7 @@ function buildSummaryItems(
   const filledTexts = (type: TemplateTextElement["type"]) =>
     textElements
       .filter((element) => element.type === type)
-      .map((element) => textByKey.get(elementKey(element)) ?? "")
+      .map((element) => textByKey.get(element.name) ?? "")
       .filter((text) => text !== "");
 
   return [

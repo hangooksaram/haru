@@ -82,8 +82,14 @@ function setup({
   });
   useTemplateTextElements.mockReturnValue({
     data: [
-      { type: "기본정보", name: "상호명", text: "하루" },
-      { type: "자막", name: "1", text: "첫 장면", maxLength: 5 },
+      { type: "기본정보", name: "상호명", label: "상호명", text: "하루" },
+      {
+        type: "자막",
+        name: "자막_1",
+        label: "자막 1",
+        text: "첫 장면",
+        maxLength: 5,
+      },
     ],
     isLoading: false,
   });
@@ -143,7 +149,7 @@ describe("DraftSubtitleStep", () => {
       draftId: "draft-1",
       texts: [
         { type: "기본정보", name: "상호명", text: "철수네 사진관" },
-        { type: "자막", name: "1", text: "안녕" },
+        { type: "자막", name: "자막_1", text: "안녕" },
       ],
     });
   });

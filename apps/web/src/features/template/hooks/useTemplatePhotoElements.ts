@@ -2,10 +2,12 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import type { TemplatePhotoElement } from "@/features/template/types";
+
 export function useTemplatePhotoElements(templateId: string) {
   return useQuery({
     queryKey: ["template-photo-elements", templateId],
-    queryFn: async (): Promise<string[]> => {
+    queryFn: async (): Promise<TemplatePhotoElement[]> => {
       const response = await fetch(
         `/api/templates/${templateId}/photo-elements`,
       );

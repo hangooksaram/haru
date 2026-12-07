@@ -11,7 +11,7 @@ import { assertValidPhotoFile } from "@/features/draft/lib/assertValidPhotoFile"
 import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtension";
 import { resolveEmptyPhotoLabels } from "@/features/draft/lib/resolveEmptyPhotoLabels";
 import { selectAcceptablePhotos } from "@/features/draft/lib/selectAcceptablePhotos";
-import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
+import { pickTemplatePhotoElements } from "@/features/template/lib/pickTemplatePhotoElements";
 
 import {
   createDraftPhotoUploadUrl,
@@ -54,7 +54,9 @@ export async function createDraftPhotoUploadUrls(
   assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const labels = extractSortedPhotoElements(draft.template.elements);
+  const labels = pickTemplatePhotoElements(draft.template.elements).map(
+    ({ name }) => name,
+  );
   const emptyLabels = resolveEmptyPhotoLabels(
     labels,
     draft.photos.map((photo) => photo.name),
@@ -95,7 +97,9 @@ export async function confirmDraftPhotos(
   assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const labels = extractSortedPhotoElements(draft.template.elements);
+  const labels = pickTemplatePhotoElements(draft.template.elements).map(
+    ({ name }) => name,
+  );
   const added: DraftPhoto[] = [];
 
   for (const item of items) {

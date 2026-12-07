@@ -16,8 +16,6 @@ import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
 import { DraftStepSkeleton } from "@/features/draft/components/DraftStepSkeleton";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useCreateDraftOnEntry } from "@/features/draft/hooks/useCreateDraftOnEntry";
-import { elementKey } from "@/features/draft/lib/elementKey";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 
@@ -75,7 +73,7 @@ export function DraftBasicInfoStep({
       setHasTriedNext(true);
       toast.error("기본정보를 모두 입력해 주세요.");
 
-      const node = fieldNodesRef.current.get(elementKey(firstEmpty));
+      const node = fieldNodesRef.current.get(firstEmpty.name);
       if (node) {
         node.scrollIntoView?.({ behavior: "smooth", block: "center" });
         node.classList.add("ring-2", "ring-destructive", "ring-offset-2");
@@ -128,28 +126,26 @@ export function DraftBasicInfoStep({
         <section className="mt-8 flex flex-col gap-4">
           {basicInfoElements.map((element) => (
             <label
-              key={elementKey(element)}
+              key={element.name}
               ref={(node) => {
-                if (node) fieldNodesRef.current.set(elementKey(element), node);
-                else fieldNodesRef.current.delete(elementKey(element));
+                if (node) fieldNodesRef.current.set(element.name, node);
+                else fieldNodesRef.current.delete(element.name);
               }}
               className="grid grid-cols-1 gap-x-4 gap-y-1.5 text-base font-medium sm:grid-cols-[8rem_1fr] sm:items-center"
             >
-              <span>{removeHyphens(element.name)}</span>
+              <span>{element.label}</span>
               <Input
                 value={getValue(element)}
                 placeholder={element.text}
                 onChange={(event) =>
-                  changeValue(elementKey(element), event.target.value)
+                  changeValue(element.name, event.target.value)
                 }
                 onBlur={() =>
-                  setTouchedKeys((prev) =>
-                    new Set(prev).add(elementKey(element)),
-                  )
+                  setTouchedKeys((prev) => new Set(prev).add(element.name))
                 }
               />
               {isEmpty(element) &&
-                (hasTriedNext || touchedKeys.has(elementKey(element))) && (
+                (hasTriedNext || touchedKeys.has(element.name)) && (
                   <p className="text-destructive text-sm font-normal sm:col-start-2">
                     필수 입력입니다.
                   </p>

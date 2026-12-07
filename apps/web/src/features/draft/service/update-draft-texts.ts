@@ -11,7 +11,7 @@ import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
 import { resolveDraftTextElement } from "@/features/draft/lib/resolveDraftTextElement";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
-import { extractSortedTextElements } from "@/features/template/lib/extractSortedTextElements";
+import { pickTemplateTextElements } from "@/features/template/lib/pickTemplateTextElements";
 
 import type { DraftStep, DraftTextInput } from "@/features/draft/types";
 
@@ -31,7 +31,7 @@ export async function updateDraftTexts(
   assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const templateTextElements = extractSortedTextElements(
+  const templateTextElements = pickTemplateTextElements(
     draft.template.elements,
   );
 
@@ -58,7 +58,9 @@ export async function updateDraftTexts(
     const trimmed = trimBlankText(item.text);
 
     if (matched.type === "기본정보" && trimmed === "") {
-      throw new InvalidDraftTextError("기본정보는 빈 값으로 저장할 수 없습니다.");
+      throw new InvalidDraftTextError(
+        "기본정보는 빈 값으로 저장할 수 없습니다.",
+      );
     }
 
     return { name: matched.name, text: collapseBlankText(trimmed) };

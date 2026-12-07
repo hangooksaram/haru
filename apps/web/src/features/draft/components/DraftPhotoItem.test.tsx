@@ -6,12 +6,12 @@ import { DraftPhotoItem } from "./DraftPhotoItem";
 
 import type { DraftPhotoSlotStatus } from "./DraftPhotoItem";
 
-function renderItem(status: DraftPhotoSlotStatus, caption?: string) {
+function renderItem(status: DraftPhotoSlotStatus) {
   render(
     <DndContext>
       <DraftPhotoItem
         label="아기돌사진_01"
-        caption={caption}
+        caption="01"
         photo={null}
         status={status}
         onReplace={vi.fn()}

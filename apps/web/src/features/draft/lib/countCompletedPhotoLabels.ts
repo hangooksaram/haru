@@ -8,6 +8,6 @@ export function countCompletedPhotoLabels(
   const filled = new Set(filledSlotNames);
 
   return groups.filter((group) =>
-    group.slotNames.every((name) => filled.has(name)),
+    group.slots.every(({ name }) => filled.has(name)),
   ).length;
 }

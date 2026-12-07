@@ -47,12 +47,14 @@ function Harness({ step }: { step: "photos" | "text" }) {
       <PlayerContainer />
       <SegmentCount />
       {step === "photos" ? (
-        <DraftPreviewBinding segments={[{ name: "1", filled: true }]} />
+        <DraftPreviewBinding
+          segments={[{ name: "1", label: "1", filled: true }]}
+        />
       ) : (
         <DraftPreviewBinding
           segments={[
-            { name: "a", filled: true },
-            { name: "b", filled: false },
+            { name: "a", label: "a", filled: true },
+            { name: "b", label: "b", filled: false },
           ]}
         />
       )}

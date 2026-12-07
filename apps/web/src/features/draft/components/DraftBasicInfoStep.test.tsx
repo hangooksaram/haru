@@ -74,8 +74,8 @@ function setup({
   });
   useTemplateTextElements.mockReturnValue({
     data: [
-      { type: "기본정보", name: "상호명", text: "하루" },
-      { type: "자막", name: "1", text: "첫 장면" },
+      { type: "기본정보", name: "상호명", label: "상호명", text: "하루" },
+      { type: "자막", name: "자막_1", label: "자막 1", text: "첫 장면" },
     ],
     isLoading: false,
   });
@@ -108,7 +108,7 @@ describe("DraftBasicInfoStep", () => {
       draftId: "draft-1",
       texts: [
         { type: "기본정보", name: "상호명", text: "철수네 사진관" },
-        { type: "자막", name: "1", text: "" },
+        { type: "자막", name: "자막_1", text: "" },
       ],
     });
   });
@@ -141,7 +141,7 @@ describe("DraftBasicInfoStep", () => {
 
     expect(mutate).toHaveBeenCalledWith({
       draftId: "draft-1",
-      texts: [{ type: "자막", name: "1", text: "" }],
+      texts: [{ type: "자막", name: "자막_1", text: "" }],
     });
   });
 
@@ -174,7 +174,7 @@ describe("DraftBasicInfoStep", () => {
       draftId: "draft-1",
       texts: [
         { type: "기본정보", name: "상호명", text: "철수네 사진관" },
-        { type: "자막", name: "1", text: "" },
+        { type: "자막", name: "자막_1", text: "" },
       ],
       lastStep: "photos",
     });

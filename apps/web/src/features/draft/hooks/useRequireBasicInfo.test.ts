@@ -36,7 +36,7 @@ function setup({
     isFetchedAfterMount,
   });
   useTemplateTextElements.mockReturnValue({
-    data: [{ type: "기본정보", name: "상호명", text: "하루" }],
+    data: [{ type: "기본정보", name: "상호명", label: "상호명", text: "하루" }],
   });
 
   return { replace };

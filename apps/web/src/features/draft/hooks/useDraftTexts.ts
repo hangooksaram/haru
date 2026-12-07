@@ -6,7 +6,6 @@ import { toast } from "sonner";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { useDraft } from "@/features/draft/hooks/useDraft";
 import { useUpdateDraftTexts } from "@/features/draft/hooks/useUpdateDraftTexts";
-import { elementKey } from "@/features/draft/lib/elementKey";
 import { removeLineBreaks } from "@/features/draft/lib/removeLineBreaks";
 import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
@@ -28,7 +27,7 @@ function findMaxLength(
   elements: TemplateTextElement[],
   key: string,
 ): number | undefined {
-  return elements.find((element) => elementKey(element) === key)?.maxLength;
+  return elements.find((element) => element.name === key)?.maxLength;
 }
 
 // 입력값 검증: 줄바꿈은 공백으로 바꾸고, 최대 글자 수를 넘는 부분은 잘라낸다.
@@ -85,7 +84,7 @@ export function useDraftTexts(templateId: string) {
     lastStep?: DraftStep,
   ) {
     const payload: DraftTextInput[] = textElements.flatMap((element) => {
-      const text = nextValues[elementKey(element)] ?? "";
+      const text = nextValues[element.name] ?? "";
       if (element.type === "기본정보" && trimBlankText(text) === "") {
         return [];
       }
@@ -117,12 +116,12 @@ export function useDraftTexts(templateId: string) {
   const previewTexts = useMemo(
     () =>
       textElements.map((element) => {
-        const text = debouncedValues[elementKey(element)] ?? "";
+        const text = debouncedValues[element.name] ?? "";
         const isEmptyBasicInfo =
           element.type === "기본정보" && trimBlankText(text) === "";
 
         return {
-          name: elementKey(element),
+          name: element.name,
           // 빈 값을 보내면 {{placeholder}}가 그대로 노출되므로 임의 값을 보낸다.
           text: isEmptyBasicInfo ? EMPTY_BASIC_INFO_PREVIEW_TEXT : text,
         };
@@ -136,7 +135,7 @@ export function useDraftTexts(templateId: string) {
     !draftId || isElementsLoading || isDraftLoading || !elements;
 
   function getValue(element: TemplateTextElement): string {
-    return values[elementKey(element)] ?? "";
+    return values[element.name] ?? "";
   }
 
   function changeValue(key: string, raw: string, isComposing = false) {

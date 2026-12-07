@@ -13,19 +13,16 @@ describe("DraftPhotoLabelCard", () => {
           slots={[
             {
               name: "아기돌사진_01",
-              caption: "01",
               photo: { id: "p1", name: "아기돌사진_01", position: 0, url: "/a.jpg" },
               status: "empty",
             },
             {
               name: "아기돌사진_02",
-              caption: "02",
               photo: null,
               status: "empty",
             },
             {
               name: "아기돌사진_03",
-              caption: "03",
               photo: null,
               status: "empty",
             },
@@ -43,7 +40,7 @@ describe("DraftPhotoLabelCard", () => {
 
     expect(screen.getByText("아기돌사진")).toBeInTheDocument();
     expect(screen.getByText("1/3장")).toBeInTheDocument();
-    expect(screen.getByAltText("01")).toBeInTheDocument();
+    expect(screen.getByAltText("아기돌사진")).toBeInTheDocument();
   });
 
   it("미리보기가 보여주는 요소가 이 라벨의 슬롯이면 라벨 줄에 미리보기 중, 그 슬롯에 현재 장면을 보여준다", () => {
@@ -54,13 +51,11 @@ describe("DraftPhotoLabelCard", () => {
           slots={[
             {
               name: "아기돌사진_01",
-              caption: "01",
               photo: null,
               status: "empty",
             },
             {
               name: "아기돌사진_02",
-              caption: "02",
               photo: null,
               status: "empty",
             },

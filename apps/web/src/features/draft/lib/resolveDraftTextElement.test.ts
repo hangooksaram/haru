@@ -5,8 +5,8 @@ import { resolveDraftTextElement } from "./resolveDraftTextElement";
 import type { TemplateTextElement } from "@/features/template/types";
 
 const templateTextElements: TemplateTextElement[] = [
-  { type: "기본정보", name: "상호명", text: "하루 스튜디오" },
-  { type: "자막", name: "1", text: "Your Logo" },
+  { type: "기본정보", name: "상호명", label: "상호명", text: "하루 스튜디오" },
+  { type: "자막", name: "자막_1", label: "자막 1", text: "Your Logo" },
 ];
 
 describe("resolveDraftTextElement", () => {

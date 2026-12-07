@@ -6,13 +6,16 @@ import { useEffect, useRef, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DraftPreviewFrame } from "@/features/draft/components/DraftPreviewFrame";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
-import { removeMaxLengthMark } from "@/features/draft/lib/removeMaxLengthMark";
 import { cn } from "@/lib/utils";
 
 import type { Ref } from "react";
 
-export type DraftPreviewSegment = { name: string; filled: boolean };
+// name은 미리보기 요소 이름, label은 화면에 보여줄 이름이다.
+export type DraftPreviewSegment = {
+  name: string;
+  label: string;
+  filled: boolean;
+};
 
 const ANIMATION_MS = 380;
 
@@ -105,7 +108,7 @@ export function DraftPreviewPanel({
                 {activeIndex + 1} / {segments.length}
               </Badge>
               <span className="truncate text-base font-medium">
-                {removeHyphens(removeMaxLengthMark(activeSegment.name))}
+                {activeSegment.label}
               </span>
             </div>
           ) : (

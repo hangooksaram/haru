@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { resolveDraftResumeStep } from "@/features/draft/lib/resolveDraftResumeStep";
 
 const TEMPLATE_ELEMENTS = [
-  { type: "text", name: "Title", text: "{{신랑}} ♥ {{신부}}" },
-  { type: "text", name: "자막_1", text: "" },
+  { type: "기본정보", name: "신랑", label: "신랑" },
+  { type: "기본정보", name: "신부", label: "신부" },
+  { type: "자막", name: "자막_1", label: "자막 1", text: "", maxLength: 10 },
   { type: "image", name: "Photo-1" },
   { type: "image", name: "Photo-2" },
 ];
