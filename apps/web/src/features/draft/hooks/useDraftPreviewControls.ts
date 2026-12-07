@@ -23,7 +23,6 @@ export function useDraftPreviewControls({
 }: PreviewInstance) {
   // 재생 구간 제한(playElementSegment)이 끝나야 할 시점. null이면 제한 없음.
   const segmentEndTimeRef = useRef<number | null>(null);
-  const isPlayingAllRef = useRef(false);
   const activeElementNameRef = useRef<string | null>(null);
   const [activeElementName, setActiveElementNameState] = useState<
     string | null
@@ -41,16 +40,11 @@ export function useDraftPreviewControls({
 
     segmentEndTimeRef.current = null;
 
-    preview.onPlay = () => {
-      isPlayingAllRef.current = true;
-      setIsPlayingAll(true);
-    };
-    preview.onPause = () => {
-      isPlayingAllRef.current = false;
-      setIsPlayingAll(false);
-    };
+    preview.onPlay = () => setIsPlayingAll(true);
+    preview.onPause = () => setIsPlayingAll(false);
 
-    // 재생 위치 진행률을 추적하고, 구간 재생 제한과 전체 재생 중 현재 요소 추적을 함께 처리한다.
+    // 재생 위치 진행률을 추적하고 구간 재생 제한을 처리한다.
+    // 전체 재생 중에도 선택 요소는 바꾸지 않는다. (입력 폼의 선택 표시를 고정)
     preview.onTimeChange = (time) => {
       setPlaybackProgress(duration > 0 ? time / duration : 0);
 
@@ -59,22 +53,12 @@ export function useDraftPreviewControls({
         segmentEndTimeRef.current = null;
         preview.pause();
       }
-
-      if (isPlayingAllRef.current) {
-        const current = preview.getElements().find((element) => {
-          const name = getElementName(element);
-          return (
-            name !== undefined &&
-            time >= element.globalTime &&
-            time < element.globalTime + element.duration
-          );
-        });
-        const name = current ? getElementName(current) : undefined;
-        if (name && name !== activeElementNameRef.current) {
-          setActiveElementName(name);
-        }
-      }
     };
+
+    // 미리보기가 준비되기 전에 선택한 요소가 있으면 그 위치로 이동한다.
+    if (activeElementNameRef.current) {
+      seekToElementStart(activeElementNameRef.current);
+    }
 
     return () => {
       preview.onPlay = undefined;
@@ -119,10 +103,10 @@ export function useDraftPreviewControls({
   }, [lastChangedElement]);
 
   // 요소를 선택하면 해당 위치에서 멈춘다. 재생하지 않는다.
+  // 미리보기가 아직 준비되지 않았어도 선택은 유지하고, 준비되면 그 위치로 이동한다.
   function selectElement(name: string) {
-    if (!preview) return;
-    seekToElementStart(name);
     setActiveElementName(name);
+    seekToElementStart(name);
   }
 
   function replay() {

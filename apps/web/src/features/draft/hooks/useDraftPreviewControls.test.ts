@@ -54,12 +54,6 @@ const ELEMENT: FakeElement = {
   source: { name: "상호명" },
 };
 
-const ELEMENT_2: FakeElement = {
-  globalTime: 1500,
-  duration: 500,
-  source: { name: "첫 장면" },
-};
-
 async function flush() {
   await act(async () => {
     await Promise.resolve();
@@ -175,20 +169,5 @@ describe("useDraftPreviewControls", () => {
     });
 
     expect(result.current.playbackProgress).toBeCloseTo(500 / 2000);
-  });
-
-  it("전체 재생 중에는 재생 위치를 따라 활성 요소가 바뀐다", async () => {
-    const { result, preview } = await setupReady();
-    preview.getElements.mockReturnValue([ELEMENT, ELEMENT_2]);
-
-    act(() => {
-      result.current.toggleAll();
-    });
-
-    act(() => {
-      preview.onTimeChange?.(ELEMENT_2.globalTime + 1);
-    });
-
-    expect(result.current.activeElementName).toBe("첫 장면");
   });
 });
