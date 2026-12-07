@@ -56,7 +56,7 @@ export function DraftPhotoUploader({
             isSelected && "md:border-foreground md:border-solid",
             disabled
               ? "cursor-not-allowed opacity-50"
-              : "hover:border-primary hover:text-primary",
+              : "hover:border-muted-foreground hover:text-foreground hover:bg-muted",
             isDragOver &&
               !disabled &&
               "border-primary text-primary bg-primary/5",
