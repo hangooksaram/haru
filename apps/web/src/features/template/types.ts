@@ -24,6 +24,16 @@ export type TemplateTextElement = {
   maxLength?: number;
 };
 
+export type TemplatePhotoFit = "cover" | "contain" | "fill";
+
+// GET /templates/{templateId}/photo-elements 응답 항목
+export type TemplatePhotoElement = {
+  name: string;
+  // 가로÷세로 (예: 9:16 → 0.5625)
+  ratio: number;
+  fit: TemplatePhotoFit;
+};
+
 export type TemplateLang = "ko" | "en";
 
 // GET /templates/{templateId} 응답. summary는 요청 언어로 이미 골라서 내려준다.

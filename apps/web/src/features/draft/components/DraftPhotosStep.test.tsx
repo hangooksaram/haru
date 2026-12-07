@@ -90,7 +90,10 @@ function setup(draft: Draft, labels: string[]) {
   useTemplate.mockReturnValue({
     data: { id: "template-1", name: "하루 템플릿" },
   });
-  useTemplatePhotoElements.mockReturnValue({ data: labels, isLoading: false });
+  useTemplatePhotoElements.mockReturnValue({
+    data: labels.map((name) => ({ name, ratio: 1, fit: "cover" })),
+    isLoading: false,
+  });
   useUploadDraftPhotos.mockReturnValue({
     mutate: uploadMutate,
     isPending: false,

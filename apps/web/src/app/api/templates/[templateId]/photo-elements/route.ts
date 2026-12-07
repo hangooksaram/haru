@@ -11,9 +11,9 @@ export async function GET(_request: Request, { params }: Params) {
   const { templateId } = await params;
 
   try {
-    const labels = await getTemplatePhotoElements(templateId);
+    const photoElements = await getTemplatePhotoElements(templateId);
 
-    return NextResponse.json(labels);
+    return NextResponse.json(photoElements);
   } catch (error) {
     if (error instanceof TemplateNotFoundError) {
       return NextResponse.json(

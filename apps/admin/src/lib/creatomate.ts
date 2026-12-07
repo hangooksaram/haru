@@ -8,6 +8,9 @@ export type CreatomateTemplate = {
   updated_at: string;
 };
 
+// 숫자는 px, 문자열은 "50%", "10 vw"처럼 단위를 붙인다. null은 자동 크기다.
+export type CreatomateLength = number | string | null;
+
 export type CreatomateElement = {
   id: string;
   type: string;
@@ -15,6 +18,16 @@ export type CreatomateElement = {
   dynamic?: boolean;
   source?: string;
   text?: string;
+  width?: CreatomateLength;
+  height?: CreatomateLength;
+  aspect_ratio?: number | null;
+  fit?: string;
+  x_padding?: CreatomateLength;
+  y_padding?: CreatomateLength;
+  top_padding?: CreatomateLength;
+  bottom_padding?: CreatomateLength;
+  left_padding?: CreatomateLength;
+  right_padding?: CreatomateLength;
   elements?: CreatomateElement[];
 };
 

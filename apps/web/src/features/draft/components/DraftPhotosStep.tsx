@@ -54,8 +54,9 @@ export function DraftPhotosStep({
   const { data: draft, isLoading: isDraftLoading } = useDraft(draftId ?? null);
   const { mutate: updateLastStep } = useUpdateDraftLastStep();
   const { data: template } = useTemplate(templateId);
-  const { data: labels, isLoading: isLabelsLoading } =
+  const { data: photoElements, isLoading: isLabelsLoading } =
     useTemplatePhotoElements(templateId);
+  const labels = photoElements?.map((element) => element.name);
   const [message, setMessage] = useState<string | null>(null);
   const [highlightSlotName, setHighlightSlotName] = useState<string | null>(
     null,

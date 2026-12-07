@@ -35,7 +35,10 @@ export async function importOrUpdateTemplate(
 
   let elements;
   try {
-    elements = extractTemplateElements(detail.source.elements);
+    elements = extractTemplateElements(detail.source.elements, {
+      width: detail.source.width,
+      height: detail.source.height,
+    });
   } catch (error) {
     if (!(error instanceof InvalidTemplateElementError)) throw error;
     return { success: false, step: "validate", message: error.message };
