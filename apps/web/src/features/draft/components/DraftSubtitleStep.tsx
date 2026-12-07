@@ -1,8 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId } from "react";
-import { Eye } from "lucide-react";
+import { useEffect, useId } from "react";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
 import { DraftStepTitle } from "@/components/DraftStepTitle";
@@ -30,16 +29,6 @@ type Props = {
   prevHref: string;
 };
 
-// 입력 폼에 미리보기가 보여주는 요소를 표시한다.
-function PreviewingBadge() {
-  return (
-    <span className="bg-foreground text-background flex w-fit shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-sm font-medium">
-      <Eye className="size-3.5" />
-      미리보기 중
-    </span>
-  );
-}
-
 export function DraftSubtitleStep({ templateId, prevHref }: Props) {
   useRequireBasicInfo(templateId);
   const router = useRouter();
@@ -59,6 +48,24 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
   } = useDraftTexts(templateId);
   const { activeElementName, selectElement } = useDraftPreviewContext();
 
+  const subtitleElements = elements.filter(
+    (element) => element.type === "자막",
+  );
+
+  // 정책: 이 단계의 요소가 선택돼 있지 않으면 첫 자막을 자동으로 선택한다.
+  const firstSubtitleName = subtitleElements[0]
+    ? elementKey(subtitleElements[0])
+    : undefined;
+  const isOwnElementSelected = subtitleElements.some(
+    (element) => elementKey(element) === activeElementName,
+  );
+
+  useEffect(() => {
+    if (firstSubtitleName && !isOwnElementSelected) {
+      selectElement(firstSubtitleName);
+    }
+  }, [firstSubtitleName, isOwnElementSelected]);
+
   if (isLoading) {
     return (
       <DraftEditorBody className="gap-4">
@@ -69,10 +76,6 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
       </DraftEditorBody>
     );
   }
-
-  const subtitleElements = elements.filter(
-    (element) => element.type === "자막",
-  );
 
   async function handlePrimaryClick() {
     if (await saveBeforeNext("payment")) {
@@ -118,14 +121,22 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
         <section className="mt-8 flex flex-col gap-4">
           {subtitleElements.map((element, index) => {
             const countId = `${fieldIdPrefix}-${index}-count`;
+            const isSelected = elementKey(element) === activeElementName;
 
+            // 정책: 선택한 입력칸은 검은 계열 테두리만 바꾸고 줄 높이는 그대로 둔다. 나머지 줄은 흐리게 보여준다.
+            // (웹만, 모바일은 기존 UI 유지)
             return (
               <div
                 key={elementKey(element)}
-                className="flex items-center gap-3"
+                data-selected={isSelected || undefined}
+                className={cn(
+                  "transition-opacity",
+                  !isSelected && "md:opacity-55",
+                )}
               >
-                <div className="relative flex-1">
+                <div className="relative">
                   <DraftTextInput
+                    selected={isSelected}
                     className={cn(element.maxLength !== undefined && "pr-16")}
                     aria-describedby={
                       element.maxLength !== undefined ? countId : undefined
@@ -157,9 +168,6 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
                     </span>
                   )}
                 </div>
-                {elementKey(element) === activeElementName && (
-                  <PreviewingBadge />
-                )}
               </div>
             );
           })}

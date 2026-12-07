@@ -204,21 +204,55 @@ describe("DraftSubtitleStep", () => {
   });
 
   it("자막 입력칸에 포커스하면 미리보기를 해당 요소 위치로 이동시킨다", async () => {
-    const { selectElement } = setup();
+    const { selectElement } = setup({ activeElementName: "기타" });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+    selectElement.mockClear();
     await user.click(screen.getByPlaceholderText("첫 장면"));
 
     expect(selectElement).toHaveBeenCalledWith("자막_1");
   });
 
-  it("미리보기가 보여주는 자막 요소의 입력 옆에 미리보기 중을 보여준다", () => {
+  it("입력칸에서 포커스가 빠져도 다른 요소를 선택하기 전까지 선택 표시를 유지한다", async () => {
+    setup({ activeElementName: "자막_1" });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+    const input = screen.getByPlaceholderText("첫 장면");
+    await user.click(input);
+    await user.tab();
+
+    expect(input).not.toHaveFocus();
+    expect(input.closest("[data-selected]")).not.toBeNull();
+  });
+
+  it("자막을 선택해도 입력 줄에 다른 요소를 더하지 않는다", () => {
+    setup({ activeElementName: "기타" });
+    const { rerender } = render(
+      <DraftSubtitleStep templateId="template-1" prevHref="/prev" />,
+    );
+    const row = () =>
+      screen.getByPlaceholderText("첫 장면").parentElement!.parentElement!;
+    const unselectedCount = row().querySelectorAll("*").length;
+
+    setup({ activeElementName: "자막_1" });
+    rerender(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+
+    expect(row()).toHaveAttribute("data-selected");
+    expect(row().querySelectorAll("*").length).toBe(unselectedCount);
+  });
+
+  it("선택 표시에 아이콘·뱃지·문구를 쓰지 않는다", () => {
     setup({ activeElementName: "자막_1" });
 
     render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
+    const row = screen
+      .getByPlaceholderText("첫 장면")
+      .closest("[data-selected]")!;
 
-    expect(screen.getByText("미리보기 중")).toBeInTheDocument();
+    expect(row.querySelector("svg")).toBeNull();
+    expect(row.textContent).toBe("0/5");
   });
 
   it("자막은 비어 있어도 주문을 만들지 않고 결제 단계로 이동할 수 있다", async () => {
