@@ -2,7 +2,7 @@
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
 import { CheckCircle2 } from "lucide-react";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { DraftPhotoUploader } from "@/features/draft/components/DraftPhotoUploader";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
@@ -20,6 +20,7 @@ type Props = {
   isBlurry?: boolean;
   onReplace: (file: File) => void;
   onUpload: (files: File[]) => void;
+  onDropFiles: (files: File[]) => void;
   onSelect: () => void;
   isSelected?: boolean;
   isReplacing: boolean;
@@ -35,6 +36,7 @@ export function DraftPhotoItem({
   isBlurry,
   onReplace,
   onUpload,
+  onDropFiles,
   onSelect,
   isSelected,
   isReplacing,
@@ -42,6 +44,7 @@ export function DraftPhotoItem({
   registerNode,
 }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
+  const [isFileDragOver, setIsFileDragOver] = useState(false);
   const draggable = useDraggable({ id: label, disabled: !photo });
   const droppable = useDroppable({ id: label });
   const displayCaption = caption ?? removeHyphens(label);
@@ -59,11 +62,12 @@ export function DraftPhotoItem({
         onClick={onSelect}
         className={cn(
           "relative aspect-square rounded-xl",
-          droppable.isOver && "ring-2 ring-primary",
+          droppable.isOver && "ring-primary ring-2",
         )}
       >
         <DraftPhotoUploader
           onSelect={onUpload}
+          onDrop={onDropFiles}
           disabled={uploadDisabled || status === "uploading"}
           isSelected={isSelected}
           variant={
@@ -78,14 +82,31 @@ export function DraftPhotoItem({
     );
   }
 
+  const dropDisabled = uploadDisabled || isReplacing;
+
+  // 정책: 사진이 있는 슬롯에 파일을 놓으면 그 사진을 교체한다.
+  // 처리한 드롭은 preventDefault로 표시해 라벨 영역·화면 전체 드롭이 다시 처리하지 않게 한다.
   return (
     <div
       ref={setNodeRef}
       onClick={onSelect}
+      onDragOver={(event) => {
+        if (dropDisabled) return;
+        event.preventDefault();
+        setIsFileDragOver(true);
+      }}
+      onDragLeave={() => setIsFileDragOver(false)}
+      onDrop={(event) => {
+        event.preventDefault();
+        setIsFileDragOver(false);
+        if (dropDisabled) return;
+        const files = Array.from(event.dataTransfer.files);
+        if (files.length > 0) onDropFiles(files);
+      }}
       className={cn(
         "group relative aspect-square overflow-hidden rounded-xl border",
         draggable.isDragging && "opacity-50",
-        droppable.isOver && "ring-2 ring-primary",
+        (droppable.isOver || isFileDragOver) && "ring-primary ring-2",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -97,27 +118,27 @@ export function DraftPhotoItem({
       <div
         {...draggable.attributes}
         {...draggable.listeners}
-        className="absolute inset-x-0 top-0 flex h-6 cursor-grab items-center justify-center bg-ink/50 text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+        className="bg-ink/50 absolute inset-x-0 top-0 flex h-6 cursor-grab items-center justify-center text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
       >
         ⠿
       </div>
       {isBlurry && (
         <span
           title="해상도가 낮아 화질이 흐릴 수 있습니다."
-          className="absolute top-1 left-1 bg-warning text-warning-foreground rounded-sm px-1 py-0.5 text-xs leading-none font-bold"
+          className="bg-warning text-warning-foreground absolute top-1 left-1 rounded-sm px-1 py-0.5 text-xs leading-none font-bold"
         >
           저화질
         </span>
       )}
       <CheckCircle2
-        className="absolute right-1 bottom-1 h-5 w-5 bg-success text-success-foreground rounded-full"
+        className="bg-success text-success-foreground absolute right-1 bottom-1 h-5 w-5 rounded-full"
         aria-hidden="true"
       />
       <button
         type="button"
         disabled={isReplacing}
         onClick={() => inputRef.current?.click()}
-        className="absolute inset-x-0 bottom-0 bg-ink/60 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 disabled:opacity-100"
+        className="bg-ink/60 absolute inset-x-0 bottom-0 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 disabled:opacity-100"
       >
         {isReplacing ? "교체 중..." : "다시 올리기"}
       </button>

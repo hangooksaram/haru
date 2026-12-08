@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 
@@ -78,6 +78,13 @@ function setup(draft: Draft, labels: string[]) {
   const push = vi.fn();
   const selectElement = vi.fn();
   const uploadMutate = vi.fn();
+  const replaceMutateAsync = vi.fn().mockResolvedValue({
+    id: "photo-0",
+    name: "1",
+    position: 0,
+    url: "/new.jpg",
+    isBlurryWarning: false,
+  });
   const updateLastStep = vi.fn();
   useRouter.mockReturnValue({ push });
   useUpdateDraftLastStep.mockReturnValue({ mutate: updateLastStep });
@@ -98,7 +105,10 @@ function setup(draft: Draft, labels: string[]) {
     mutate: uploadMutate,
     isPending: false,
   });
-  useReplaceDraftPhoto.mockReturnValue({ mutate: vi.fn() });
+  useReplaceDraftPhoto.mockReturnValue({
+    mutate: vi.fn(),
+    mutateAsync: replaceMutateAsync,
+  });
   useSwapDraftPhotos.mockReturnValue({ mutate: vi.fn() });
   useDraftPreviewContext.mockReturnValue({
     containerRef: { current: null },
@@ -113,7 +123,13 @@ function setup(draft: Draft, labels: string[]) {
     playbackProgress: 0,
   });
 
-  return { push, selectElement, uploadMutate, updateLastStep };
+  return {
+    push,
+    selectElement,
+    uploadMutate,
+    replaceMutateAsync,
+    updateLastStep,
+  };
 }
 
 function createDraft(photoNames: string[]): Draft {
@@ -277,6 +293,170 @@ describe("DraftPhotosStep", () => {
     const call = uploadMutate.mock.calls[0][0];
     expect(call.label).toBeUndefined();
     expect(call.files).toEqual([file]);
+  });
+
+  it("빈 슬롯에 여러 장을 놓으면 1장만 그 슬롯에 한 번 업로드하고 안내한다", async () => {
+    const { uploadMutate } = setup(createDraft(["1"]), ["1", "2", "3", "4"]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const files = ["a.jpg", "b.jpg", "c.jpg"].map(
+      (name) => new File(["x"], name, { type: "image/jpeg" }),
+    );
+    fireEvent.drop(screen.getAllByRole("button", { name: "사진 선택" })[0], {
+      dataTransfer: { files, types: ["Files"] },
+    });
+
+    expect(uploadMutate).toHaveBeenCalledTimes(1);
+    const [call, options] = uploadMutate.mock.calls[0];
+    expect(call.label).toBe("2");
+    expect(call.files).toEqual([files[0]]);
+
+    options.onSuccess({
+      added: [],
+      rejectedCount: 0,
+      blurryLabels: [],
+      failedLabels: [],
+    });
+    expect(
+      await screen.findByText(
+        "슬롯에는 1장만 올릴 수 있어요. 여러 장은 라벨 영역에 놓아 주세요.",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("사진이 있는 슬롯에 놓으면 확인 후 그 사진을 교체한다", async () => {
+    const { replaceMutateAsync, uploadMutate } = setup(createDraft(["1"]), [
+      "1",
+      "2",
+    ]);
+    const user = userEvent.setup();
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const file = new File(["x"], "a.jpg", { type: "image/jpeg" });
+    fireEvent.drop(screen.getByAltText("1"), {
+      dataTransfer: { files: [file], types: ["Files"] },
+    });
+
+    expect(replaceMutateAsync).not.toHaveBeenCalled();
+    await user.click(await screen.findByRole("button", { name: "교체하기" }));
+
+    expect(replaceMutateAsync).toHaveBeenCalledWith({
+      photoId: "photo-0",
+      file,
+    });
+    expect(uploadMutate).not.toHaveBeenCalled();
+  });
+
+  it("교체 확인을 취소하면 사진을 교체하지 않는다", async () => {
+    const { replaceMutateAsync } = setup(createDraft(["1"]), ["1", "2"]);
+    const user = userEvent.setup();
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    fireEvent.drop(screen.getByAltText("1"), {
+      dataTransfer: {
+        files: [new File(["x"], "a.jpg", { type: "image/jpeg" })],
+        types: ["Files"],
+      },
+    });
+    await user.click(await screen.findByRole("button", { name: "취소" }));
+
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: "교체하기" }),
+      ).not.toBeInTheDocument(),
+    );
+    expect(replaceMutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("라벨 영역에 놓아 빈 슬롯만 채우면 확인 없이 그 라벨의 빈 슬롯에 올린다", () => {
+    const { uploadMutate } = setup(createDraft(["커플-사진_1"]), [
+      "커플-사진_1",
+      "다른-사진",
+      "커플-사진_2",
+      "커플-사진_3",
+    ]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const files = ["a.jpg", "b.jpg"].map(
+      (name) => new File(["x"], name, { type: "image/jpeg" }),
+    );
+    fireEvent.drop(screen.getAllByText("커플 사진")[0], {
+      dataTransfer: { files, types: ["Files"] },
+    });
+
+    expect(
+      screen.queryByRole("button", { name: "교체하기" }),
+    ).not.toBeInTheDocument();
+    expect(uploadMutate).toHaveBeenCalledTimes(1);
+    const call = uploadMutate.mock.calls[0][0];
+    expect(call.label).toBe("커플-사진_2");
+    expect(call.files).toEqual(files);
+  });
+
+  it("라벨 영역에 놓아 기존 사진이 교체되면 확인 후 빈 슬롯은 올리고 기존 사진은 교체한다", async () => {
+    const { uploadMutate, replaceMutateAsync } = setup(
+      createDraft(["커플-사진_1"]),
+      ["커플-사진_1", "커플-사진_2"],
+    );
+    const user = userEvent.setup();
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const files = ["a.jpg", "b.jpg"].map(
+      (name) => new File(["x"], name, { type: "image/jpeg" }),
+    );
+    fireEvent.drop(screen.getAllByText("커플 사진")[0], {
+      dataTransfer: { files, types: ["Files"] },
+    });
+
+    expect(uploadMutate).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText("기존 사진 1장을 교체할까요?"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "교체하기" }));
+
+    expect(uploadMutate.mock.calls[0][0]).toMatchObject({
+      label: "커플-사진_2",
+      files: [files[0]],
+    });
+    expect(replaceMutateAsync).toHaveBeenCalledWith({
+      photoId: "photo-0",
+      file: files[1],
+    });
   });
 
   it("사진을 올리면 자동 저장 안내를 띄운다", () => {

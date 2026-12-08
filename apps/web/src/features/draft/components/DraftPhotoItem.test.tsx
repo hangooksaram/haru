@@ -16,6 +16,7 @@ function renderItem(status: DraftPhotoSlotStatus, caption?: string) {
         status={status}
         onReplace={vi.fn()}
         onUpload={vi.fn()}
+        onDropFiles={vi.fn()}
         onSelect={vi.fn()}
         isReplacing={false}
         uploadDisabled={false}

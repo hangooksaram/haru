@@ -40,7 +40,8 @@ describe("DraftPhotoLabelCard", () => {
           onUpload={vi.fn()}
           onReplace={vi.fn()}
           onSelect={vi.fn()}
-          replacingPhotoId={null}
+          onSlotDrop={vi.fn()}
+          replacingPhotoIds={new Set()}
           uploadDisabled={false}
           registerNode={vi.fn()}
         />
@@ -106,7 +107,8 @@ function renderCard({
         onUpload={vi.fn()}
         onReplace={vi.fn()}
         onSelect={onSelect}
-        replacingPhotoId={null}
+        onSlotDrop={vi.fn()}
+        replacingPhotoIds={new Set()}
         uploadDisabled={false}
         registerNode={vi.fn()}
       />

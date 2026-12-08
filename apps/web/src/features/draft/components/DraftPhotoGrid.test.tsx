@@ -7,83 +7,79 @@ function createFile(name: string) {
   return new File(["x"], name, { type: "image/jpeg" });
 }
 
-describe("DraftPhotoGrid", () => {
-  it("라벨 줄 위 어디에 놓아도 그 라벨의 빈 슬롯부터 채운다", () => {
-    const onUpload = vi.fn();
-    const groups: DraftPhotoGroup[] = [
+const GROUPS: DraftPhotoGroup[] = [
+  {
+    label: "아기돌사진",
+    slots: [
       {
-        label: "아기돌사진",
-        slots: [
-          {
-            name: "아기돌사진_01",
-            photo: {
-              id: "p1",
-              name: "아기돌사진_01",
-              position: 0,
-              url: "/a.jpg",
-            },
-            status: "empty",
-          },
-          { name: "아기돌사진_02", photo: null, status: "empty" },
-          { name: "아기돌사진_03", photo: null, status: "empty" },
-        ],
+        name: "아기돌사진_01",
+        photo: {
+          id: "p1",
+          name: "아기돌사진_01",
+          position: 0,
+          url: "/a.jpg",
+        },
+        status: "empty",
       },
-    ];
+      { name: "아기돌사진_02", photo: null, status: "empty" },
+    ],
+  },
+];
 
-    render(
-      <DraftPhotoGrid
-        groups={groups}
-        activeElementName={null}
-        onSwap={vi.fn()}
-        onUpload={onUpload}
-        onReplace={vi.fn()}
-        onSelect={vi.fn()}
-        replacingPhotoId={null}
-        uploadDisabled={false}
-      />,
-    );
+function renderGrid() {
+  const onSlotDrop = vi.fn();
+  const onLabelDrop = vi.fn();
 
-    const files = [createFile("a.jpg")];
-    // 채워진 슬롯(이미지)이나 라벨 헤더 등, 빈 슬롯 바깥에 놓아도 동작해야 한다.
+  render(
+    <DraftPhotoGrid
+      groups={GROUPS}
+      activeElementName="아기돌사진_01"
+      onSwap={vi.fn()}
+      onUpload={vi.fn()}
+      onReplace={vi.fn()}
+      onSlotDrop={onSlotDrop}
+      onLabelDrop={onLabelDrop}
+      onSelect={vi.fn()}
+      replacingPhotoIds={new Set()}
+      uploadDisabled={false}
+    />,
+  );
+
+  return { onSlotDrop, onLabelDrop };
+}
+
+describe("DraftPhotoGrid", () => {
+  it("라벨 영역에 놓으면 그 라벨에 놓은 파일을 모두 전달한다", () => {
+    const { onSlotDrop, onLabelDrop } = renderGrid();
+
+    const files = [createFile("a.jpg"), createFile("b.jpg")];
     fireEvent.drop(screen.getAllByText("아기돌사진")[0], {
       dataTransfer: { files },
     });
 
-    expect(onUpload).toHaveBeenCalledWith("아기돌사진_02", files);
+    expect(onLabelDrop).toHaveBeenCalledWith("아기돌사진", files);
+    expect(onSlotDrop).not.toHaveBeenCalled();
   });
 
-  it("라벨의 모든 슬롯이 채워져 있으면 그 라벨에 놓아도 업로드하지 않는다", () => {
-    const onUpload = vi.fn();
-    const groups: DraftPhotoGroup[] = [
-      {
-        label: "상호명",
-        slots: [
-          {
-            name: "상호명",
-            photo: { id: "p1", name: "상호명", position: 0, url: "/a.jpg" },
-            status: "empty",
-          },
-        ],
-      },
-    ];
+  it("사진이 있는 슬롯에 놓으면 그 슬롯에 놓은 것으로 처리한다", () => {
+    const { onSlotDrop, onLabelDrop } = renderGrid();
 
-    render(
-      <DraftPhotoGrid
-        groups={groups}
-        activeElementName={null}
-        onSwap={vi.fn()}
-        onUpload={onUpload}
-        onReplace={vi.fn()}
-        onSelect={vi.fn()}
-        replacingPhotoId={null}
-        uploadDisabled={false}
-      />,
-    );
+    const files = [createFile("a.jpg")];
+    fireEvent.drop(screen.getByAltText("01"), { dataTransfer: { files } });
 
-    fireEvent.drop(screen.getByAltText("상호명"), {
-      dataTransfer: { files: [createFile("a.jpg")] },
+    expect(onSlotDrop).toHaveBeenCalledWith("아기돌사진_01", files);
+    expect(onLabelDrop).not.toHaveBeenCalled();
+  });
+
+  it("빈 슬롯에 놓으면 그 슬롯에 놓은 것으로 처리한다", () => {
+    const { onSlotDrop, onLabelDrop } = renderGrid();
+
+    const files = [createFile("a.jpg")];
+    fireEvent.drop(screen.getByRole("button", { name: "사진 선택" }), {
+      dataTransfer: { files },
     });
 
-    expect(onUpload).not.toHaveBeenCalled();
+    expect(onSlotDrop).toHaveBeenCalledWith("아기돌사진_02", files);
+    expect(onLabelDrop).not.toHaveBeenCalled();
   });
 });

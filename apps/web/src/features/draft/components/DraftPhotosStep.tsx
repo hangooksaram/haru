@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { DraftPhotoGrid } from "@/features/draft/components/DraftPhotoGrid";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
+import { PhotoReplaceConfirmDialog } from "@/features/draft/components/PhotoReplaceConfirmDialog";
 import {
   DraftEditorBody,
   DraftEditorHeader,
@@ -25,6 +26,7 @@ import { useReplaceDraftPhoto } from "@/features/draft/hooks/useReplaceDraftPhot
 import { useSwapDraftPhotos } from "@/features/draft/hooks/useSwapDraftPhotos";
 import { useUpdateDraftLastStep } from "@/features/draft/hooks/useUpdateDraftLastStep";
 import { useUploadDraftPhotos } from "@/features/draft/hooks/useUploadDraftPhotos";
+import { assignLabelDropSlots } from "@/features/draft/lib/assignLabelDropSlots";
 import { groupPhotoLabels } from "@/features/draft/lib/groupPhotoLabels";
 import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
@@ -34,6 +36,7 @@ import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
 import type { DraftPhotoGroup } from "@/features/draft/components/DraftPhotoGrid";
 import type { DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import type { DraftTextSaveStatus } from "@/features/draft/hooks/useDraftTexts";
+import type { PhotoDropAssignment } from "@/features/draft/lib/assignLabelDropSlots";
 
 type Props = {
   templateId: string;
@@ -57,12 +60,20 @@ export function DraftPhotosStep({
   const { data: photoElements, isLoading: isLabelsLoading } =
     useTemplatePhotoElements(templateId);
   const labels = photoElements?.map((element) => element.name);
+
+  console.log(labels);
   const [message, setMessage] = useState<string | null>(null);
   const [highlightSlotName, setHighlightSlotName] = useState<string | null>(
     null,
   );
   const [highlightToken, setHighlightToken] = useState(0);
-  const [replacingPhotoId, setReplacingPhotoId] = useState<string | null>(null);
+  const [replacingPhotoIds, setReplacingPhotoIds] = useState<Set<string>>(
+    new Set(),
+  );
+  const [pendingDrop, setPendingDrop] = useState<{
+    assignments: PhotoDropAssignment[];
+    notes: string[];
+  } | null>(null);
   const [uploadingLabels, setUploadingLabels] = useState<Set<string>>(
     new Set(),
   );
@@ -128,9 +139,11 @@ export function DraftPhotosStep({
 
     function handleWindowDrop(event: globalThis.DragEvent) {
       if (!hasFiles(event)) return;
-      event.preventDefault();
       windowDragCounterRef.current = 0;
       setIsDraggingFileOverWindow(false);
+      // 슬롯·라벨 카드가 이미 처리한 드롭이면 다시 올리지 않는다.
+      if (event.defaultPrevented) return;
+      event.preventDefault();
       if (!draftId) return;
 
       const files = Array.from(event.dataTransfer?.files ?? []);
@@ -185,7 +198,11 @@ export function DraftPhotosStep({
     });
   }
 
-  function handleUpload(label: string | undefined, files: File[]) {
+  function handleUpload(
+    label: string | undefined,
+    files: File[],
+    extraNotes: string[] = [],
+  ) {
     setMessage(null);
     showAutosaveIntroOnce();
     pendingUploadLabelsRef.current = [];
@@ -213,7 +230,7 @@ export function DraftPhotosStep({
           );
           markBlurry(result.blurryLabels, true);
 
-          const notes: string[] = [];
+          const notes = [...extraNotes];
           if (result.rejectedCount > 0) {
             notes.push(
               `${result.rejectedCount}장은 남은 자리가 없어 올리지 못했습니다.`,
@@ -244,25 +261,84 @@ export function DraftPhotosStep({
     );
   }
 
+  // 라벨 영역 드롭은 여러 장을 한꺼번에 교체할 수 있다. mutate의 콜백은 마지막 호출만 실행되므로
+  // 호출마다 결과를 받도록 mutateAsync를 쓴다.
   function handleReplace(photoId: string, file: File) {
     setMessage(null);
     showAutosaveIntroOnce();
-    setReplacingPhotoId(photoId);
-    replace.mutate(
-      { photoId, file },
-      {
-        onSuccess: (result) => {
-          markBlurry([result.name], result.isBlurryWarning);
-        },
-        onError: (error) => {
-          setMessage(
-            error instanceof Error
-              ? error.message
-              : "사진 교체에 실패했습니다.",
-          );
-        },
-        onSettled: () => setReplacingPhotoId(null),
-      },
+    setReplacingPhotoIds((prev) => new Set(prev).add(photoId));
+    replace
+      .mutateAsync({ photoId, file })
+      .then((result) => markBlurry([result.name], result.isBlurryWarning))
+      .catch((error: unknown) => {
+        setMessage(
+          error instanceof Error ? error.message : "사진 교체에 실패했습니다.",
+        );
+      })
+      .finally(() =>
+        setReplacingPhotoIds((prev) => {
+          const next = new Set(prev);
+          next.delete(photoId);
+          return next;
+        }),
+      );
+  }
+
+  // 빈 슬롯은 그 라벨의 빈 슬롯 수만큼만 보내므로, 첫 빈 슬롯을 지정해 한 번에 올리면 그 라벨 안에만 채워진다.
+  function applyDrop(assignments: PhotoDropAssignment[], notes: string[]) {
+    const uploads = assignments.filter((item) => item.replacePhotoId === null);
+
+    assignments.forEach((item) => {
+      if (item.replacePhotoId) handleReplace(item.replacePhotoId, item.file);
+    });
+    if (uploads.length > 0) {
+      handleUpload(
+        uploads[0].slotName,
+        uploads.map((item) => item.file),
+        notes,
+      );
+      return;
+    }
+    if (notes.length > 0) setMessage(notes.join(" "));
+  }
+
+  // 정책: 드롭으로 기존 사진이 교체되면 반영 전에 확인받는다.
+  function requestDrop(assignments: PhotoDropAssignment[], notes: string[]) {
+    if (assignments.some((item) => item.replacePhotoId !== null)) {
+      setPendingDrop({ assignments, notes });
+      return;
+    }
+    applyDrop(assignments, notes);
+  }
+
+  // 정책: 슬롯에 놓으면 1장만 반영한다. 여러 장은 라벨 영역에 놓을 때만 받는다.
+  function handleSlotDrop(slotName: string, files: File[]) {
+    const slot = groups
+      .flatMap((group) => group.slots)
+      .find((item) => item.name === slotName);
+    if (!slot) return;
+
+    requestDrop(
+      [{ slotName, replacePhotoId: slot.photo?.id ?? null, file: files[0] }],
+      files.length > 1
+        ? ["슬롯에는 1장만 올릴 수 있어요. 여러 장은 라벨 영역에 놓아 주세요."]
+        : [],
+    );
+  }
+
+  function handleLabelDrop(label: string, files: File[]) {
+    const group = groups.find((item) => item.label === label);
+    if (!group) return;
+
+    const { assignments, rejectedCount } = assignLabelDropSlots(
+      group.slots,
+      files,
+    );
+    requestDrop(
+      assignments,
+      rejectedCount > 0
+        ? [`${rejectedCount}장은 남은 자리가 없어 올리지 못했습니다.`]
+        : [],
     );
   }
 
@@ -416,8 +492,10 @@ export function DraftPhotosStep({
             onSwap={handleSwap}
             onUpload={handleUpload}
             onReplace={handleReplace}
+            onSlotDrop={handleSlotDrop}
+            onLabelDrop={handleLabelDrop}
             onSelect={selectElement}
-            replacingPhotoId={replacingPhotoId}
+            replacingPhotoIds={replacingPhotoIds}
             uploadDisabled={upload.isPending}
             highlightSlotName={highlightSlotName}
             highlightToken={highlightToken}
@@ -426,6 +504,22 @@ export function DraftPhotosStep({
       </DraftEditorBody>
 
       <DraftPreviewBinding segments={segments} />
+
+      <PhotoReplaceConfirmDialog
+        replaceCount={
+          pendingDrop
+            ? pendingDrop.assignments.filter(
+                (item) => item.replacePhotoId !== null,
+              ).length
+            : null
+        }
+        onConfirm={() => {
+          if (pendingDrop)
+            applyDrop(pendingDrop.assignments, pendingDrop.notes);
+          setPendingDrop(null);
+        }}
+        onCancel={() => setPendingDrop(null)}
+      />
 
       {isDraggingFileOverWindow && (
         <div className="bg-primary/10 pointer-events-none fixed inset-0 z-50 hidden items-center justify-center md:flex">

@@ -13,7 +13,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { type DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import { DraftPhotoLabelCard } from "@/features/draft/components/DraftPhotoLabelCard";
-import { firstEmptySlotName } from "@/features/draft/lib/firstEmptySlotName";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { cn } from "@/lib/utils";
 
@@ -36,8 +35,10 @@ type Props = {
   onSwap: (from: string, to: string) => void;
   onUpload: (label: string, files: File[]) => void;
   onReplace: (photoId: string, file: File) => void;
+  onSlotDrop: (slotName: string, files: File[]) => void;
+  onLabelDrop: (label: string, files: File[]) => void;
   onSelect: (label: string) => void;
-  replacingPhotoId: string | null;
+  replacingPhotoIds: ReadonlySet<string>;
   uploadDisabled: boolean;
   highlightSlotName?: string | null;
   highlightToken?: number;
@@ -49,8 +50,10 @@ export function DraftPhotoGrid({
   onSwap,
   onUpload,
   onReplace,
+  onSlotDrop,
+  onLabelDrop,
   onSelect,
-  replacingPhotoId,
+  replacingPhotoIds,
   uploadDisabled,
   highlightSlotName,
   highlightToken,
@@ -108,17 +111,14 @@ export function DraftPhotoGrid({
     onSwap(String(active.id), String(over.id));
   }
 
-  // 슬롯 자체의 드롭(DraftPhotoUploader)이 이미 처리했으면 defaultPrevented가 true이므로 건너뛴다.
+  // 슬롯 자체의 드롭(DraftPhotoItem·DraftPhotoUploader)이 이미 처리했으면 defaultPrevented가 true이므로 건너뛴다.
   function handleGroupDrop(group: DraftPhotoGroup, event: DragEvent) {
     setDragOverGroupLabel(null);
     if (event.defaultPrevented || uploadDisabled) return;
 
-    const targetSlot = firstEmptySlotName(group.slots);
-    if (!targetSlot) return;
-
     event.preventDefault();
     const files = Array.from(event.dataTransfer.files);
-    if (files.length > 0) onUpload(targetSlot, files);
+    if (files.length > 0) onLabelDrop(group.label, files);
   }
 
   return (
@@ -132,48 +132,44 @@ export function DraftPhotoGrid({
       }}
     >
       <div className="flex flex-col gap-3">
-        {groups.map((group) => {
-          const hasEmptySlot = firstEmptySlotName(group.slots) !== undefined;
-
-          return (
-            <div
-              key={group.label}
-              className={cn(
-                "rounded-xl transition-shadow",
-                dragOverGroupLabel === group.label && "ring-2 ring-primary",
-              )}
-              onDragOver={(event) => {
-                if (event.defaultPrevented || uploadDisabled || !hasEmptySlot)
-                  return;
-                event.preventDefault();
-                setDragOverGroupLabel(group.label);
-              }}
-              onDragLeave={() => setDragOverGroupLabel(null)}
-              onDrop={(event) => handleGroupDrop(group, event)}
-            >
-              <DraftPhotoLabelCard
-                label={group.label}
-                activeElementName={activeElementName}
-                slots={group.slots.map((slot) => ({
-                  name: slot.name,
-                  caption:
-                    group.slots.length === 1
-                      ? removeHyphens(group.label)
-                      : removeHyphens(slot.name.slice(group.label.length + 1)),
-                  photo: slot.photo,
-                  status: slot.status,
-                  isBlurry: slot.isBlurry,
-                }))}
-                onUpload={onUpload}
-                onReplace={onReplace}
-                onSelect={onSelect}
-                replacingPhotoId={replacingPhotoId}
-                uploadDisabled={uploadDisabled}
-                registerNode={registerNode}
-              />
-            </div>
-          );
-        })}
+        {groups.map((group) => (
+          <div
+            key={group.label}
+            className={cn(
+              "rounded-xl transition-shadow",
+              dragOverGroupLabel === group.label && "ring-primary ring-2",
+            )}
+            onDragOver={(event) => {
+              if (event.defaultPrevented || uploadDisabled) return;
+              event.preventDefault();
+              setDragOverGroupLabel(group.label);
+            }}
+            onDragLeave={() => setDragOverGroupLabel(null)}
+            onDrop={(event) => handleGroupDrop(group, event)}
+          >
+            <DraftPhotoLabelCard
+              label={group.label}
+              activeElementName={activeElementName}
+              slots={group.slots.map((slot) => ({
+                name: slot.name,
+                caption:
+                  group.slots.length === 1
+                    ? removeHyphens(group.label)
+                    : removeHyphens(slot.name.slice(group.label.length + 1)),
+                photo: slot.photo,
+                status: slot.status,
+                isBlurry: slot.isBlurry,
+              }))}
+              onUpload={onUpload}
+              onReplace={onReplace}
+              onSlotDrop={onSlotDrop}
+              onSelect={onSelect}
+              replacingPhotoIds={replacingPhotoIds}
+              uploadDisabled={uploadDisabled}
+              registerNode={registerNode}
+            />
+          </div>
+        ))}
       </div>
       <DragOverlay>
         {activePhoto && activeSize && (

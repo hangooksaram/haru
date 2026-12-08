@@ -25,8 +25,9 @@ type Props = {
   activeElementName: string | null;
   onUpload: (name: string, files: File[]) => void;
   onReplace: (photoId: string, file: File) => void;
+  onSlotDrop: (name: string, files: File[]) => void;
   onSelect: (name: string) => void;
-  replacingPhotoId: string | null;
+  replacingPhotoIds: ReadonlySet<string>;
   uploadDisabled: boolean;
   registerNode: (label: string, node: HTMLElement | null) => void;
 };
@@ -87,8 +88,9 @@ export function DraftPhotoLabelCard({
   activeElementName,
   onUpload,
   onReplace,
+  onSlotDrop,
   onSelect,
-  replacingPhotoId,
+  replacingPhotoIds,
   uploadDisabled,
   registerNode,
 }: Props) {
@@ -168,11 +170,14 @@ export function DraftPhotoLabelCard({
                   photo={slot.photo}
                   status={slot.status}
                   isBlurry={slot.isBlurry}
-                  isReplacing={slot.photo?.id === replacingPhotoId}
+                  isReplacing={
+                    !!slot.photo && replacingPhotoIds.has(slot.photo.id)
+                  }
                   onReplace={(file) => {
                     if (slot.photo) onReplace(slot.photo.id, file);
                   }}
                   onUpload={(files) => onUpload(slot.name, files)}
+                  onDropFiles={(files) => onSlotDrop(slot.name, files)}
                   onSelect={() => onSelect(slot.name)}
                   isSelected={isSlotSelected}
                   uploadDisabled={uploadDisabled}

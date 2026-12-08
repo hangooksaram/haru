@@ -9,6 +9,7 @@ type Variant = "default" | "uploading" | "failed";
 
 type Props = {
   onSelect: (files: File[]) => void;
+  onDrop: (files: File[]) => void;
   disabled: boolean;
   variant?: Variant;
   isSelected?: boolean;
@@ -22,6 +23,7 @@ const VARIANT_LABEL: Record<Variant, string> = {
 
 export function DraftPhotoUploader({
   onSelect,
+  onDrop,
   disabled,
   variant = "default",
   isSelected,
@@ -46,7 +48,7 @@ export function DraftPhotoUploader({
         setIsDragOver(false);
         if (disabled) return;
         const files = Array.from(event.dataTransfer.files);
-        if (files.length > 0) onSelect(files);
+        if (files.length > 0) onDrop(files);
       }}
       className={cn(
         "absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-xl text-base font-medium transition-colors",
@@ -75,10 +77,10 @@ export function DraftPhotoUploader({
         </>
       )}
       {variant === "uploading" && "업로드 중..."}
+      {/* 정책: 슬롯은 클릭해 고를 때도 1장만 받는다. 여러 장은 라벨 영역 드롭이나 한꺼번에 올리기로 받는다. */}
       <input
         ref={inputRef}
         type="file"
-        multiple
         accept="image/jpeg,image/png,image/webp"
         className="hidden"
         onChange={(event) => {
