@@ -32,6 +32,7 @@ import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnc
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 import { useTemplatePhotoElements } from "@/features/template/hooks/useTemplatePhotoElements";
 import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
+import { cn } from "@/lib/utils";
 
 import type { DraftPhotoGroup } from "@/features/draft/components/DraftPhotoGrid";
 import type { DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
@@ -44,6 +45,31 @@ type Props = {
   nextHref: string;
   returnToPayment?: boolean;
 };
+
+const DRAG_IDLE_HIDE_MS = 600;
+
+type DropNotice = { rejectedCount: number; isSlotOverflow: boolean };
+
+// 확인 창 안에서는 아직 반영 전이므로 "못해요", 반영 후 화면에서는 "못했습니다"로 안내한다.
+function getDropNotes(
+  { rejectedCount, isSlotOverflow }: DropNotice,
+  placement: "dialog" | "inline",
+): string[] {
+  const notes: string[] = [];
+  if (isSlotOverflow) {
+    notes.push(
+      "슬롯에는 1장만 올릴 수 있어요. 여러 장은 라벨 영역에 놓아 주세요.",
+    );
+  }
+  if (rejectedCount > 0) {
+    notes.push(
+      placement === "dialog"
+        ? `${rejectedCount}장은 남은 자리가 없어 올리지 못해요.`
+        : `${rejectedCount}장은 남은 자리가 없어 올리지 못했습니다.`,
+    );
+  }
+  return notes;
+}
 
 export function DraftPhotosStep({
   templateId,
@@ -60,8 +86,6 @@ export function DraftPhotosStep({
   const { data: photoElements, isLoading: isLabelsLoading } =
     useTemplatePhotoElements(templateId);
   const labels = photoElements?.map((element) => element.name);
-
-  console.log(labels);
   const [message, setMessage] = useState<string | null>(null);
   const [highlightSlotName, setHighlightSlotName] = useState<string | null>(
     null,
@@ -72,7 +96,7 @@ export function DraftPhotosStep({
   );
   const [pendingDrop, setPendingDrop] = useState<{
     assignments: PhotoDropAssignment[];
-    notes: string[];
+    notice: DropNotice;
   } | null>(null);
   const [uploadingLabels, setUploadingLabels] = useState<Set<string>>(
     new Set(),
@@ -83,7 +107,6 @@ export function DraftPhotosStep({
   const pendingUploadLabelsRef = useRef<string[]>([]);
   const [isDraggingFileOverWindow, setIsDraggingFileOverWindow] =
     useState(false);
-  const windowDragCounterRef = useRef(0);
   const batchFileInputRef = useRef<HTMLInputElement>(null);
 
   const upload = useUploadDraftPhotos(draftId ?? "");
@@ -110,44 +133,46 @@ export function DraftPhotosStep({
     if (firstSlotName && !isOwnElementSelected) selectElement(firstSlotName);
   }, [firstSlotName, isOwnElementSelected]);
 
-  // 화면 전체에 파일을 놓으면 빈 라벨부터 순서대로 채운다. 드래그 중에만 안내를 보여준다.
+  // 정책: 슬롯과 라벨 영역 밖에 놓으면 아무것도 반영하지 않는다. 브라우저가 이미지를 새 탭에서 열지 않도록 기본 동작만 막는다.
+  // 파일을 끄는 동안에는 배경을 어둡게 해 놓을 수 있는 곳이 드러나게 한다.
+  // 끄는 도중 커서 아래 요소가 바뀌면 dragleave가 오지 않아 enter/leave 수를 셀 수 없으므로,
+  // 창 밖으로 나가거나 dragover가 끊기면(ESC 취소 등) 오버레이를 끈다.
   useEffect(() => {
+    let hideTimer: ReturnType<typeof setTimeout> | undefined;
+
     function hasFiles(event: globalThis.DragEvent) {
       return Array.from(event.dataTransfer?.types ?? []).includes("Files");
     }
 
+    function hideOverlay() {
+      clearTimeout(hideTimer);
+      setIsDraggingFileOverWindow(false);
+    }
+
     function handleWindowDragEnter(event: globalThis.DragEvent) {
       if (!hasFiles(event)) return;
-      windowDragCounterRef.current += 1;
       setIsDraggingFileOverWindow(true);
     }
 
+    // 브라우저는 끄는 동안 dragover를 최대 약 550ms 간격으로 보내므로, 그보다 길게 끊기면 드래그가 끝난 것으로 본다.
     function handleWindowDragOver(event: globalThis.DragEvent) {
       if (!hasFiles(event)) return;
       event.preventDefault();
+      setIsDraggingFileOverWindow(true);
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideOverlay, DRAG_IDLE_HIDE_MS);
     }
 
+    // 창 밖으로 나가면 들어갈 요소가 없어 relatedTarget이 null이다.
     function handleWindowDragLeave(event: globalThis.DragEvent) {
       if (!hasFiles(event)) return;
-      windowDragCounterRef.current = Math.max(
-        0,
-        windowDragCounterRef.current - 1,
-      );
-      if (windowDragCounterRef.current === 0)
-        setIsDraggingFileOverWindow(false);
+      if (event.relatedTarget === null) hideOverlay();
     }
 
     function handleWindowDrop(event: globalThis.DragEvent) {
       if (!hasFiles(event)) return;
-      windowDragCounterRef.current = 0;
-      setIsDraggingFileOverWindow(false);
-      // 슬롯·라벨 카드가 이미 처리한 드롭이면 다시 올리지 않는다.
-      if (event.defaultPrevented) return;
+      hideOverlay();
       event.preventDefault();
-      if (!draftId) return;
-
-      const files = Array.from(event.dataTransfer?.files ?? []);
-      if (files.length > 0) handleUpload(undefined, files);
     }
 
     window.addEventListener("dragenter", handleWindowDragEnter);
@@ -156,12 +181,13 @@ export function DraftPhotosStep({
     window.addEventListener("drop", handleWindowDrop);
 
     return () => {
+      clearTimeout(hideTimer);
       window.removeEventListener("dragenter", handleWindowDragEnter);
       window.removeEventListener("dragover", handleWindowDragOver);
       window.removeEventListener("dragleave", handleWindowDragLeave);
       window.removeEventListener("drop", handleWindowDrop);
     };
-  }, [draftId]);
+  }, []);
 
   if (!draftId || isDraftLoading || isLabelsLoading || !draft || !labels) {
     return (
@@ -302,13 +328,14 @@ export function DraftPhotosStep({
     if (notes.length > 0) setMessage(notes.join(" "));
   }
 
-  // 정책: 드롭으로 기존 사진이 교체되면 반영 전에 확인받는다.
-  function requestDrop(assignments: PhotoDropAssignment[], notes: string[]) {
+  // 정책: 드롭으로 기존 사진이 교체되면 반영 전에 확인받는다. 이때 안내는 확인 창 안에 보여주므로
+  // 확인 후에는 화면에 다시 띄우지 않는다. 확인 창이 없으면 안내를 화면에 보여준다.
+  function requestDrop(assignments: PhotoDropAssignment[], notice: DropNotice) {
     if (assignments.some((item) => item.replacePhotoId !== null)) {
-      setPendingDrop({ assignments, notes });
+      setPendingDrop({ assignments, notice });
       return;
     }
-    applyDrop(assignments, notes);
+    applyDrop(assignments, getDropNotes(notice, "inline"));
   }
 
   // 정책: 슬롯에 놓으면 1장만 반영한다. 여러 장은 라벨 영역에 놓을 때만 받는다.
@@ -320,9 +347,7 @@ export function DraftPhotosStep({
 
     requestDrop(
       [{ slotName, replacePhotoId: slot.photo?.id ?? null, file: files[0] }],
-      files.length > 1
-        ? ["슬롯에는 1장만 올릴 수 있어요. 여러 장은 라벨 영역에 놓아 주세요."]
-        : [],
+      { rejectedCount: 0, isSlotOverflow: files.length > 1 },
     );
   }
 
@@ -334,12 +359,7 @@ export function DraftPhotosStep({
       group.slots,
       files,
     );
-    requestDrop(
-      assignments,
-      rejectedCount > 0
-        ? [`${rejectedCount}장은 남은 자리가 없어 올리지 못했습니다.`]
-        : [],
-    );
+    requestDrop(assignments, { rejectedCount, isSlotOverflow: false });
   }
 
   function handleSwap(from: string, to: string) {
@@ -462,7 +482,7 @@ export function DraftPhotosStep({
                 variant={photoCount === 0 ? "default" : "outline"}
                 size="sm"
                 className="h-7 text-base"
-                disabled={upload.isPending}
+                disabled={upload.isPending || photoCount >= labelCount}
                 onClick={() => batchFileInputRef.current?.click()}
               >
                 한꺼번에 올리기
@@ -482,7 +502,12 @@ export function DraftPhotosStep({
             </>
           }
         />
-        <div className="mt-4 flex flex-col gap-4">
+        <div
+          className={cn(
+            "mt-4 flex flex-col gap-4",
+            isDraggingFileOverWindow && "relative z-61",
+          )}
+        >
           {message && (
             <p className="text-warning-deep text-base font-medium">{message}</p>
           )}
@@ -497,6 +522,7 @@ export function DraftPhotosStep({
             onSelect={selectElement}
             replacingPhotoIds={replacingPhotoIds}
             uploadDisabled={upload.isPending}
+            isDraggingFile={isDraggingFileOverWindow}
             highlightSlotName={highlightSlotName}
             highlightToken={highlightToken}
           />
@@ -513,20 +539,17 @@ export function DraftPhotosStep({
               ).length
             : null
         }
+        notes={pendingDrop ? getDropNotes(pendingDrop.notice, "dialog") : []}
         onConfirm={() => {
-          if (pendingDrop)
-            applyDrop(pendingDrop.assignments, pendingDrop.notes);
+          if (pendingDrop) applyDrop(pendingDrop.assignments, []);
           setPendingDrop(null);
         }}
         onCancel={() => setPendingDrop(null)}
       />
 
+      {/* 사이트 헤더(z-50)까지 덮고, 사진 목록(z-61)만 이 위로 올라온다. */}
       {isDraggingFileOverWindow && (
-        <div className="bg-primary/10 pointer-events-none fixed inset-0 z-50 hidden items-center justify-center md:flex">
-          <p className="bg-background rounded-lg px-6 py-4 text-xl font-medium shadow-lg">
-            화면에 놓아서 한꺼번에 업로드
-          </p>
-        </div>
+        <div className="pointer-events-none fixed inset-0 z-60 hidden bg-black/50 md:block" />
       )}
     </>
   );

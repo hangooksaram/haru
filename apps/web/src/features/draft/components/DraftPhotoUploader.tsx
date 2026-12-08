@@ -1,6 +1,6 @@
 "use client";
 
-import { AlertCircle, Plus } from "lucide-react";
+import { AlertCircle, ImagePlus, Plus } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -42,7 +42,12 @@ export function DraftPhotoUploader({
         event.preventDefault();
         setIsDragOver(true);
       }}
-      onDragLeave={() => setIsDragOver(false)}
+      // 슬롯 안쪽 요소로 옮겨 갈 때도 dragleave가 오므로, 슬롯 밖으로 나갈 때만 강조를 끈다.
+      onDragLeave={(event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && event.currentTarget.contains(next)) return;
+        setIsDragOver(false);
+      }}
       onDrop={(event) => {
         event.preventDefault();
         setIsDragOver(false);
@@ -59,9 +64,7 @@ export function DraftPhotoUploader({
             disabled
               ? "cursor-not-allowed opacity-50"
               : "hover:border-muted-foreground hover:text-foreground hover:bg-muted",
-            isDragOver &&
-              !disabled &&
-              "border-primary text-primary bg-primary/5",
+            isDragOver && !disabled && "bg-muted text-foreground text-xs",
           ),
         variant === "uploading" &&
           "bg-muted text-muted-foreground cursor-not-allowed text-sm",
@@ -69,7 +72,16 @@ export function DraftPhotoUploader({
           "border-destructive bg-destructive/5 text-destructive border-2 text-sm",
       )}
     >
-      {variant === "default" && <Plus className="h-5 w-5" aria-hidden="true" />}
+      {/* 파일을 끄는 동안의 강조는 선택 표시(테두리)와 구분되도록 칸 안을 채우고 문구로 보여준다. */}
+      {variant === "default" &&
+        (isDragOver && !disabled ? (
+          <>
+            <ImagePlus className="h-5 w-5" aria-hidden="true" />
+            여기에 놓기
+          </>
+        ) : (
+          <Plus className="h-5 w-5" aria-hidden="true" />
+        ))}
       {variant === "failed" && (
         <>
           <AlertCircle className="h-4 w-4" aria-hidden="true" />

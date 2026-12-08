@@ -1,7 +1,7 @@
 "use client";
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
 
 import { DraftPhotoUploader } from "@/features/draft/components/DraftPhotoUploader";
@@ -95,7 +95,12 @@ export function DraftPhotoItem({
         event.preventDefault();
         setIsFileDragOver(true);
       }}
-      onDragLeave={() => setIsFileDragOver(false)}
+      // 슬롯 안쪽 요소로 옮겨 갈 때도 dragleave가 오므로, 슬롯 밖으로 나갈 때만 강조를 끈다.
+      onDragLeave={(event) => {
+        const next = event.relatedTarget;
+        if (next instanceof Node && event.currentTarget.contains(next)) return;
+        setIsFileDragOver(false);
+      }}
       onDrop={(event) => {
         event.preventDefault();
         setIsFileDragOver(false);
@@ -106,7 +111,7 @@ export function DraftPhotoItem({
       className={cn(
         "group relative aspect-square overflow-hidden rounded-xl border",
         draggable.isDragging && "opacity-50",
-        (droppable.isOver || isFileDragOver) && "ring-primary ring-2",
+        droppable.isOver && "ring-primary ring-2",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -142,6 +147,13 @@ export function DraftPhotoItem({
       >
         {isReplacing ? "교체 중..." : "다시 올리기"}
       </button>
+      {/* 파일을 끄는 동안의 강조는 선택 표시(테두리)와 구분되도록 슬롯 안을 덮고, 놓으면 교체된다는 것을 보여준다. */}
+      {isFileDragOver && (
+        <div className="bg-ink/60 pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-1 text-xs font-medium text-white">
+          <RefreshCw className="h-5 w-5" aria-hidden="true" />
+          교체
+        </div>
+      )}
       <input
         ref={inputRef}
         type="file"

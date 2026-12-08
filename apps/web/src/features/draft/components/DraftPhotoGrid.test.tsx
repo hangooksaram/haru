@@ -42,6 +42,7 @@ function renderGrid() {
       onSelect={vi.fn()}
       replacingPhotoIds={new Set()}
       uploadDisabled={false}
+      isDraggingFile={false}
     />,
   );
 

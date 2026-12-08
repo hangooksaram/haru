@@ -459,6 +459,73 @@ describe("DraftPhotosStep", () => {
     });
   });
 
+  it("교체 확인 창이 뜨면 남은 자리가 없어 못 올리는 사진 안내를 확인 창 안에 함께 보여준다", async () => {
+    setup(createDraft(["커플-사진_1", "커플-사진_2"]), [
+      "커플-사진_1",
+      "커플-사진_2",
+    ]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const files = ["a.jpg", "b.jpg", "c.jpg"].map(
+      (name) => new File(["x"], name, { type: "image/jpeg" }),
+    );
+    fireEvent.drop(screen.getAllByText("커플 사진")[0], {
+      dataTransfer: { files, types: ["Files"] },
+    });
+
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("기존 사진 2장을 교체할까요?");
+    expect(dialog).toHaveTextContent("1장은 남은 자리가 없어 올리지 못해요.");
+  });
+
+  it("슬롯과 라벨 영역 밖에 놓으면 아무것도 반영하지 않는다", () => {
+    const { uploadMutate, replaceMutateAsync } = setup(createDraft(["1"]), [
+      "1",
+      "2",
+    ]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    fireEvent.drop(screen.getByRole("heading", { name: "사진" }), {
+      dataTransfer: {
+        files: [new File(["x"], "a.jpg", { type: "image/jpeg" })],
+        types: ["Files"],
+      },
+    });
+
+    expect(uploadMutate).not.toHaveBeenCalled();
+    expect(replaceMutateAsync).not.toHaveBeenCalled();
+  });
+
+  it("모든 슬롯이 차 있으면 한꺼번에 올리기 버튼을 비활성화한다", () => {
+    setup(createDraft(["1", "2"]), ["1", "2"]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    expect(
+      screen.getByRole("button", { name: "한꺼번에 올리기" }),
+    ).toBeDisabled();
+  });
+
   it("사진을 올리면 자동 저장 안내를 띄운다", () => {
     setup(createDraft([]), ["1"]);
 
