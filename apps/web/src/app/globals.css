@@ -241,8 +241,38 @@ html {
   }
 }
 
+/* 히어로 강조 문구의 글자가 흐림에서 또렷해지며 하나씩 올라오는 등장 애니메이션.
+   등장 중에는 흰색을 직접 칠하고(backwards), 끝나면 부모의 글자 스윕 그라데이션이 보이게 한다. */
+@keyframes hero-letter-in {
+  from {
+    opacity: 0;
+    transform: translateY(0.5em) rotate(6deg);
+    filter: blur(6px);
+    color: white;
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    color: white;
+  }
+}
+
+/* 히어로 강조 문구 아래 붓 밑줄이 왼쪽에서 오른쪽으로 그어지는 애니메이션 (pathLength=1, dasharray "1 2" 기준).
+   다음 대시가 선 끝에 닿거나 대시 끝이 선 시작점에 닿으면 둥근 끝(round cap)이 점으로 보이므로,
+   간격을 2로 넓히고 시작 오프셋을 1보다 조금 크게 둔다. */
+@keyframes hero-underline-draw {
+  from {
+    stroke-dashoffset: 1.05;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   [class*="animate-[draft-preview-"],
+  [class*="animate-[hero-"],
   [class*="animate-[pay-"] {
     animation: none !important;
   }

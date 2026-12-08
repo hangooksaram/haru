@@ -3,8 +3,7 @@ import { HERO_TITLE } from "@/lib/styles";
 // 데스크톱(sm 이상)은 DesktopHeroVideo가 대체하므로 이 컴포넌트는 모바일에서만 렌더링된다.
 export function HeroSection() {
   return (
-    // radial 그라데이션 모양(크기·중심)은 디자인 시스템 허용 예외(3)다.
-    <section className="from-brand-soft relative grid bg-radial-[70%_70%_at_75%_55%] to-transparent to-70% items-center gap-6 py-6 pb-10">
+    <section className="relative grid items-center gap-6 py-6 pb-10">
       {/* 일러스트 애니메이션의 키프레임·반복 시간·지연 값은 디자인 시스템 허용 예외(3)다.
           지연은 클래스로 주므로 animation 축약형 대신 개별 속성을 써서 지연을 덮어쓰지 않는다. */}
       <style>{`

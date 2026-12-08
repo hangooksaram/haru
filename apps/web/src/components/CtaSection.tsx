@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils";
 
 export function CtaSection() {
   return (
-    <section className="bg-brand-soft my-6 rounded-3xl px-6 py-11 text-center sm:my-0 sm:rounded-4xl sm:px-8 sm:py-20">
+    <section className="bg-muted my-6 rounded-3xl px-6 py-11 text-center sm:my-0 sm:rounded-4xl sm:px-8 sm:py-20">
       <h2 className={SECTION_TITLE}>
         아직 시작 전이신가요?
       </h2>

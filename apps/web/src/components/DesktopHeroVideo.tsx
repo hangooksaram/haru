@@ -18,6 +18,8 @@ type Props = {
   slides: HeroSlide[];
 };
 
+const EMPHASIS_TEXT = "무제한 무료";
+
 const AUTO_ADVANCE_MS = 7000;
 
 // 모바일은 HeroSection + VideoSlider가 대체하므로 이 컴포넌트는 데스크톱(sm 이상)에서만 보인다.
@@ -97,8 +99,38 @@ export function DesktopHeroVideo({ slides }: Props) {
               영상 시안 제작,
             </span>
             <br />
-            <span className="hero-vid-word bg-primary text-primary-foreground mt-1.5 rounded-lg px-3 [animation-delay:.25s]">
-              무제한 무료
+            {/* 글자가 하나씩 올라온 뒤 붓 밑줄이 그어지고, 이후 글자 속으로 빛이 지나간다.
+                등장 중인 글자는 키프레임에서 흰색을 직접 칠하고, 끝나면 부모의 스윕 그라데이션(bg-clip-text)이 보인다.
+                스윕 그라데이션·순차 지연·SVG 좌표는 디자인 시스템 허용 예외(3, 5)다. */}
+            <span className="relative mt-1.5 inline-block">
+              <span className="sr-only">{EMPHASIS_TEXT}</span>
+              <span
+                aria-hidden="true"
+                className="animate-[pay-text-sweep_3.2s_cubic-bezier(0.4,0,0.2,1)_1.4s_infinite] bg-[linear-gradient(100deg,white_38%,rgb(255_255_255/0.35)_50%,white_62%)] bg-size-[250%_100%] bg-clip-text text-transparent"
+              >
+                {Array.from(EMPHASIS_TEXT).map((char, charIndex) => (
+                  <span
+                    key={charIndex}
+                    className="inline-block animate-[hero-letter-in_700ms_cubic-bezier(0.2,0.8,0.2,1)_backwards] whitespace-pre"
+                    style={{ animationDelay: `${0.3 + charIndex * 0.06}s` }}
+                  >
+                    {char}
+                  </span>
+                ))}
+              </span>
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 200 12"
+                preserveAspectRatio="none"
+                className="absolute -bottom-1.5 left-0 h-3 w-full overflow-visible"
+              >
+                <path
+                  d="M3 8 C 50 3, 120 2, 197 6"
+                  pathLength={1}
+                  vectorEffect="non-scaling-stroke"
+                  className="animate-[hero-underline-draw_900ms_cubic-bezier(0.2,0.8,0.2,1)_0.75s_backwards] fill-none stroke-white [stroke-dasharray:1_2] stroke-4 [stroke-linecap:round]"
+                />
+              </svg>
             </span>
           </h1>
           <p className="hero-vid-word mt-4 text-lg font-normal text-white/90 [animation-delay:.6s]">
@@ -152,7 +184,7 @@ export function DesktopHeroVideo({ slides }: Props) {
                 "relative aspect-3/4 w-14 overflow-hidden rounded-lg transition-opacity",
                 getPlaceholderBgClass(slide.templateId),
                 slideIndex === idx
-                  ? "ring-brand opacity-100 ring-2"
+                  ? "opacity-100 ring-2 ring-white"
                   : "opacity-55 hover:opacity-85",
               )}
             >
