@@ -62,7 +62,7 @@ export function DraftPhotoItem({
         onClick={onSelect}
         className={cn(
           "relative aspect-square rounded-xl",
-          droppable.isOver && "ring-primary ring-2",
+          droppable.isOver && "ring-foreground ring-2",
         )}
       >
         <DraftPhotoUploader
@@ -111,7 +111,7 @@ export function DraftPhotoItem({
       className={cn(
         "group relative aspect-square overflow-hidden rounded-xl border",
         draggable.isDragging && "opacity-50",
-        droppable.isOver && "ring-primary ring-2",
+        droppable.isOver && "ring-foreground ring-2",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -123,7 +123,7 @@ export function DraftPhotoItem({
       <div
         {...draggable.attributes}
         {...draggable.listeners}
-        className="bg-ink/50 absolute inset-x-0 top-0 flex h-6 cursor-grab items-center justify-center text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+        className="bg-ink/50 absolute inset-x-0 top-0 z-10 flex h-6 cursor-grab items-center justify-center text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
       >
         ⠿
       </div>
@@ -143,7 +143,7 @@ export function DraftPhotoItem({
         type="button"
         disabled={isReplacing}
         onClick={() => inputRef.current?.click()}
-        className="bg-ink/60 absolute inset-x-0 bottom-0 py-1.5 text-xs font-medium text-white opacity-0 transition-opacity group-hover:opacity-100 disabled:opacity-100"
+        className="bg-ink/55 absolute inset-0 flex items-center justify-center text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100 disabled:opacity-100"
       >
         {isReplacing ? "교체 중..." : "다시 올리기"}
       </button>

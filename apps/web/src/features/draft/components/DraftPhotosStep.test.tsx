@@ -459,6 +459,98 @@ describe("DraftPhotosStep", () => {
     });
   });
 
+  it("라벨 영역을 누르면 여러 장 파일 창을 열고, 고른 사진은 라벨 영역 규칙대로 채운다", async () => {
+    const { uploadMutate, replaceMutateAsync } = setup(
+      createDraft(["커플-사진_1"]),
+      ["커플-사진_1", "커플-사진_2"],
+    );
+    const user = userEvent.setup();
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const input = screen.getByLabelText("커플 사진 사진 여러 장 선택");
+    const openPicker = vi.spyOn(input, "click");
+    await user.click(
+      screen.getByRole("group", { name: "커플 사진 라벨 영역" }),
+    );
+    expect(openPicker).toHaveBeenCalledTimes(1);
+
+    const files = ["a.jpg", "b.jpg"].map(
+      (name) => new File(["x"], name, { type: "image/jpeg" }),
+    );
+    fireEvent.change(input, { target: { files } });
+
+    expect(uploadMutate).not.toHaveBeenCalled();
+    expect(
+      await screen.findByText("기존 사진 1장을 교체할까요?"),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "교체하기" }));
+
+    expect(uploadMutate.mock.calls[0][0]).toMatchObject({
+      label: "커플-사진_2",
+      files: [files[0]],
+    });
+    expect(replaceMutateAsync).toHaveBeenCalledWith({
+      photoId: "photo-0",
+      file: files[1],
+    });
+  });
+
+  it("라벨 박스 안의 슬롯을 누르면 라벨 영역 파일 창을 열지 않는다", async () => {
+    setup(createDraft([]), ["커플-사진_1", "커플-사진_2"]);
+    const user = userEvent.setup();
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const openPicker = vi.spyOn(
+      screen.getByLabelText("커플 사진 사진 여러 장 선택"),
+      "click",
+    );
+    await user.click(screen.getAllByRole("button", { name: "사진 선택" })[0]);
+
+    expect(openPicker).not.toHaveBeenCalled();
+  });
+
+  it("슬롯이 1개인 라벨은 라벨 영역이 아니어서 눌러 고르거나 놓아 올릴 수 없다", () => {
+    const { uploadMutate } = setup(createDraft([]), [
+      "신문-사진",
+      "커플-사진_1",
+      "커플-사진_2",
+    ]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    expect(
+      screen.queryByRole("group", { name: "신문 사진 라벨 영역" }),
+    ).not.toBeInTheDocument();
+    fireEvent.drop(screen.getAllByText("신문 사진")[0], {
+      dataTransfer: {
+        files: [new File(["x"], "a.jpg", { type: "image/jpeg" })],
+        types: ["Files"],
+      },
+    });
+
+    expect(uploadMutate).not.toHaveBeenCalled();
+  });
+
   it("교체 확인 창이 뜨면 남은 자리가 없어 못 올리는 사진 안내를 확인 창 안에 함께 보여준다", async () => {
     setup(createDraft(["커플-사진_1", "커플-사진_2"]), [
       "커플-사진_1",

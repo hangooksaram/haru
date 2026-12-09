@@ -54,9 +54,12 @@ describe("DraftPhotoGrid", () => {
     const { onSlotDrop, onLabelDrop } = renderGrid();
 
     const files = [createFile("a.jpg"), createFile("b.jpg")];
-    fireEvent.drop(screen.getAllByText("아기돌사진")[0], {
-      dataTransfer: { files },
-    });
+    fireEvent.drop(
+      screen.getByRole("group", { name: "아기돌사진 라벨 영역" }),
+      {
+        dataTransfer: { files },
+      },
+    );
 
     expect(onLabelDrop).toHaveBeenCalledWith("아기돌사진", files);
     expect(onSlotDrop).not.toHaveBeenCalled();

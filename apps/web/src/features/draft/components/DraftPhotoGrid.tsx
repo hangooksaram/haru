@@ -9,13 +9,11 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { SquareMousePointer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { type DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import { DraftPhotoLabelCard } from "@/features/draft/components/DraftPhotoLabelCard";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
-import { cn } from "@/lib/utils";
 
 import type { DraftPhoto } from "@/features/draft/types";
 import type { DragEvent } from "react";
@@ -170,78 +168,65 @@ export function DraftPhotoGrid({
     >
       <div className="flex flex-col gap-3">
         {groups.map((group) => {
-          const canDrop = isDraggingFile && !uploadDisabled;
-          const isDragOver = canDrop && dragOverGroupLabel === group.label;
+          // 정책: 슬롯이 1개인 라벨은 라벨 영역이 아니므로 파일을 받지도, 놓을 곳으로 표시하지도 않는다.
+          const canDrop = !uploadDisabled && group.slots.length > 1;
 
           return (
-            <div
+            <DraftPhotoLabelCard
               key={group.label}
-              className={cn(
-                "relative rounded-xl",
-                // 파일을 끄는 동안 배경이 어두워지므로 흰 테두리로 대비를 준다. (DraftPhotosStep)
-                // 놓을 수 있는 라벨은 점선, 올려 둔 라벨은 실선으로 보여준다.
-                canDrop &&
-                  "outline-2 outline-offset-2 outline-white outline-dashed",
-                isDragOver && "outline-solid",
-              )}
-              onDragOver={(event) => {
-                // 슬롯 위에 있으면 슬롯에 놓는 것이므로 라벨 강조를 끈다.
-                if (event.defaultPrevented || uploadDisabled) {
-                  scheduleDragOverLabel(null);
-                  return;
-                }
-                event.preventDefault();
-                scheduleDragOverLabel(group.label);
-              }}
-              // 카드 안쪽 요소로 옮겨 갈 때도 dragleave가 오므로, 카드 밖으로 나갈 때만 강조를 끈다.
-              onDragLeave={(event) => {
-                const next = event.relatedTarget;
-                if (next instanceof Node && event.currentTarget.contains(next))
-                  return;
-                scheduleDragOverLabel(null);
-              }}
-              onDrop={(event) => handleGroupDrop(group, event)}
-            >
-              <DraftPhotoLabelCard
-                label={group.label}
-                activeElementName={activeElementName}
-                slots={group.slots.map((slot) => ({
-                  name: slot.name,
-                  caption:
-                    group.slots.length === 1
-                      ? removeHyphens(group.label)
-                      : removeHyphens(slot.name.slice(group.label.length + 1)),
-                  photo: slot.photo,
-                  status: slot.status,
-                  isBlurry: slot.isBlurry,
-                }))}
-                onUpload={onUpload}
-                onReplace={onReplace}
-                onSlotDrop={onSlotDrop}
-                onSelect={onSelect}
-                replacingPhotoIds={replacingPhotoIds}
-                uploadDisabled={uploadDisabled}
-                registerNode={registerNode}
-              />
-              {isDragOver && (
-                <span className="text-ink pointer-events-none absolute -top-3 right-3 rounded-full bg-white px-2.5 py-1 text-xs font-medium shadow-md">
-                  {getLabelDropHint(group)}
-                </span>
-              )}
-              {/* 라벨 영역에 여러 장을 놓을 수 있다는 것을 드래그 전에 알려준다. 레이아웃을 밀지 않도록 카드 테두리에 띄운다.
-                  데스크톱만 드래그앤드랍을 쓰고, 끄는 동안에는 위 말풍선이 대신한다. 슬롯이 1개면 여러 장을 받지 않으므로 숨긴다. */}
-              {!isDraggingFile &&
-                group.slots.length > 1 &&
-                group.slots.some((slot) => slot.name === activeElementName) && (
-                  <span className="text-foreground bg-background pointer-events-none absolute -top-2.5 right-3 hidden items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-medium shadow-sm md:flex">
-                    <SquareMousePointer
-                      className="size-3.5 shrink-0"
-                      aria-hidden="true"
-                    />
-                    여러 장 끌어다 놓기
-                  </span>
-                )}
-            </div>
+              label={group.label}
+              activeElementName={activeElementName}
+              slots={group.slots.map((slot) => ({
+                name: slot.name,
+                caption:
+                  group.slots.length === 1
+                    ? removeHyphens(group.label)
+                    : removeHyphens(slot.name.slice(group.label.length + 1)),
+                photo: slot.photo,
+                status: slot.status,
+                isBlurry: slot.isBlurry,
+              }))}
+              onUpload={onUpload}
+              onReplace={onReplace}
+              onSlotDrop={onSlotDrop}
+              onSelect={onSelect}
+              onPickLabelFiles={(files) => onLabelDrop(group.label, files)}
+              replacingPhotoIds={replacingPhotoIds}
+              uploadDisabled={uploadDisabled}
+              registerNode={registerNode}
+              isDraggingFile={isDraggingFile}
+              fileDrop={
+                canDrop
+                  ? {
+                      isHighlighted: isDraggingFile,
+                      isOver: dragOverGroupLabel === group.label,
+                      hint: getLabelDropHint(group),
+                      handlers: {
+                        onDragOver: (event) => {
+                          // 슬롯 위에 있으면 슬롯에 놓는 것이므로 라벨 강조를 끈다.
+                          if (event.defaultPrevented) {
+                            scheduleDragOverLabel(null);
+                            return;
+                          }
+                          event.preventDefault();
+                          scheduleDragOverLabel(group.label);
+                        },
+                        // 안쪽 요소로 옮겨 갈 때도 dragleave가 오므로, 라벨 영역 밖으로 나갈 때만 강조를 끈다.
+                        onDragLeave: (event) => {
+                          const next = event.relatedTarget;
+                          if (
+                            next instanceof Node &&
+                            event.currentTarget.contains(next)
+                          )
+                            return;
+                          scheduleDragOverLabel(null);
+                        },
+                        onDrop: (event) => handleGroupDrop(group, event),
+                      },
+                    }
+                  : null
+              }
+            />
           );
         })}
       </div>

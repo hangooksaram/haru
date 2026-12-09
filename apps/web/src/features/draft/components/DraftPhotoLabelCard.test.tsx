@@ -41,15 +41,18 @@ describe("DraftPhotoLabelCard", () => {
           onReplace={vi.fn()}
           onSelect={vi.fn()}
           onSlotDrop={vi.fn()}
+          onPickLabelFiles={vi.fn()}
           replacingPhotoIds={new Set()}
           uploadDisabled={false}
           registerNode={vi.fn()}
+          isDraggingFile={false}
+          fileDrop={null}
         />
       </DndContext>,
     );
 
     expect(screen.getByText("아기돌사진")).toBeInTheDocument();
-    expect(screen.getByText("1/3장")).toBeInTheDocument();
+    expect(screen.getByText("1 / 3장")).toBeInTheDocument();
     expect(screen.getByAltText("01")).toBeInTheDocument();
   });
 
@@ -108,9 +111,12 @@ function renderCard({
         onReplace={vi.fn()}
         onSelect={onSelect}
         onSlotDrop={vi.fn()}
+        onPickLabelFiles={vi.fn()}
         replacingPhotoIds={new Set()}
         uploadDisabled={false}
         registerNode={vi.fn()}
+        isDraggingFile={false}
+        fileDrop={null}
       />
     </DndContext>,
   );
