@@ -10,7 +10,7 @@ export type DraftPhoto = {
   id: string;
   name: string;
   position: number;
-  // 원본 사진. 크롭 조정 화면과 썸네일에 쓴다.
+  // 원본 사진. 위치 조정 화면과 썸네일에 쓴다.
   url: string;
   crop: PhotoCrop;
   // 서버가 crop 영역으로 잘라 주는 주소. 미리보기에 쓴다.

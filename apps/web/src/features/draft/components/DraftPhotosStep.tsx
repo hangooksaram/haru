@@ -30,6 +30,7 @@ import { useUpdateDraftPhotoCrop } from "@/features/draft/hooks/useUpdateDraftPh
 import { useUploadDraftPhotos } from "@/features/draft/hooks/useUploadDraftPhotos";
 import { assignLabelDropSlots } from "@/features/draft/lib/assignLabelDropSlots";
 import { groupPhotoLabels } from "@/features/draft/lib/groupPhotoLabels";
+import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 import { useTemplatePhotoElements } from "@/features/template/hooks/useTemplatePhotoElements";
@@ -40,6 +41,7 @@ import type { DraftPhotoGroup } from "@/features/draft/components/DraftPhotoGrid
 import type { DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import type { DraftTextSaveStatus } from "@/features/draft/hooks/useDraftTexts";
 import type { PhotoDropAssignment } from "@/features/draft/lib/assignLabelDropSlots";
+import type { PhotoLabelGroup } from "@/features/draft/lib/groupPhotoLabels";
 import type { PhotoCrop } from "@/features/draft/types";
 
 type Props = {
@@ -72,6 +74,14 @@ function getDropNotes(
     );
   }
   return notes;
+}
+
+// 슬롯 아래 캡션과 같은 규칙으로 "라벨 · 번호"를 만든다. 슬롯이 1개인 라벨은 라벨 이름만 쓴다.
+function getSlotCaption(group: PhotoLabelGroup, slotName: string): string {
+  const label = removeHyphens(group.label);
+  if (group.slotNames.length === 1) return label;
+
+  return `${label} · ${removeHyphens(slotName.slice(group.label.length + 1))}`;
 }
 
 export function DraftPhotosStep({
@@ -400,7 +410,7 @@ export function DraftPhotosStep({
           setMessage(
             error instanceof Error
               ? error.message
-              : "크롭 저장에 실패했습니다.",
+              : "위치 저장에 실패했습니다.",
           ),
       },
     );
@@ -463,6 +473,9 @@ export function DraftPhotosStep({
   const cropPhoto =
     draft.photos.find((photo) => photo.id === cropPhotoId) ?? null;
   const labelGroups = groupPhotoLabels(labels);
+  const cropLabelGroup = cropPhoto
+    ? labelGroups.find((group) => group.slotNames.includes(cropPhoto.name))
+    : undefined;
   const groups: DraftPhotoGroup[] = labelGroups.map((group) => ({
     label: group.label,
     slots: group.slotNames.map((name) => {
@@ -585,6 +598,11 @@ export function DraftPhotosStep({
       <PhotoCropDialog
         photo={cropPhoto}
         ratio={cropPhoto ? ratioByName.get(cropPhoto.name)! : 1}
+        slotCaption={
+          cropPhoto && cropLabelGroup
+            ? getSlotCaption(cropLabelGroup, cropPhoto.name)
+            : ""
+        }
         onConfirm={handleCropConfirm}
         onCancel={() => setCropPhotoId(null)}
       />

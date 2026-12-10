@@ -165,7 +165,7 @@ export function DraftPhotoItem({
               >
                 <RotateCcw />
               </SlotIconButton>
-              <SlotIconButton label="크롭 조정" onClick={onAdjustCrop}>
+              <SlotIconButton label="위치 조정" onClick={onAdjustCrop}>
                 <Crop />
               </SlotIconButton>
             </div>
