@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown, SquareMousePointer } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import {
@@ -24,6 +24,8 @@ export type LabelAreaFileDrop = {
     "onDragOver" | "onDragLeave" | "onDrop"
   >;
 };
+
+const LABEL_AREA_HOVER_DEBOUNCE_MS = 100;
 
 // 파일을 끄는 동안 배경이 어두워지므로 흰 테두리로 대비를 준다. (DraftPhotosStep)
 // 놓을 수 있는 라벨 영역은 점선, 올려 둔 라벨 영역은 실선으로 보여준다.
@@ -152,6 +154,31 @@ export function DraftPhotoLabelCard({
 }: Props) {
   const labelFileInputRef = useRef<HTMLInputElement>(null);
   const [isLabelAreaHovered, setIsLabelAreaHovered] = useState(false);
+  const pendingLabelAreaHoverRef = useRef(false);
+  const labelAreaHoverTimerRef =
+    useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(labelAreaHoverTimerRef.current), []);
+
+  // 슬롯과 라벨 영역 경계를 오가면 강조가 깜빡이므로, 잠시 머문 뒤에만 반영한다.
+  // pointerover는 안쪽 요소를 지날 때마다 오므로 값이 바뀔 때만 타이머를 다시 건다.
+  function scheduleLabelAreaHover(isHovered: boolean) {
+    if (pendingLabelAreaHoverRef.current === isHovered) return;
+    pendingLabelAreaHoverRef.current = isHovered;
+    clearTimeout(labelAreaHoverTimerRef.current);
+    labelAreaHoverTimerRef.current = setTimeout(
+      () => setIsLabelAreaHovered(isHovered),
+      LABEL_AREA_HOVER_DEBOUNCE_MS,
+    );
+  }
+
+  // 라벨 박스를 벗어나면 기다리지 않고 바로 끈다.
+  function clearLabelAreaHover() {
+    clearTimeout(labelAreaHoverTimerRef.current);
+    pendingLabelAreaHoverRef.current = false;
+    setIsLabelAreaHovered(false);
+  }
+
   // 정책: 슬롯이 1개인 라벨은 라벨 영역이 아니므로 누르기·호버 강조가 없다.
   const isLabelArea = slots.length > 1;
   const status = resolveStatusText(slots);
@@ -207,13 +234,13 @@ export function DraftPhotoLabelCard({
             isLabelArea ? `${removeHyphens(label)} 라벨 영역` : undefined
           }
           onPointerOver={(event) =>
-            setIsLabelAreaHovered(
+            scheduleLabelAreaHover(
               isLabelArea &&
                 !uploadDisabled &&
                 !isInsidePhotoSlot(event.target),
             )
           }
-          onPointerLeave={() => setIsLabelAreaHovered(false)}
+          onPointerLeave={clearLabelAreaHover}
           onClick={(event) => {
             if (!isLabelArea || uploadDisabled) return;
             if (isInsidePhotoSlot(event.target)) return;
