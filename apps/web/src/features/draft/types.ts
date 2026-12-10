@@ -1,8 +1,20 @@
+// 크롭 영역. 원본 크기 대비 비율(0~1)이라 사진을 줄여 올려도 같은 값을 쓴다.
+export type PhotoCrop = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
 export type DraftPhoto = {
   id: string;
   name: string;
   position: number;
+  // 원본 사진. 크롭 조정 화면과 썸네일에 쓴다.
   url: string;
+  crop: PhotoCrop;
+  // 서버가 crop 영역으로 잘라 주는 주소. 미리보기에 쓴다.
+  croppedUrl: string;
 };
 
 export type DraftSavedText = {

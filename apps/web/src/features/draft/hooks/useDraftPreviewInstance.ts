@@ -3,6 +3,8 @@
 import { Preview } from "@creatomate/preview";
 import { useCallback, useEffect, useRef, useState } from "react";
 
+import { buildPreviewModifications } from "@/features/draft/lib/buildPreviewModifications";
+
 import type { DraftPhoto, DraftSavedText } from "@/features/draft/types";
 
 type Options = {
@@ -14,16 +16,6 @@ type Options = {
 
 // 반영으로 바뀐 요소. 같은 요소가 연달아 바뀌어도 감지되도록 매번 새 객체로 만든다.
 type ChangedElement = { name: string };
-
-function buildModifications(
-  photos: DraftPhoto[],
-  texts: DraftSavedText[],
-): Record<string, string> {
-  const modifications: Record<string, string> = {};
-  for (const text of texts) modifications[text.name] = text.text;
-  for (const photo of photos) modifications[photo.name] = photo.url;
-  return modifications;
-}
 
 // 한 번에 정확히 하나의 요소만 바뀌었을 때만 그 요소를 알린다.
 // (초기 복원처럼 여러 요소가 동시에 바뀌는 경우는 정책에 정의되어 있지 않다)
@@ -101,7 +93,7 @@ export function useDraftPreviewInstance({
         if (isCancelled) return;
 
         const current = latestRef.current;
-        const initialModifications = buildModifications(
+        const initialModifications = buildPreviewModifications(
           current.photos,
           current.texts,
         );
@@ -137,7 +129,7 @@ export function useDraftPreviewInstance({
     if (!instance || !isReadyRef.current) return;
 
     let isCancelled = false;
-    const nextModifications = buildModifications(photos, texts);
+    const nextModifications = buildPreviewModifications(photos, texts);
     const changedName = findSingleChangedKey(
       prevModificationsRef.current,
       nextModifications,

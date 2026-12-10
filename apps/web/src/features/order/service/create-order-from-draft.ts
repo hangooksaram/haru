@@ -20,7 +20,12 @@ import {
 } from "./order-photo-storage";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-type DraftPhotoInput = { storagePath: string; position: number; name: string };
+type DraftPhotoInput = {
+  storagePath: string;
+  position: number;
+  name: string;
+  crop: Prisma.JsonValue;
+};
 type OrderPhotoCopyPaths = DraftPhotoInput & { sourcePath: string };
 
 // 복사 전에 목적지 경로를 미리 계산한다. order_photos 행을 실제 복사보다 먼저
@@ -37,9 +42,26 @@ function computeOrderPhotoCopyPaths(
       storagePath,
       position: photo.position,
       name: photo.name,
+      crop: photo.crop,
       sourcePath: photo.storagePath,
     };
   });
+}
+
+// 정책: 주문 전환 시 draft_photos의 crop을 order_photos로 그대로 복사한다.
+// crop은 NOT NULL이고 draft_photos에서 읽은 객체 그대로라 InputJsonValue로 넘긴다.
+function toOrderPhotoCreateInput({
+  storagePath,
+  position,
+  name,
+  crop,
+}: OrderPhotoCopyPaths) {
+  return {
+    storagePath,
+    position,
+    name,
+    crop: crop as Prisma.InputJsonValue,
+  };
 }
 
 async function copyOrderPhotosToStorage(
@@ -96,11 +118,7 @@ async function createNewOrder(
       price: source.price,
       texts: source.texts,
       photos: {
-        create: photoCopyPaths.map(({ storagePath, position, name }) => ({
-          storagePath,
-          position,
-          name,
-        })),
+        create: photoCopyPaths.map(toOrderPhotoCreateInput),
       },
     },
   });
@@ -148,11 +166,7 @@ async function overwriteExistingOrder(
         price: source.price,
         texts: source.texts,
         photos: {
-          create: photoCopyPaths.map(({ storagePath, position, name }) => ({
-            storagePath,
-            position,
-            name,
-          })),
+          create: photoCopyPaths.map(toOrderPhotoCreateInput),
         },
       },
     }),

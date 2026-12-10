@@ -34,6 +34,9 @@ const { useSwapDraftPhotos } = vi.hoisted(() => ({
 const { useUpdateDraftLastStep } = vi.hoisted(() => ({
   useUpdateDraftLastStep: vi.fn(),
 }));
+const { useUpdateDraftPhotoCrop } = vi.hoisted(() => ({
+  useUpdateDraftPhotoCrop: vi.fn(),
+}));
 const { useDraftPreviewContext } = vi.hoisted(() => ({
   useDraftPreviewContext: vi.fn(),
 }));
@@ -68,6 +71,9 @@ vi.mock("@/features/draft/hooks/useSwapDraftPhotos", () => ({
 }));
 vi.mock("@/features/draft/hooks/useUpdateDraftLastStep", () => ({
   useUpdateDraftLastStep,
+}));
+vi.mock("@/features/draft/hooks/useUpdateDraftPhotoCrop", () => ({
+  useUpdateDraftPhotoCrop,
 }));
 vi.mock("@/features/draft/components/DraftPreviewProvider", () => ({
   useDraftPreviewContext,
@@ -110,6 +116,7 @@ function setup(draft: Draft, labels: string[]) {
     mutateAsync: replaceMutateAsync,
   });
   useSwapDraftPhotos.mockReturnValue({ mutate: vi.fn() });
+  useUpdateDraftPhotoCrop.mockReturnValue({ mutate: vi.fn() });
   useDraftPreviewContext.mockReturnValue({
     containerRef: { current: null },
     isLoading: false,
@@ -143,6 +150,8 @@ function createDraft(photoNames: string[]): Draft {
       name,
       position: index,
       url: `/photo-${index}.jpg`,
+      crop: { x: 0, y: 0, width: 1, height: 1 },
+      croppedUrl: `/photo-${index}-cropped.jpg`,
     })),
     texts: [],
     lastStep: "photos",
@@ -357,6 +366,7 @@ describe("DraftPhotosStep", () => {
     expect(replaceMutateAsync).toHaveBeenCalledWith({
       photoId: "photo-0",
       file,
+      ratio: 1,
     });
     expect(uploadMutate).not.toHaveBeenCalled();
   });
@@ -456,6 +466,7 @@ describe("DraftPhotosStep", () => {
     expect(replaceMutateAsync).toHaveBeenCalledWith({
       photoId: "photo-0",
       file: files[1],
+      ratio: 1,
     });
   });
 
@@ -499,6 +510,7 @@ describe("DraftPhotosStep", () => {
     expect(replaceMutateAsync).toHaveBeenCalledWith({
       photoId: "photo-0",
       file: files[1],
+      ratio: 1,
     });
   });
 

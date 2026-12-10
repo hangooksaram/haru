@@ -96,6 +96,8 @@ model DraftPhoto {
   storagePath String @map("storage_path")
   position    Int
   name        String
+  // 크롭 영역 { x, y, width, height }. 원본 크기 대비 비율(0~1). 자동 크롭 결과도 저장해 항상 값이 있다.
+  crop        Json
 
   draft Draft @relation(fields: [draftId], references: [id], onDelete: Cascade)
 
@@ -173,6 +175,8 @@ model OrderPhoto {
   storagePath String @map("storage_path")
   position    Int
   name        String
+  // 전환 시점에 draft_photos.crop을 그대로 복사한다.
+  crop        Json
 
   order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
 

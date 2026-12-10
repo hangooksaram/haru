@@ -3,6 +3,7 @@
 import { ChevronDown, SquareMousePointer } from "lucide-react";
 import { useRef, useState } from "react";
 
+import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import {
   DraftPhotoItem,
   type DraftPhotoSlotStatus,
@@ -61,6 +62,7 @@ type Props = {
   onReplace: (photoId: string, file: File) => void;
   onSlotDrop: (name: string, files: File[]) => void;
   onSelect: (name: string) => void;
+  onAdjustCrop: (photoId: string) => void;
   // 라벨 영역을 눌러 고른 파일. 라벨 영역에 놓은 것과 같은 규칙으로 채운다.
   onPickLabelFiles: (files: File[]) => void;
   replacingPhotoIds: ReadonlySet<string>;
@@ -118,13 +120,14 @@ function CollapsedSlotThumbnail({ slot }: { slot: DraftPhotoLabelCardSlot }) {
     );
   }
 
+  // 정책: 접힌 라벨 카드의 썸네일은 크롭한 모습으로 보여준다.
   return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
+    <CroppedPhotoImage
       src={slot.photo.url}
+      crop={slot.photo.crop}
       alt=""
       className={cn(
-        "size-8 rounded-md object-cover",
+        "size-8 rounded-md",
         slot.isBlurry && "ring-warning ring-2",
       )}
     />
@@ -139,6 +142,7 @@ export function DraftPhotoLabelCard({
   onReplace,
   onSlotDrop,
   onSelect,
+  onAdjustCrop,
   onPickLabelFiles,
   replacingPhotoIds,
   uploadDisabled,
@@ -260,6 +264,9 @@ export function DraftPhotoLabelCard({
                   onUpload={(files) => onUpload(slot.name, files)}
                   onDropFiles={(files) => onSlotDrop(slot.name, files)}
                   onSelect={() => onSelect(slot.name)}
+                  onAdjustCrop={() => {
+                    if (slot.photo) onAdjustCrop(slot.photo.id);
+                  }}
                   isSelected={isSlotSelected}
                   uploadDisabled={uploadDisabled}
                   registerNode={registerNode}

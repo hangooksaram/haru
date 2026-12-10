@@ -65,7 +65,7 @@ describe("사진 저장 순서", () => {
 
     act(() => {
       result.current.swap.mutate({ from: "1", to: "2" });
-      result.current.replace.mutate({ photoId: "photo-1", file });
+      result.current.replace.mutate({ photoId: "photo-1", file, ratio: 1 });
     });
 
     await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(1));

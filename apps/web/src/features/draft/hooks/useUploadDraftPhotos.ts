@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { DRAFT_PHOTOS_BUCKET } from "@/features/draft/constants";
+import { computeAutoCrop } from "@/features/draft/lib/computeAutoCrop";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { processPhotoFile } from "@/features/draft/lib/processPhotoFile";
 import { createClient } from "@/lib/supabase/client";
@@ -20,12 +21,21 @@ type UploadDraftPhotosInput = {
   // label 없이 올리면(화면 전체 드랍, 한꺼번에 올리기) 빈 라벨부터 템플릿 순서대로 채운다.
   label?: string;
   files: File[];
+  // 사진 요소 name → ratio. 서버가 정해 준 라벨의 ratio로 자동 크롭한다.
+  ratioByName: ReadonlyMap<string, number>;
   onLabelsAssigned?: (labels: string[]) => void;
 };
 
 type UploadSlot = { path: string; token: string; label: string };
-type ProcessedPhoto = { file: File; isBlurryWarning: boolean };
-type UploadedSlot = UploadSlot & { isBlurryWarning: boolean };
+type ProcessedPhoto = {
+  file: File;
+  isBlurryWarning: boolean;
+  imageAspect: number;
+};
+type UploadedSlot = UploadSlot & {
+  isBlurryWarning: boolean;
+  imageAspect: number;
+};
 
 async function requestUploadUrls(
   draftId: string,
@@ -67,7 +77,11 @@ async function uploadToStorage(
 
       if (error) throw error;
 
-      return { ...slot, isBlurryWarning: processed[index].isBlurryWarning };
+      return {
+        ...slot,
+        isBlurryWarning: processed[index].isBlurryWarning,
+        imageAspect: processed[index].imageAspect,
+      };
     }),
   );
 
@@ -82,15 +96,21 @@ async function uploadToStorage(
   return { succeeded, failedLabels };
 }
 
+// 정책: 업로드한 사진은 그 슬롯의 ratio로 자동 크롭해 crop 값을 함께 저장한다.
 async function confirmUploads(
   draftId: string,
   succeeded: UploadedSlot[],
+  ratioByName: ReadonlyMap<string, number>,
 ): Promise<DraftPhoto[]> {
   const response = await fetch(`/api/drafts/${draftId}/photos`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
-      items: succeeded.map(({ path, label }) => ({ path, label })),
+      items: succeeded.map(({ path, label, imageAspect }) => ({
+        path,
+        label,
+        crop: computeAutoCrop(imageAspect, ratioByName.get(label)!),
+      })),
     }),
   });
   if (!response.ok) throw new Error("사진 업로드에 실패했습니다.");
@@ -119,6 +139,7 @@ export function useUploadDraftPhotos(draftId: string) {
     mutationFn: async ({
       label,
       files,
+      ratioByName,
       onLabelsAssigned,
     }: UploadDraftPhotosInput): Promise<UploadResult> => {
       const processed = await Promise.all(files.map(processPhotoFile));
@@ -132,7 +153,7 @@ export function useUploadDraftPhotos(draftId: string) {
         uploads,
         processed,
       );
-      const added = await confirmUploads(draftId, succeeded);
+      const added = await confirmUploads(draftId, succeeded, ratioByName);
 
       return {
         added,

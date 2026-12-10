@@ -18,6 +18,8 @@ const GROUPS: DraftPhotoGroup[] = [
           name: "아기돌사진_01",
           position: 0,
           url: "/a.jpg",
+          crop: { x: 0, y: 0, width: 1, height: 1 },
+          croppedUrl: "/a-cropped.jpg",
         },
         status: "empty",
       },
@@ -40,6 +42,7 @@ function renderGrid() {
       onSlotDrop={onSlotDrop}
       onLabelDrop={onLabelDrop}
       onSelect={vi.fn()}
+      onAdjustCrop={vi.fn()}
       replacingPhotoIds={new Set()}
       uploadDisabled={false}
       isDraggingFile={false}

@@ -32,7 +32,9 @@
     "radix-ui": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
+    "react-easy-crop": "6.2.5",
     "shadcn": "catalog:",
+    "sharp": "0.35.6",
     "sonner": "^2.0.8",
     "tw-animate-css": "catalog:"
   },

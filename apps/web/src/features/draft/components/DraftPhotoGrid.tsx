@@ -11,6 +11,7 @@ import {
 } from "@dnd-kit/core";
 import { useEffect, useRef, useState } from "react";
 
+import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import { type DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import { DraftPhotoLabelCard } from "@/features/draft/components/DraftPhotoLabelCard";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
@@ -48,6 +49,7 @@ type Props = {
   onSlotDrop: (slotName: string, files: File[]) => void;
   onLabelDrop: (label: string, files: File[]) => void;
   onSelect: (label: string) => void;
+  onAdjustCrop: (photoId: string) => void;
   replacingPhotoIds: ReadonlySet<string>;
   uploadDisabled: boolean;
   // 화면 위로 파일을 끌고 있는지. 이때만 라벨 영역이 놓을 수 있는 곳임을 보여준다.
@@ -65,6 +67,7 @@ export function DraftPhotoGrid({
   onSlotDrop,
   onLabelDrop,
   onSelect,
+  onAdjustCrop,
   replacingPhotoIds,
   uploadDisabled,
   isDraggingFile,
@@ -190,6 +193,7 @@ export function DraftPhotoGrid({
               onReplace={onReplace}
               onSlotDrop={onSlotDrop}
               onSelect={onSelect}
+              onAdjustCrop={onAdjustCrop}
               onPickLabelFiles={(files) => onLabelDrop(group.label, files)}
               replacingPhotoIds={replacingPhotoIds}
               uploadDisabled={uploadDisabled}
@@ -233,13 +237,17 @@ export function DraftPhotoGrid({
       <DragOverlay>
         {activePhoto && activeSize && (
           // 드래그 중인 사진 크기는 런타임에 측정한 값이라 인라인 style로 준다. (디자인 시스템 허용 예외 4)
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={activePhoto.url}
-            alt=""
+          <div
             style={{ width: activeSize.width, height: activeSize.height }}
-            className="rounded-xl object-cover shadow-lg"
-          />
+            className="overflow-hidden rounded-xl shadow-lg"
+          >
+            <CroppedPhotoImage
+              src={activePhoto.url}
+              crop={activePhoto.crop}
+              alt=""
+              className="h-full w-full"
+            />
+          </div>
         )}
       </DragOverlay>
     </DndContext>

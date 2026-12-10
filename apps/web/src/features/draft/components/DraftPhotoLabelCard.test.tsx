@@ -20,6 +20,8 @@ describe("DraftPhotoLabelCard", () => {
                 name: "아기돌사진_01",
                 position: 0,
                 url: "/a.jpg",
+                crop: { x: 0, y: 0, width: 1, height: 1 },
+                croppedUrl: "/a-cropped.jpg",
               },
               status: "empty",
             },
@@ -40,6 +42,7 @@ describe("DraftPhotoLabelCard", () => {
           onUpload={vi.fn()}
           onReplace={vi.fn()}
           onSelect={vi.fn()}
+          onAdjustCrop={vi.fn()}
           onSlotDrop={vi.fn()}
           onPickLabelFiles={vi.fn()}
           replacingPhotoIds={new Set()}
@@ -110,6 +113,7 @@ function renderCard({
         onUpload={vi.fn()}
         onReplace={vi.fn()}
         onSelect={onSelect}
+        onAdjustCrop={vi.fn()}
         onSlotDrop={vi.fn()}
         onPickLabelFiles={vi.fn()}
         replacingPhotoIds={new Set()}

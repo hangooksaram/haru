@@ -11,6 +11,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { DraftPhotoGrid } from "@/features/draft/components/DraftPhotoGrid";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
+import { PhotoCropDialog } from "@/features/draft/components/PhotoCropDialog";
 import { PhotoReplaceConfirmDialog } from "@/features/draft/components/PhotoReplaceConfirmDialog";
 import {
   DraftEditorBody,
@@ -25,6 +26,7 @@ import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo"
 import { useReplaceDraftPhoto } from "@/features/draft/hooks/useReplaceDraftPhoto";
 import { useSwapDraftPhotos } from "@/features/draft/hooks/useSwapDraftPhotos";
 import { useUpdateDraftLastStep } from "@/features/draft/hooks/useUpdateDraftLastStep";
+import { useUpdateDraftPhotoCrop } from "@/features/draft/hooks/useUpdateDraftPhotoCrop";
 import { useUploadDraftPhotos } from "@/features/draft/hooks/useUploadDraftPhotos";
 import { assignLabelDropSlots } from "@/features/draft/lib/assignLabelDropSlots";
 import { groupPhotoLabels } from "@/features/draft/lib/groupPhotoLabels";
@@ -38,6 +40,7 @@ import type { DraftPhotoGroup } from "@/features/draft/components/DraftPhotoGrid
 import type { DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import type { DraftTextSaveStatus } from "@/features/draft/hooks/useDraftTexts";
 import type { PhotoDropAssignment } from "@/features/draft/lib/assignLabelDropSlots";
+import type { PhotoCrop } from "@/features/draft/types";
 
 type Props = {
   templateId: string;
@@ -86,6 +89,10 @@ export function DraftPhotosStep({
   const { data: photoElements, isLoading: isLabelsLoading } =
     useTemplatePhotoElements(templateId);
   const labels = photoElements?.map((element) => element.name);
+  const ratioByName = new Map(
+    photoElements?.map((element) => [element.name, element.ratio]),
+  );
+  const [cropPhotoId, setCropPhotoId] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [highlightSlotName, setHighlightSlotName] = useState<string | null>(
     null,
@@ -112,7 +119,8 @@ export function DraftPhotosStep({
   const upload = useUploadDraftPhotos(draftId ?? "");
   const replace = useReplaceDraftPhoto(draftId ?? "");
   const swap = useSwapDraftPhotos(draftId ?? "");
-  const isPhotoSaving = [upload, replace, swap].some(
+  const updateCrop = useUpdateDraftPhotoCrop(draftId ?? "");
+  const isPhotoSaving = [upload, replace, swap, updateCrop].some(
     (mutation) => mutation.isPending,
   );
 
@@ -236,6 +244,7 @@ export function DraftPhotosStep({
       {
         label,
         files,
+        ratioByName,
         onLabelsAssigned: (assigned) => {
           pendingUploadLabelsRef.current = assigned;
           setUploadingLabels((prev) => new Set([...prev, ...assigned]));
@@ -290,11 +299,14 @@ export function DraftPhotosStep({
   // 라벨 영역 드롭은 여러 장을 한꺼번에 교체할 수 있다. mutate의 콜백은 마지막 호출만 실행되므로
   // 호출마다 결과를 받도록 mutateAsync를 쓴다.
   function handleReplace(photoId: string, file: File) {
+    const photo = draft?.photos.find((item) => item.id === photoId);
+    if (!photo) return;
+
     setMessage(null);
     showAutosaveIntroOnce();
     setReplacingPhotoIds((prev) => new Set(prev).add(photoId));
     replace
-      .mutateAsync({ photoId, file })
+      .mutateAsync({ photoId, file, ratio: ratioByName.get(photo.name)! })
       .then((result) => markBlurry([result.name], result.isBlurryWarning))
       .catch((error: unknown) => {
         setMessage(
@@ -376,12 +388,31 @@ export function DraftPhotosStep({
     swap.mutate({ from, to });
   }
 
+  function handleCropConfirm(crop: PhotoCrop) {
+    if (!cropPhotoId) return;
+
+    setMessage(null);
+    showAutosaveIntroOnce();
+    updateCrop.mutate(
+      { photoId: cropPhotoId, crop },
+      {
+        onError: (error) =>
+          setMessage(
+            error instanceof Error
+              ? error.message
+              : "크롭 저장에 실패했습니다.",
+          ),
+      },
+    );
+    setCropPhotoId(null);
+  }
+
   // 업로드·교체·순서 변경 중 가장 최근 요청의 결과를 보여준다.
   // 일부 사진만 실패한 업로드도 저장 완료로 보이면 안 되므로 실패로 본다.
   function getPhotoSaveStatus(): DraftTextSaveStatus {
     if (isPhotoSaving) return "saving";
 
-    const mutations = [upload, replace, swap];
+    const mutations = [upload, replace, swap, updateCrop];
     const latest = mutations.reduce((a, b) =>
       b.submittedAt > a.submittedAt ? b : a,
     );
@@ -428,6 +459,9 @@ export function DraftPhotosStep({
   const photoByLabel = new Map(
     draft.photos.map((photo) => [photo.name, photo]),
   );
+  // 조정 중에 사진이 교체·삭제되면 창을 닫는다.
+  const cropPhoto =
+    draft.photos.find((photo) => photo.id === cropPhotoId) ?? null;
   const labelGroups = groupPhotoLabels(labels);
   const groups: DraftPhotoGroup[] = labelGroups.map((group) => ({
     label: group.label,
@@ -520,6 +554,7 @@ export function DraftPhotosStep({
             onSlotDrop={handleSlotDrop}
             onLabelDrop={handleLabelDrop}
             onSelect={selectElement}
+            onAdjustCrop={setCropPhotoId}
             replacingPhotoIds={replacingPhotoIds}
             uploadDisabled={upload.isPending}
             isDraggingFile={isDraggingFileOverWindow}
@@ -545,6 +580,13 @@ export function DraftPhotosStep({
           setPendingDrop(null);
         }}
         onCancel={() => setPendingDrop(null)}
+      />
+
+      <PhotoCropDialog
+        photo={cropPhoto}
+        ratio={cropPhoto ? ratioByName.get(cropPhoto.name)! : 1}
+        onConfirm={handleCropConfirm}
+        onCancel={() => setCropPhotoId(null)}
       />
 
       {/* 사이트 헤더(z-50)까지 덮고, 사진 목록(z-61)만 이 위로 올라온다. */}

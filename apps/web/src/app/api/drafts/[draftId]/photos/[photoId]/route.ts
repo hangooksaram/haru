@@ -5,6 +5,7 @@ import {
   DraftNotEditableError,
   DraftPhotoNotFoundError,
 } from "@/features/draft/errors";
+import { isValidPhotoCrop } from "@/features/draft/lib/isValidPhotoCrop";
 import { confirmReplaceDraftPhoto } from "@/features/draft/service/replace-draft-photo";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -14,11 +15,18 @@ type Params = {
 
 export async function PUT(request: Request, { params }: Params) {
   const { photoId } = await params;
-  const body = (await request.json()) as { path?: string };
+  const body = (await request.json()) as { path?: string; crop?: unknown };
+  const { path, crop } = body;
 
-  if (!body.path) {
+  if (!path) {
     return NextResponse.json(
       { error: "확정할 사진이 없습니다." },
+      { status: 400 },
+    );
+  }
+  if (!isValidPhotoCrop(crop)) {
+    return NextResponse.json(
+      { error: "크롭 영역이 올바르지 않습니다." },
       { status: 400 },
     );
   }
@@ -30,7 +38,8 @@ export async function PUT(request: Request, { params }: Params) {
     const photo = await confirmReplaceDraftPhoto(
       supabase,
       photoId,
-      body.path,
+      path,
+      crop,
       data.user?.id ?? null,
     );
 

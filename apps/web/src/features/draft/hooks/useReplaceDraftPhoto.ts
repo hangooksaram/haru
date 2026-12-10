@@ -3,15 +3,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { DRAFT_PHOTOS_BUCKET } from "@/features/draft/constants";
+import { computeAutoCrop } from "@/features/draft/lib/computeAutoCrop";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { processPhotoFile } from "@/features/draft/lib/processPhotoFile";
 import { createClient } from "@/lib/supabase/client";
 
-import type { Draft, DraftPhoto } from "@/features/draft/types";
+import type { Draft, DraftPhoto, PhotoCrop } from "@/features/draft/types";
 
 type ReplaceDraftPhotoInput = {
   photoId: string;
   file: File;
+  // 교체할 사진이 들어갈 슬롯의 ratio
+  ratio: number;
 };
 
 type ReplaceResult = DraftPhoto & { isBlurryWarning: boolean };
@@ -53,11 +56,12 @@ async function confirmReplace(
   draftId: string,
   photoId: string,
   path: string,
+  crop: PhotoCrop,
 ): Promise<DraftPhoto> {
   const response = await fetch(`/api/drafts/${draftId}/photos/${photoId}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path }),
+    body: JSON.stringify({ path, crop }),
   });
   if (!response.ok) throw new Error("사진 교체에 실패했습니다.");
 
@@ -72,6 +76,7 @@ export function useReplaceDraftPhoto(draftId: string) {
     mutationFn: async ({
       photoId,
       file,
+      ratio,
     }: ReplaceDraftPhotoInput): Promise<ReplaceResult> => {
       const processed = await processPhotoFile(file);
       const { path, token } = await requestReplaceUploadUrl(
@@ -80,7 +85,13 @@ export function useReplaceDraftPhoto(draftId: string) {
         processed.file,
       );
       await uploadReplacementToStorage(path, token, processed.file);
-      const photo = await confirmReplace(draftId, photoId, path);
+      // 정책: 사진을 교체하면 새 사진을 다시 자동 크롭한다.
+      const photo = await confirmReplace(
+        draftId,
+        photoId,
+        path,
+        computeAutoCrop(processed.imageAspect, ratio),
+      );
 
       return { ...photo, isBlurryWarning: processed.isBlurryWarning };
     },
@@ -90,6 +101,8 @@ export function useReplaceDraftPhoto(draftId: string) {
         name: result.name,
         position: result.position,
         url: result.url,
+        crop: result.crop,
+        croppedUrl: result.croppedUrl,
       };
 
       queryClient.setQueryData<Draft>(["draft", draftId], (previous) =>

@@ -13,10 +13,10 @@ import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtensio
 import {
   createDraftPhotoUploadUrl,
   deleteDraftPhoto,
-  getDraftPhotoSignedUrl,
 } from "./draft-photo-storage";
+import { toDraftPhoto } from "./to-draft-photo";
 
-import type { DraftPhoto } from "@/features/draft/types";
+import type { DraftPhoto, PhotoCrop } from "@/features/draft/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type PhotoFileMeta = {
@@ -55,6 +55,7 @@ export async function confirmReplaceDraftPhoto(
   supabase: SupabaseClient,
   photoId: string,
   path: string,
+  crop: PhotoCrop,
   currentUserId: string | null,
 ): Promise<DraftPhoto> {
   const photo = await prisma.draftPhoto.findUnique({
@@ -72,15 +73,11 @@ export async function confirmReplaceDraftPhoto(
 
   await deleteDraftPhoto(supabase, photo.storagePath);
 
+  // 정책: 사진을 교체하면 새 사진으로 다시 자동 크롭한다. (crop은 클라이언트가 계산해 보낸다)
   const updated = await prisma.draftPhoto.update({
     where: { id: photoId },
-    data: { storagePath: path },
+    data: { storagePath: path, crop },
   });
 
-  return {
-    id: updated.id,
-    name: updated.name,
-    position: updated.position,
-    url: await getDraftPhotoSignedUrl(supabase, path),
-  };
+  return toDraftPhoto(supabase, updated);
 }

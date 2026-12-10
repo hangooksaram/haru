@@ -5,8 +5,11 @@ import {
   DraftNotEditableError,
   DraftNotFoundError,
 } from "@/features/draft/errors";
+import { isValidPhotoCrop } from "@/features/draft/lib/isValidPhotoCrop";
 import { confirmDraftPhotos } from "@/features/draft/service/add-draft-photos";
 import { createServerClient } from "@/lib/supabase/server";
+
+import type { PhotoCrop } from "@/features/draft/types";
 
 type Params = {
   params: Promise<{ draftId: string }>;
@@ -15,6 +18,7 @@ type Params = {
 type ConfirmItemInput = {
   path: string;
   label: string;
+  crop: unknown;
 };
 
 export async function POST(request: Request, { params }: Params) {
@@ -28,6 +32,14 @@ export async function POST(request: Request, { params }: Params) {
     );
   }
 
+  const items = body.items;
+  if (!items.every((item) => isValidPhotoCrop(item.crop))) {
+    return NextResponse.json(
+      { error: "크롭 영역이 올바르지 않습니다." },
+      { status: 400 },
+    );
+  }
+
   try {
     const supabase = await createServerClient();
     const { data } = await supabase.auth.getUser();
@@ -35,7 +47,7 @@ export async function POST(request: Request, { params }: Params) {
     const result = await confirmDraftPhotos(
       supabase,
       draftId,
-      body.items,
+      items as (ConfirmItemInput & { crop: PhotoCrop })[],
       data.user?.id ?? null,
     );
 

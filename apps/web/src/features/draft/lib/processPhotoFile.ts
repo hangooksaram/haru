@@ -8,6 +8,8 @@ import { computePhotoResize } from "@/features/draft/lib/computePhotoResize";
 type ProcessedPhotoFile = {
   file: File;
   isBlurryWarning: boolean;
+  // 원본의 가로÷세로. 자동 크롭 계산에 쓴다.
+  imageAspect: number;
 };
 
 export async function processPhotoFile(
@@ -31,11 +33,12 @@ export async function processPhotoFile(
 
   const bitmap = await createImageBitmap(file);
   const resized = computePhotoResize(bitmap.width, bitmap.height);
+  const imageAspect = bitmap.width / bitmap.height;
 
   if (resized.width === bitmap.width && resized.height === bitmap.height) {
     bitmap.close();
 
-    return { file, isBlurryWarning: resized.isBlurryWarning };
+    return { file, isBlurryWarning: resized.isBlurryWarning, imageAspect };
   }
 
   const canvas = document.createElement("canvas");
@@ -55,5 +58,9 @@ export async function processPhotoFile(
 
   const resizedFile = new File([blob], file.name, { type: file.type });
 
-  return { file: resizedFile, isBlurryWarning: resized.isBlurryWarning };
+  return {
+    file: resizedFile,
+    isBlurryWarning: resized.isBlurryWarning,
+    imageAspect,
+  };
 }

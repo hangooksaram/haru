@@ -13,12 +13,10 @@ import { resolveEmptyPhotoLabels } from "@/features/draft/lib/resolveEmptyPhotoL
 import { selectAcceptablePhotos } from "@/features/draft/lib/selectAcceptablePhotos";
 import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
 
-import {
-  createDraftPhotoUploadUrl,
-  getDraftPhotoSignedUrl,
-} from "./draft-photo-storage";
+import { createDraftPhotoUploadUrl } from "./draft-photo-storage";
+import { toDraftPhoto } from "./to-draft-photo";
 
-import type { DraftPhoto } from "@/features/draft/types";
+import type { DraftPhoto, PhotoCrop } from "@/features/draft/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type PhotoFileMeta = {
@@ -82,7 +80,7 @@ export async function createDraftPhotoUploadUrls(
 export async function confirmDraftPhotos(
   supabase: SupabaseClient,
   draftId: string,
-  items: { path: string; label: string }[],
+  items: { path: string; label: string; crop: PhotoCrop }[],
   currentUserId: string | null,
 ): Promise<{ added: DraftPhoto[] }> {
   const draft = await prisma.draft.findUnique({
@@ -106,15 +104,11 @@ export async function confirmDraftPhotos(
           storagePath: item.path,
           name: item.label,
           position: labels.indexOf(item.label),
+          crop: item.crop,
         },
       });
 
-      added.push({
-        id: photo.id,
-        name: photo.name,
-        position: photo.position,
-        url: await getDraftPhotoSignedUrl(supabase, item.path),
-      });
+      added.push(await toDraftPhoto(supabase, photo));
     } catch (error) {
       // 정책: URL 발급 시점과 확정 시점 사이에 같은 라벨이 먼저 채워지면(동시 작업 등)
       // unique 제약 충돌이 나는데, 이 경우 그 사진만 조용히 건너뛰고 나머지는 계속 처리한다.

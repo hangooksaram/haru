@@ -3,7 +3,7 @@ import { prisma } from "@haru/db";
 import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
 import { resolveDraftResumeStep } from "@/features/draft/lib/resolveDraftResumeStep";
 
-import { getDraftPhotoSignedUrl } from "./draft-photo-storage";
+import { toDraftPhoto } from "./to-draft-photo";
 
 import type { Draft, DraftSavedText } from "@/features/draft/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -27,12 +27,7 @@ export async function getDraft(
   assertDraftOwner(draftId, draft.userId, currentUserId);
 
   const photos = await Promise.all(
-    draft.photos.map(async (photo) => ({
-      id: photo.id,
-      name: photo.name,
-      position: photo.position,
-      url: await getDraftPhotoSignedUrl(supabase, photo.storagePath),
-    })),
+    draft.photos.map((photo) => toDraftPhoto(supabase, photo)),
   );
 
   return {
