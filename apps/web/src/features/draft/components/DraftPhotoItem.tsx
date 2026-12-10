@@ -1,15 +1,22 @@
 "use client";
 
 import { useDraggable, useDroppable } from "@dnd-kit/core";
-import { CheckCircle2, RefreshCw } from "lucide-react";
+import { CheckCircle2, Crop, RefreshCw, RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import { DraftPhotoUploader } from "@/features/draft/components/DraftPhotoUploader";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { cn } from "@/lib/utils";
 
 import type { DraftPhoto } from "@/features/draft/types";
+import type { ReactNode } from "react";
 
 export type DraftPhotoSlotStatus = "empty" | "uploading" | "failed";
 
@@ -127,7 +134,7 @@ export function DraftPhotoItem({
       <div
         {...draggable.attributes}
         {...draggable.listeners}
-        className="bg-ink/50 absolute inset-x-0 top-0 z-10 flex h-6 cursor-grab items-center justify-center text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
+        className="bg-ink/50 absolute inset-x-0 bottom-0 z-10 flex h-6 cursor-grab items-center justify-center text-xs text-white opacity-0 transition-opacity group-hover:opacity-100 active:cursor-grabbing"
       >
         ⠿
       </div>
@@ -148,21 +155,21 @@ export function DraftPhotoItem({
           교체 중...
         </div>
       ) : (
-        <div className="bg-ink/55 absolute inset-0 flex flex-col items-stretch justify-center text-xs font-semibold text-white opacity-0 transition-opacity group-hover:opacity-100 has-focus-visible:opacity-100">
-          <button
-            type="button"
-            onClick={() => inputRef.current?.click()}
-            className="py-1.5 hover:underline"
-          >
-            다시 올리기
-          </button>
-          <button
-            type="button"
-            onClick={onAdjustCrop}
-            className="py-1.5 hover:underline"
-          >
-            크롭 조정
-          </button>
+        // 정책: 텍스트 버튼은 사진을 대부분 가리므로, 오른쪽 위 아이콘 버튼으로 두고 이름은 툴팁으로 보여준다.
+        <div className="bg-ink/20 absolute inset-0 opacity-0 transition-opacity group-hover:opacity-100 has-focus-visible:opacity-100">
+          <TooltipProvider>
+            <div className="absolute top-1.5 right-1.5 flex gap-1">
+              <SlotIconButton
+                label="다시 올리기"
+                onClick={() => inputRef.current?.click()}
+              >
+                <RotateCcw />
+              </SlotIconButton>
+              <SlotIconButton label="크롭 조정" onClick={onAdjustCrop}>
+                <Crop />
+              </SlotIconButton>
+            </div>
+          </TooltipProvider>
         </div>
       )}
       {/* 파일을 끄는 동안의 강조는 선택 표시(테두리)와 구분되도록 슬롯 안을 덮고, 놓으면 교체된다는 것을 보여준다. */}
@@ -184,5 +191,29 @@ export function DraftPhotoItem({
         }}
       />
     </div>
+  );
+}
+
+type SlotIconButtonProps = {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+};
+
+function SlotIconButton({ label, onClick, children }: SlotIconButtonProps) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          aria-label={label}
+          onClick={onClick}
+          className="bg-ink/70 flex h-7 w-7 items-center justify-center rounded-full text-white [&_svg]:h-[15px] [&_svg]:w-[15px]"
+        >
+          {children}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }
