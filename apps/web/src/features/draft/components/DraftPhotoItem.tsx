@@ -141,7 +141,7 @@ export function DraftPhotoItem({
       {isBlurry && (
         <span
           title="해상도가 낮아 화질이 흐릴 수 있습니다."
-          className="bg-warning text-warning-foreground absolute top-1 left-1 rounded-sm px-1 py-0.5 text-xs leading-none font-bold"
+          className="bg-warning text-warning-foreground absolute top-1 left-1 rounded-sm px-1 py-0.5 text-xs leading-none"
         >
           저화질
         </span>

@@ -82,7 +82,7 @@ export function SiteHeader({ categories = [], variant = "full" }: Props) {
                 <Link
                   key={category}
                   href={`/templates?tag=${encodeURIComponent(category)}`}
-                  className="nav-link flex min-h-11 items-center text-base font-bold"
+                  className="nav-link flex min-h-11 items-center text-base"
                 >
                   {category}
                 </Link>
@@ -94,7 +94,7 @@ export function SiteHeader({ categories = [], variant = "full" }: Props) {
                 variant="ghost"
                 size="lg"
                 // 글래스 색을 헤더 글자색(currentColor)에서 따와, 영상 위(흰 글자)와 스크롤 후 흰 헤더(기본 글자) 모두에서 보이게 한다.
-                className="cta-flip-wrap rounded-full bg-current/15 px-5 font-bold ring-1 ring-current/35 backdrop-blur-md ring-inset hover:bg-current/20 hover:text-current"
+                className="cta-flip-wrap rounded-full bg-current/15 px-5 ring-1 ring-current/35 backdrop-blur-md ring-inset hover:bg-current/20 hover:text-current"
               >
                 <Link href="/templates">
                   <span className="cta-flip">

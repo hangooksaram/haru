@@ -3,4 +3,4 @@ export const HERO_TITLE =
   "font-heading text-3xl leading-tight font-black tracking-tight sm:text-5xl";
 export const SECTION_TITLE =
   "font-heading text-2xl leading-snug font-black tracking-tight sm:text-4xl";
-export const CTA_BUTTON = "h-14 rounded-xl text-lg font-bold";
+export const CTA_BUTTON = "h-14 rounded-xl text-lg";

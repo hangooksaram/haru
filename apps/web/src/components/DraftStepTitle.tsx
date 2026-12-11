@@ -38,7 +38,7 @@ export function DraftStepTitle({
           <h2 className="text-xl font-bold">{title}</h2>
           {progress && (
             <span className="text-muted-foreground text-base tabular-nums">
-              <strong className="text-foreground font-bold">
+              <strong className="text-foreground">
                 {progress.filled}
               </strong>{" "}
               / {progress.total}

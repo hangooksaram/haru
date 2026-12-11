@@ -22,7 +22,7 @@ type Props = {
   onPrimaryClick?: () => void;
   primaryPending?: boolean;
   // 결제로 이어지는 버튼만 브랜드색을 쓴다.
-  primaryVariant?: "default" | "brand";
+  primaryVariant?: "secondary" | "brand";
   guidanceText?: string;
   saveStatus?: ReactNode;
 };
@@ -51,7 +51,7 @@ export function DraftStepBar({
   primaryLabel,
   onPrimaryClick,
   primaryPending,
-  primaryVariant = "default",
+  primaryVariant = "secondary",
   guidanceText,
   saveStatus,
 }: Props) {
@@ -149,7 +149,7 @@ export function DraftStepBar({
         {primaryLabel && onPrimaryClick && (
           <Button
             variant={primaryVariant}
-            className="h-11 shrink-0 px-4 text-base font-bold whitespace-nowrap"
+            className="h-11 shrink-0 px-4 text-base whitespace-nowrap"
             onClick={onPrimaryClick}
             disabled={primaryPending}
           >
@@ -182,9 +182,9 @@ function StepCircle({
   return (
     <span
       className={cn(
-        "flex size-6 items-center justify-center rounded-full text-sm font-bold",
+        "flex size-6 items-center justify-center rounded-full text-sm",
         isFilled
-          ? "bg-primary text-primary-foreground"
+          ? "bg-muted text-foreground"
           : "border-border text-muted-foreground border-2",
         // 정책: 이동할 수 있는 단계만 호버·키보드 포커스·누름에 강조한다. 모션 줄이기면 크기는 그대로 둔다.
         // hover:는 Tailwind v4에서 @media (hover: hover) 안에만 생성된다.
@@ -192,7 +192,7 @@ function StepCircle({
           "transition-[background-color,scale] duration-150 ease-out motion-safe:group-hover:scale-[1.08] motion-safe:group-focus-visible:scale-[1.08] motion-safe:group-active:scale-[1.08]",
         isNavigable &&
           !isFilled &&
-          "group-hover:bg-primary/25 group-focus-visible:bg-primary/25 group-active:bg-primary/25",
+          "group-hover:bg-muted group-focus-visible:bg-muted group-active:bg-muted",
       )}
     >
       {isCompleted ? (

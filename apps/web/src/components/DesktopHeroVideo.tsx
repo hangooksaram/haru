@@ -146,7 +146,7 @@ export function DesktopHeroVideo({ slides }: Props) {
                     asChild
                     variant="brand"
                     size="lg"
-                    className="h-12 rounded-xl px-6 text-base font-bold"
+                    className="h-12 rounded-xl px-6 text-base"
                   >
                     <Link href={current.href}>이 영상으로 제작하기</Link>
                   </Button>
@@ -155,7 +155,7 @@ export function DesktopHeroVideo({ slides }: Props) {
                     variant="ghost"
                     size="lg"
                     onClick={scrollToList}
-                    className="h-12 rounded-xl bg-white/12 px-6 text-base font-bold text-white ring-1 ring-white/30 ring-inset hover:bg-white/20 hover:text-white"
+                    className="h-12 rounded-xl bg-white/12 px-6 text-base text-white ring-1 ring-white/30 ring-inset hover:bg-white/20 hover:text-white"
                   >
                     다른 템플릿 둘러보기 ↓
                   </Button>

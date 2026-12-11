@@ -16,7 +16,7 @@ export function VideoListSection({ templates }: Props) {
 
   return (
     <section className="py-10 sm:py-16">
-      <span className="text-muted-foreground text-sm font-bold">VIDEOS</span>
+      <span className="text-muted-foreground text-sm">VIDEOS</span>
       <h2 className={cn(SECTION_TITLE, "mt-3 mb-6 sm:mb-8")}>영상 둘러보기</h2>
       <div className="grid grid-cols-2 gap-5 lg:grid-cols-3">
         {templates.map((template, index) => (

@@ -103,7 +103,7 @@ export function DraftBasicInfoStep({
           primaryLabel={
             returnToPayment ? "결제로 돌아가기" : "다음: 사진 올리기"
           }
-          primaryVariant={returnToPayment ? "brand" : "default"}
+          primaryVariant={returnToPayment ? "brand" : "secondary"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isSubmitting}
           saveStatus={

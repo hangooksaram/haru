@@ -80,7 +80,7 @@ export function VideoSlider({ slides }: Props) {
           className="absolute inset-0 size-full object-cover"
         />
 
-        <div className="bg-ink/80 absolute inset-x-3 bottom-2 rounded-xl px-3.5 py-2.5 text-sm font-bold text-white">
+        <div className="bg-ink/80 absolute inset-x-3 bottom-2 rounded-xl px-3.5 py-2.5 text-sm text-white">
           {current.title}
         </div>
 

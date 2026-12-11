@@ -46,7 +46,7 @@ export function PaymentSummaryCard({
       className="bg-card flex min-w-0 flex-col gap-5 rounded-2xl p-5 shadow-xl md:sticky md:top-36"
     >
       <div className="flex flex-col gap-1">
-        <p className="text-muted-foreground text-sm font-bold">주문 확인</p>
+        <p className="text-muted-foreground text-sm">주문 확인</p>
         <h2 className="text-xl font-extrabold text-balance">{templateName}</h2>
       </div>
 

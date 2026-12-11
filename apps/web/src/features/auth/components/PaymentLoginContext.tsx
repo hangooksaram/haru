@@ -25,7 +25,7 @@ export async function PaymentLoginContext({ next }: Props) {
 
   return (
     <div className="bg-muted flex flex-col gap-2 rounded-xl p-4">
-      <p className="text-sm font-bold">로그인하면 바로 결제로 이어져요</p>
+      <p className="text-sm">로그인하면 바로 결제로 이어져요</p>
       <p className="text-muted-foreground text-xs">
         작성한 시안은 그대로 유지돼요.
       </p>

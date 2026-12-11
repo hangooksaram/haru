@@ -14,7 +14,7 @@ const FAQS = [
 export function FaqSection() {
   return (
     <section id="faq" className="py-10 sm:py-16">
-      <span className="text-muted-foreground text-sm font-bold">FAQ</span>
+      <span className="text-muted-foreground text-sm">FAQ</span>
       <h2 className={cn(SECTION_TITLE, "mt-3 mb-8")}>
         자주 묻는 질문
       </h2>

@@ -68,7 +68,7 @@ export function TemplateSwitchCard({
           className="size-full object-cover"
         />
         {isCurrent && (
-          <span className="bg-foreground text-background absolute top-2 left-2 rounded-md px-2 py-0.5 text-[11px] font-bold">
+          <span className="bg-foreground text-background absolute top-2 left-2 rounded-md px-2 py-0.5 text-[11px]">
             현재 템플릿
           </span>
         )}
