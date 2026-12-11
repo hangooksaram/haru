@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 export function MobileCtaBar() {
   return (
     <div className="sticky bottom-0 border-t bg-background px-5 py-3 sm:hidden">
-      <Button asChild size="lg" className={cn(CTA_BUTTON, "w-full")}>
+      <Button asChild variant="brand" size="lg" className={cn(CTA_BUTTON, "w-full")}>
         <Link href="/templates">시안 만들기</Link>
       </Button>
     </div>

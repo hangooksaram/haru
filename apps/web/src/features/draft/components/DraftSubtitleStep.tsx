@@ -104,6 +104,7 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
           lastStep={lastStep}
           prevHref={prevHref}
           primaryLabel="다음: 결제"
+          primaryVariant="brand"
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isSubmitting}
           saveStatus={

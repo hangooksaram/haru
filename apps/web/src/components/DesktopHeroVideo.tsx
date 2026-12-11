@@ -144,6 +144,7 @@ export function DesktopHeroVideo({ slides }: Props) {
                 <div className="flex flex-wrap gap-2.5">
                   <Button
                     asChild
+                    variant="brand"
                     size="lg"
                     className="h-12 rounded-xl px-6 text-base font-bold"
                   >

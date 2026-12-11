@@ -510,6 +510,7 @@ export function DraftPhotosStep({
           lastStep={draft?.lastStep}
           prevHref={prevHref}
           primaryLabel={returnToPayment ? "결제로 돌아가기" : "다음: 자막 입력"}
+          primaryVariant={returnToPayment ? "brand" : "default"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isNavigating}
           saveStatus={<DraftSaveStatus status={getPhotoSaveStatus()} />}

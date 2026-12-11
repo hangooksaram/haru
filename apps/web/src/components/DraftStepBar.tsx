@@ -21,6 +21,8 @@ type Props = {
   primaryLabel?: string;
   onPrimaryClick?: () => void;
   primaryPending?: boolean;
+  // 결제로 이어지는 버튼만 브랜드색을 쓴다.
+  primaryVariant?: "default" | "brand";
   guidanceText?: string;
   saveStatus?: ReactNode;
 };
@@ -49,6 +51,7 @@ export function DraftStepBar({
   primaryLabel,
   onPrimaryClick,
   primaryPending,
+  primaryVariant = "default",
   guidanceText,
   saveStatus,
 }: Props) {
@@ -145,6 +148,7 @@ export function DraftStepBar({
         )}
         {primaryLabel && onPrimaryClick && (
           <Button
+            variant={primaryVariant}
             className="h-11 shrink-0 px-4 text-base font-bold whitespace-nowrap"
             onClick={onPrimaryClick}
             disabled={primaryPending}

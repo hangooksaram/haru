@@ -19,7 +19,7 @@ export default async function LoginPage({ searchParams }: Props) {
     <div className="mx-auto flex max-w-sm flex-col gap-8 px-6 py-20">
       <div className="flex items-center justify-center gap-2 text-2xl font-black tracking-tight">
         <img src="/icon.svg" alt="" width={28} height={28} />
-        haru<span className="text-brand-deep">.</span>
+        haru<span className="text-brand">.</span>
       </div>
       <div className="flex flex-col gap-6">
         <PaymentLoginContext next={next} />

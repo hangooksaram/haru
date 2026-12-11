@@ -57,7 +57,7 @@ export function HeroSection() {
         className="mx-auto block w-full max-w-50"
       >
         <g className="hero-blob">
-          <path className="fill-brand-soft"
+          <path className="fill-brand/15"
             d="M95 120 C90 40 200 -10 300 25 C400 55 500 90 490 190 C480 290 430 370 320 385 C210 400 110 380 60 300 C20 235 100 190 95 120Z"
           />
         </g>
@@ -155,7 +155,7 @@ export function HeroSection() {
               strokeWidth="2.5"
             />
             <circle className="stroke-ink" cx="46" cy="70" r="22" fill="none" strokeWidth="4" />
-            <circle className="stroke-brand-deep" cx="74" cy="70" r="22" fill="none" strokeWidth="4" />
+            <circle className="stroke-ink" cx="74" cy="70" r="22" fill="none" strokeWidth="4" />
             <path className="fill-white stroke-ink"
               d="M46 46 L40 38 L46 31 L52 38Z"
               strokeWidth="2"
@@ -180,7 +180,7 @@ export function HeroSection() {
             strokeWidth="3"
             strokeLinejoin="round"
           />
-          <path className="fill-brand-soft stroke-ink"
+          <path className="fill-brand/15 stroke-ink"
             d="M16 18 Q130 12 244 17 Q248 78 245 128 Q130 134 15 129 Q12 78 16 18Z"
             strokeWidth="2.5"
             strokeLinejoin="round"

@@ -4,6 +4,7 @@ import { Gothic_A1 } from "next/font/google";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
 import { Toaster } from "@/components/ui/sonner";
+import { DevThemePanel } from "@/components/DevThemePanel";
 
 import { Providers } from "./providers";
 
@@ -46,6 +47,7 @@ export default function RootLayout({
       <body>
         <Providers>{children}</Providers>
         <Toaster />
+        {process.env.NODE_ENV === "development" && <DevThemePanel />}
       </body>
     </html>
   );

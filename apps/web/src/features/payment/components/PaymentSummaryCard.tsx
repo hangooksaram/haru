@@ -120,6 +120,7 @@ export function PaymentSummaryCard({
 
       <div className="flex flex-col gap-2">
         <Button
+          variant="brand"
           className={cn(CTA_BUTTON, "w-full")}
           onClick={onPayClick}
           disabled={isPayDisabled}
@@ -131,7 +132,7 @@ export function PaymentSummaryCard({
           <span
             className={cn(
               !isPayDisabled &&
-                "animate-[pay-text-sweep_3.2s_cubic-bezier(0.4,0,0.2,1)_infinite] bg-[linear-gradient(100deg,var(--primary-foreground)_38%,white_50%,var(--primary-foreground)_62%)] bg-size-[250%_100%] bg-clip-text text-transparent",
+                "animate-[pay-text-sweep_3.2s_cubic-bezier(0.4,0,0.2,1)_infinite] bg-[linear-gradient(100deg,var(--brand-foreground)_38%,white_50%,var(--brand-foreground)_62%)] bg-size-[250%_100%] bg-clip-text text-transparent",
             )}
           >
             {payLabel}

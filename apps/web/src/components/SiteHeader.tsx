@@ -73,7 +73,7 @@ export function SiteHeader({ categories = [], variant = "full" }: Props) {
         >
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/icon.svg" alt="" width={22} height={22} />
-          haru<span className="text-brand-deep">.</span>
+          haru<span className="text-brand">.</span>
         </Link>
         {variant === "full" ? (
           <>

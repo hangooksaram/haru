@@ -15,6 +15,7 @@ export function CtaSection() {
       </p>
       <Button
         asChild
+        variant="brand"
         size="lg"
         className={cn(CTA_BUTTON, "mt-6 w-full px-11 sm:mt-8 sm:w-auto")}
       >

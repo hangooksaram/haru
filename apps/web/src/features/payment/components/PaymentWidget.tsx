@@ -71,6 +71,7 @@ export function PaymentWidget({ orderId, templateId }: Props) {
       <div id="payment-method" />
       <div id="agreement" />
       <Button
+        variant="brand"
         size="lg"
         className="text-base"
         onClick={handlePayment}
