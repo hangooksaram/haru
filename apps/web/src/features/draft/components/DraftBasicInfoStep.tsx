@@ -103,7 +103,7 @@ export function DraftBasicInfoStep({
           primaryLabel={
             returnToPayment ? "결제로 돌아가기" : "다음: 사진 올리기"
           }
-          primaryVariant={returnToPayment ? "brand" : "secondary"}
+          primaryVariant={returnToPayment ? "brand" : "default"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isSubmitting}
           saveStatus={
@@ -117,7 +117,11 @@ export function DraftBasicInfoStep({
           sticky
           title="기본정보"
           description="영상에 들어갈 정보를 입력해 주세요"
-          notice="영상 제작에 꼭 필요한 정보라 모두 입력해야 해요"
+          notice={
+            <span>
+              영상 제작에 꼭 필요한 정보라 <strong>모두 입력</strong>해야 해요
+            </span>
+          }
           progress={{
             filled: basicInfoElements.length - missingCount,
             total: basicInfoElements.length,

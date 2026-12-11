@@ -43,7 +43,9 @@ export function PhotoReplaceConfirmDialog({
           <Button variant="outline" onClick={onCancel}>
             취소
           </Button>
-          <Button onClick={onConfirm}>교체하기</Button>
+          <Button variant="secondary" onClick={onConfirm}>
+            교체하기
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

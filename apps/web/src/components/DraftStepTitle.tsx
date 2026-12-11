@@ -7,7 +7,8 @@ import type { ReactNode } from "react";
 type Props = {
   title: string;
   description: string;
-  notice?: string;
+  // 핵심 구절은 <strong>으로 감싸 강조한다.
+  notice?: ReactNode;
   progress?: { filled: number; total: number };
   action?: ReactNode;
   sticky?: boolean;
@@ -49,8 +50,8 @@ export function DraftStepTitle({
       </div>
       <p className="text-muted-foreground text-sm">{description}</p>
       {notice && (
-        <p className="bg-muted text-foreground mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium">
-          <Info className="text-primary size-4 shrink-0" />
+        <p className="bg-muted text-muted-foreground [&_strong]:text-foreground mt-1 flex items-center gap-2 rounded-md px-3 py-2 text-sm [&_strong]:font-medium">
+          <Info className="text-muted-foreground size-4 shrink-0" />
           {notice}
         </p>
       )}

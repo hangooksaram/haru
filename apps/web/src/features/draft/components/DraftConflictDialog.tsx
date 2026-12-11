@@ -137,6 +137,7 @@ export function DraftConflictDialog({ templateId }: Props) {
             </span>
           </Button>
           <Button
+            variant="secondary"
             className="h-auto flex-col items-start py-3"
             onClick={handleKeepCurrent}
             disabled={isPending}

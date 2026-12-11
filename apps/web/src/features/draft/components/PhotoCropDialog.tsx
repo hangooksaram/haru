@@ -191,7 +191,9 @@ function PhotoCropEditor({
           <Button variant="outline" onClick={onCancel}>
             취소
           </Button>
-          <Button onClick={() => onConfirm(crop)}>완료</Button>
+          <Button variant="secondary" onClick={() => onConfirm(crop)}>
+            완료
+          </Button>
         </div>
       </DialogFooter>
     </>

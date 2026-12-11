@@ -98,7 +98,7 @@ export function TemplateSwitcher({ templateId, templateName }: Props) {
               role="tab"
               size="sm"
               aria-selected={selectedTag === null}
-              variant={selectedTag === null ? "selected" : "outline"}
+              variant={selectedTag === null ? "secondary" : "ghost"}
               onClick={() => setSelectedTag(null)}
             >
               전체
@@ -110,7 +110,7 @@ export function TemplateSwitcher({ templateId, templateName }: Props) {
                 role="tab"
                 size="sm"
                 aria-selected={selectedTag === tag}
-                variant={selectedTag === tag ? "selected" : "outline"}
+                variant={selectedTag === tag ? "secondary" : "ghost"}
                 onClick={() => setSelectedTag(tag)}
               >
                 {tag}

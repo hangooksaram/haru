@@ -118,7 +118,11 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
           sticky
           title="자막"
           description="장면마다 보여줄 문구를 입력해 주세요"
-          notice="입력하지 않은 자막은 기본 문구가 적용됩니다"
+          notice={
+            <span>
+              입력하지 않은 자막은 <strong>기본 문구가 적용</strong>됩니다
+            </span>
+          }
           progress={{ filled: filledCount, total: subtitleElements.length }}
         />
 

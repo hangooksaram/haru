@@ -510,7 +510,7 @@ export function DraftPhotosStep({
           lastStep={draft?.lastStep}
           prevHref={prevHref}
           primaryLabel={returnToPayment ? "결제로 돌아가기" : "다음: 자막 입력"}
-          primaryVariant={returnToPayment ? "brand" : "secondary"}
+          primaryVariant={returnToPayment ? "brand" : "default"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isNavigating}
           saveStatus={<DraftSaveStatus status={getPhotoSaveStatus()} />}
@@ -527,7 +527,7 @@ export function DraftPhotosStep({
             <>
               <Button
                 type="button"
-                variant={photoCount === 0 ? "default" : "outline"}
+                variant={photoCount === 0 ? "secondary" : "outline"}
                 size="sm"
                 className="h-7 text-base"
                 disabled={upload.isPending || photoCount >= labelCount}

@@ -24,7 +24,7 @@ export function PendingOrderCard({ order }: Props) {
           {formatVideoDate(order.updatedAt)}
         </span>
       </div>
-      <Button asChild size="sm">
+      <Button asChild variant="secondary" size="sm">
         <Link href={`/draft/${order.templateId}/payment`}>구매</Link>
       </Button>
     </div>

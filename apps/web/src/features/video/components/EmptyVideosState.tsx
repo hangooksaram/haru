@@ -15,7 +15,7 @@ export function EmptyVideosState({
     <div className="flex flex-col items-center gap-4 py-20 text-center">
       <p className="text-muted-foreground text-sm">{message}</p>
       {showBrowseTemplatesButton && (
-        <Button asChild>
+        <Button asChild variant="secondary">
           <Link href="/templates">템플릿 둘러보기</Link>
         </Button>
       )}

@@ -22,7 +22,7 @@ type Props = {
   onPrimaryClick?: () => void;
   primaryPending?: boolean;
   // 결제로 이어지는 버튼만 브랜드색을 쓴다.
-  primaryVariant?: "secondary" | "brand";
+  primaryVariant?: "default" | "brand";
   guidanceText?: string;
   saveStatus?: ReactNode;
 };
@@ -51,7 +51,7 @@ export function DraftStepBar({
   primaryLabel,
   onPrimaryClick,
   primaryPending,
-  primaryVariant = "secondary",
+  primaryVariant = "default",
   guidanceText,
   saveStatus,
 }: Props) {
@@ -182,9 +182,9 @@ function StepCircle({
     <span
       className={cn(
         "flex size-6 items-center justify-center rounded-full text-sm",
-        isFilled
-          ? "bg-muted text-foreground"
-          : "border-border text-muted-foreground border-2",
+        isCurrent && "bg-primary text-primary-foreground",
+        isCompleted && "bg-muted text-foreground",
+        !isFilled && "border-border text-muted-foreground border-2",
         // 정책: 이동할 수 있는 단계만 호버·키보드 포커스·누름에 강조한다. 모션 줄이기면 크기는 그대로 둔다.
         // hover:는 Tailwind v4에서 @media (hover: hover) 안에만 생성된다.
         isNavigable &&

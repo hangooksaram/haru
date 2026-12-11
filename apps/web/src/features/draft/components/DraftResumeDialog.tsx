@@ -101,7 +101,7 @@ export function DraftResumeDialog() {
           >
             새로 시작
           </Button>
-          <Button onClick={handleResume} disabled={isPending}>
+          <Button variant="secondary" onClick={handleResume} disabled={isPending}>
             이어서 작성
           </Button>
         </DialogFooter>

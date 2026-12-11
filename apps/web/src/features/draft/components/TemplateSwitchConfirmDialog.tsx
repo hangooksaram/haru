@@ -46,7 +46,7 @@ export function TemplateSwitchConfirmDialog({
           <Button variant="outline" onClick={onCancel} disabled={isPending}>
             취소
           </Button>
-          <Button onClick={onConfirm} disabled={isPending}>
+          <Button variant="secondary" onClick={onConfirm} disabled={isPending}>
             {isPending && (
               <Loader2 aria-hidden="true" className="size-4 animate-spin" />
             )}

@@ -153,9 +153,9 @@ describe("DraftSubtitleStep", () => {
 
     render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
 
-    expect(
-      screen.getByText("입력하지 않은 자막은 기본 문구가 적용됩니다"),
-    ).toBeInTheDocument();
+    expect(screen.getByText("기본 문구가 적용").closest("p")).toHaveTextContent(
+      "입력하지 않은 자막은 기본 문구가 적용됩니다",
+    );
   });
 
   it("최대 글자 수에 도달하면 더 입력할 수 없다", async () => {

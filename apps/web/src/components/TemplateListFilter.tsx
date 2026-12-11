@@ -37,7 +37,7 @@ export function TemplateListFilter({
       <div className="flex flex-wrap items-center gap-3">
         <Button
           type="button"
-          variant={selectedTag === null ? "selected" : "outline"}
+          variant={selectedTag === null ? "secondary" : "ghost"}
           onClick={() => setSelectedTag(null)}
         >
           전체
@@ -46,7 +46,7 @@ export function TemplateListFilter({
           <Button
             key={tag}
             type="button"
-            variant={selectedTag === tag ? "selected" : "outline"}
+            variant={selectedTag === tag ? "secondary" : "ghost"}
             onClick={() => setSelectedTag(tag)}
           >
             {tag}
