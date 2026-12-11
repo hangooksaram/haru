@@ -132,8 +132,7 @@ export function DraftStepBar({
           <Button
             asChild
             variant="ghost"
-            size="sm"
-            className="text-muted-foreground shrink-0 text-base"
+            className="text-muted-foreground h-11 shrink-0 px-4 text-base"
           >
             <Link href={prevHref}>← 이전</Link>
           </Button>
