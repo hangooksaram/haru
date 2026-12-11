@@ -51,7 +51,7 @@ export function SiteHeader({ categories = [], variant = "full" }: Props) {
         body:has(.home-hero-video) .nav-group:hover .nav-link{opacity:.5}
         body:has(.home-hero-video) .nav-group .nav-link:hover{opacity:1;font-weight:700}
 
-        .cta-flip{display:block;height:1.2em;overflow:hidden}
+        .cta-flip{display:block;height:1.2em;line-height:1.2em;overflow:hidden}
         .cta-flip-track{display:flex;flex-direction:column;transition:transform 300ms var(--ease-out)}
         body:has(.home-hero-video) .cta-flip-wrap:hover .cta-flip-track{transform:translateY(-50%)}
 
