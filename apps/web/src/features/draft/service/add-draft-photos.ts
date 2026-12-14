@@ -64,15 +64,16 @@ export async function createDraftPhotoUploadUrls(
     draft.photos.length,
   );
 
-  const uploads: PhotoUpload[] = [];
+  // 슬롯은 위에서 이미 배정됐고 경로도 사진마다 다르므로, URL 발급은 동시에 요청한다.
+  const uploads = await Promise.all(
+    accepted.map(async (file, index): Promise<PhotoUpload> => {
+      const label = emptyLabels[index];
+      const path = `${draftId}/${randomUUID()}.${getPhotoFileExtension(file.contentType)}`;
+      const { token } = await createDraftPhotoUploadUrl(supabase, path);
 
-  for (const [index, file] of accepted.entries()) {
-    const label = emptyLabels[index];
-    const path = `${draftId}/${randomUUID()}.${getPhotoFileExtension(file.contentType)}`;
-    const { token } = await createDraftPhotoUploadUrl(supabase, path);
-
-    uploads.push({ path, token, label });
-  }
+      return { path, token, label };
+    }),
+  );
 
   return { uploads, rejectedCount };
 }

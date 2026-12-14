@@ -31,6 +31,7 @@ import { useUploadDraftPhotos } from "@/features/draft/hooks/useUploadDraftPhoto
 import { assignLabelDropSlots } from "@/features/draft/lib/assignLabelDropSlots";
 import { groupPhotoLabels } from "@/features/draft/lib/groupPhotoLabels";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
+import { resolveEmptyPhotoLabels } from "@/features/draft/lib/resolveEmptyPhotoLabels";
 import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 import { useTemplatePhotoElements } from "@/features/template/hooks/useTemplatePhotoElements";
@@ -242,6 +243,16 @@ export function DraftPhotosStep({
     });
   }
 
+  function markUploading(labelsToMark: string[]) {
+    pendingUploadLabelsRef.current = labelsToMark;
+    setUploadingLabels((prev) => new Set([...prev, ...labelsToMark]));
+    setFailedLabels((prev) => {
+      const next = new Set(prev);
+      labelsToMark.forEach((name) => next.delete(name));
+      return next;
+    });
+  }
+
   function handleUpload(
     label: string | undefined,
     files: File[],
@@ -249,20 +260,26 @@ export function DraftPhotosStep({
   ) {
     setMessage(null);
     showAutosaveIntroOnce();
-    pendingUploadLabelsRef.current = [];
+
+    // 서버 배정은 사진 처리가 끝난 뒤에 오므로, 같은 규칙으로 미리 계산한 슬롯에 바로 로딩을 표시한다.
+    // 배정 결과가 오면 실제 슬롯으로 바꾼다.
+    const predicted = resolveEmptyPhotoLabels(
+      labels!,
+      draft!.photos.map((photo) => photo.name),
+      label,
+    ).slice(0, files.length);
+    markUploading(predicted);
+    let isAssigned = false;
+
     upload.mutate(
       {
         label,
         files,
         ratioByName,
         onLabelsAssigned: (assigned) => {
-          pendingUploadLabelsRef.current = assigned;
-          setUploadingLabels((prev) => new Set([...prev, ...assigned]));
-          setFailedLabels((prev) => {
-            const next = new Set(prev);
-            assigned.forEach((name) => next.delete(name));
-            return next;
-          });
+          isAssigned = true;
+          clearPendingLabels(predicted);
+          markUploading(assigned);
         },
       },
       {
@@ -295,9 +312,12 @@ export function DraftPhotosStep({
         },
         onError: (error) => {
           clearPendingLabels(pendingUploadLabelsRef.current);
-          setFailedLabels(
-            (prev) => new Set([...prev, ...pendingUploadLabelsRef.current]),
-          );
+          // 서버 배정 전(사진 처리·URL 발급)에 실패하면 어느 슬롯도 올라가지 않았으므로 빈 슬롯으로 되돌린다.
+          if (isAssigned) {
+            setFailedLabels(
+              (prev) => new Set([...prev, ...pendingUploadLabelsRef.current]),
+            );
+          }
           setMessage(
             error instanceof Error ? error.message : "업로드에 실패했습니다.",
           );
