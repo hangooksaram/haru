@@ -11,12 +11,14 @@ import {
   DraftEditorBody,
   DraftEditorHeader,
 } from "@/features/draft/components/DraftEditorShell";
+import { DraftDatePicker } from "@/features/draft/components/DraftDatePicker";
 import { DraftPreviewBinding } from "@/features/draft/components/DraftPreviewProvider";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
 import { DraftStepSkeleton } from "@/features/draft/components/DraftStepSkeleton";
 import { DraftTextInput } from "@/features/draft/components/DraftTextInput";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useCreateDraftOnEntry } from "@/features/draft/hooks/useCreateDraftOnEntry";
+import { isDateElementName } from "@/features/draft/lib/basic-info-date";
 import { elementKey } from "@/features/draft/lib/elementKey";
 import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
@@ -68,6 +70,18 @@ export function DraftBasicInfoStep({
 
   function isEmpty(element: TemplateTextElement): boolean {
     return trimBlankText(getValue(element)) === "";
+  }
+
+  function setFieldNode(
+    element: TemplateTextElement,
+    node: HTMLElement | null,
+  ) {
+    if (node) fieldNodesRef.current.set(elementKey(element), node);
+    else fieldNodesRef.current.delete(elementKey(element));
+  }
+
+  function markTouched(element: TemplateTextElement) {
+    setTouchedKeys((prev) => new Set(prev).add(elementKey(element)));
   }
 
   async function handlePrimaryClick() {
@@ -152,26 +166,30 @@ export function DraftBasicInfoStep({
                     </p>
                   )}
                 </div>
-                <DraftTextInput
-                  id={inputId}
-                  aria-describedby={hasError ? errorId : undefined}
-                  ref={(node) => {
-                    if (node)
-                      fieldNodesRef.current.set(elementKey(element), node);
-                    else fieldNodesRef.current.delete(elementKey(element));
-                  }}
-                  aria-invalid={hasError}
-                  value={getValue(element)}
-                  placeholder={element.text}
-                  onChange={(event) =>
-                    changeValue(elementKey(element), event.target.value)
-                  }
-                  onBlur={() =>
-                    setTouchedKeys((prev) =>
-                      new Set(prev).add(elementKey(element)),
-                    )
-                  }
-                />
+                {isDateElementName(element.name) ? (
+                  <DraftDatePicker
+                    id={inputId}
+                    aria-describedby={hasError ? errorId : undefined}
+                    ref={(node) => setFieldNode(element, node)}
+                    aria-invalid={hasError}
+                    value={getValue(element)}
+                    onChange={(text) => changeValue(elementKey(element), text)}
+                    onClose={() => markTouched(element)}
+                  />
+                ) : (
+                  <DraftTextInput
+                    id={inputId}
+                    aria-describedby={hasError ? errorId : undefined}
+                    ref={(node) => setFieldNode(element, node)}
+                    aria-invalid={hasError}
+                    value={getValue(element)}
+                    placeholder={element.text}
+                    onChange={(event) =>
+                      changeValue(elementKey(element), event.target.value)
+                    }
+                    onBlur={() => markTouched(element)}
+                  />
+                )}
               </div>
             );
           })}
