@@ -91,10 +91,10 @@ export function SiteHeader({ categories = [], variant = "full" }: Props) {
             <div className="flex items-center gap-6">
               <Button
                 asChild
-                variant="ghost"
+                variant="brand"
                 size="lg"
-                // 글래스 색을 헤더 글자색(currentColor)에서 따와, 영상 위(흰 글자)와 스크롤 후 흰 헤더(기본 글자) 모두에서 보이게 한다.
-                className="cta-flip-wrap rounded-full bg-current/15 px-5 ring-1 ring-current/35 backdrop-blur-md ring-inset hover:bg-current/20 hover:text-current"
+                // 높이는 옆 프로필 아바타(size-10)에, 모서리는 다른 brand CTA(rounded-xl)에 맞춘다.
+                className="cta-flip-wrap h-10 rounded-xl px-5"
               >
                 <Link href="/templates">
                   <span className="cta-flip">

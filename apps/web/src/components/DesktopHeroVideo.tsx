@@ -128,7 +128,7 @@ export function DesktopHeroVideo({ slides }: Props) {
                   d="M3 8 C 50 3, 120 2, 197 6"
                   pathLength={1}
                   vectorEffect="non-scaling-stroke"
-                  className="animate-[hero-underline-draw_900ms_cubic-bezier(0.2,0.8,0.2,1)_0.75s_backwards] fill-none stroke-white [stroke-dasharray:1_2] stroke-4 [stroke-linecap:round]"
+                  className="animate-[hero-underline-draw_900ms_cubic-bezier(0.2,0.8,0.2,1)_0.75s_backwards] fill-none stroke-white stroke-4 [stroke-dasharray:1_2] [stroke-linecap:round]"
                 />
               </svg>
             </span>
