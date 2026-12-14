@@ -2,12 +2,17 @@
 
 import { useMutation } from "@tanstack/react-query";
 
+type SignUpResponse =
+  | { status: "signed_in"; draftConflict: boolean }
+  | { status: "verification_required"; pendingResignup: boolean };
+
 export function useSignUp() {
   return useMutation({
     mutationFn: async (input: {
       email: string;
       password: string;
-    }): Promise<{ draftConflict: boolean }> => {
+      agreedToTerms: boolean;
+    }): Promise<SignUpResponse> => {
       const response = await fetch("/api/auth/sign-up", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

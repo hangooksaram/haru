@@ -16,7 +16,10 @@ export function useLogin() {
 
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(body?.error ?? "로그인에 실패했습니다.");
+        // 미인증 계정은 화면에서 안내를 따로 보여주도록 에러 코드를 cause에 담는다.
+        throw new Error(body?.error ?? "로그인에 실패했습니다.", {
+          cause: body?.code,
+        });
       }
 
       return response.json();

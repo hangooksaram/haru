@@ -1,4 +1,7 @@
-import { InvalidCredentialsError } from "@/features/auth/errors";
+import {
+  EmailNotConfirmedError,
+  InvalidCredentialsError,
+} from "@/features/auth/errors";
 import { mergeAnonymousAccount } from "@/features/auth/service/merge-anonymous-account";
 import { createServerClient } from "@/lib/supabase/server";
 
@@ -21,6 +24,10 @@ export async function signIn(
   if (error) {
     if (error.code === "invalid_credentials") {
       throw new InvalidCredentialsError();
+    }
+    // Supabase는 비밀번호가 맞을 때만 이 에러를 준다.
+    if (error.code === "email_not_confirmed") {
+      throw new EmailNotConfirmedError();
     }
     throw error;
   }
