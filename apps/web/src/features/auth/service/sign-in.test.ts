@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { InvalidCredentialsError } from "@/features/auth/errors";
+import {
+  EmailNotConfirmedError,
+  InvalidCredentialsError,
+} from "@/features/auth/errors";
 
 import { signIn } from "./sign-in";
 
@@ -53,6 +56,19 @@ describe("signIn", () => {
 
     await expect(signIn("a@test.com", "wrong")).rejects.toThrow(
       InvalidCredentialsError,
+    );
+    expect(mergeAnonymousAccount).not.toHaveBeenCalled();
+  });
+
+  it("이메일 인증을 완료하지 않은 유저는 로그인할 수 없다", async () => {
+    mockNotAnonymous();
+    signInWithPassword.mockResolvedValue({
+      data: { user: null },
+      error: { code: "email_not_confirmed" },
+    });
+
+    await expect(signIn("a@test.com", "password1!")).rejects.toThrow(
+      EmailNotConfirmedError,
     );
     expect(mergeAnonymousAccount).not.toHaveBeenCalled();
   });

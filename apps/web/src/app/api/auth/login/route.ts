@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { InvalidCredentialsError } from "@/features/auth/errors";
+import {
+  EmailNotConfirmedError,
+  InvalidCredentialsError,
+} from "@/features/auth/errors";
 import { signIn } from "@/features/auth/service/sign-in";
 
 export async function POST(request: Request) {
@@ -24,6 +27,16 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "이메일 또는 비밀번호가 올바르지 않습니다." },
         { status: 401 },
+      );
+    }
+
+    if (error instanceof EmailNotConfirmedError) {
+      return NextResponse.json(
+        {
+          error: "이메일 인증이 아직 끝나지 않았어요.",
+          code: "email_not_confirmed",
+        },
+        { status: 403 },
       );
     }
 
