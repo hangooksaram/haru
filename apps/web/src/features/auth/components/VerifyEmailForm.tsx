@@ -90,7 +90,7 @@ export function VerifyEmailForm({ email, next, isPendingResignup }: Props) {
           href={`/signup${next ? `?next=${encodeURIComponent(next)}` : ""}`}
           className="text-muted-foreground shrink-0 text-sm underline-offset-4 hover:underline"
         >
-          이메일 수정
+          다른 이메일로 가입
         </Link>
       </div>
       <InputOTP

@@ -15,10 +15,20 @@ export function EmailNotConfirmedNotice({ email, next }: Props) {
   const router = useRouter();
   const resend = useResendVerificationCode();
 
+  function goToVerifyEmail() {
+    router.push(buildVerifyEmailPath({ email, next }));
+  }
+
   function handleRequestCode() {
     resend.mutate(
       { email },
-      { onSuccess: () => router.push(buildVerifyEmailPath({ email, next })) },
+      {
+        onSuccess: goToVerifyEmail,
+        // 60초 제한에 걸렸다면 직전에 보낸 코드가 아직 유효하므로 발송 없이 코드 입력 화면으로 보낸다.
+        onError: (error) => {
+          if (error.cause === "over_email_send_rate_limit") goToVerifyEmail();
+        },
+      },
     );
   }
 
@@ -33,11 +43,12 @@ export function EmailNotConfirmedNotice({ email, next }: Props) {
       <p className="text-muted-foreground text-sm">
         인증을 마쳐야 로그인할 수 있어요. 새 인증 코드를 받아 입력해 주세요.
       </p>
-      {resend.isError && (
-        <p className="text-destructive text-sm font-medium">
-          {resend.error.message}
-        </p>
-      )}
+      {resend.isError &&
+        resend.error.cause !== "over_email_send_rate_limit" && (
+          <p className="text-destructive text-sm font-medium">
+            {resend.error.message}
+          </p>
+        )}
       <Button
         type="button"
         size="sm"

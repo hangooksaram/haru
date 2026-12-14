@@ -148,15 +148,16 @@ describe("signUp", () => {
     });
   });
 
-  it("익명 유저가 인증을 완료하지 않은 이메일로 다시 가입하면 인증 대기 중인 이메일로 알린다", async () => {
+  it("익명 유저가 인증을 완료하지 않은 이메일로 다시 가입하면 새 비밀번호를 반영하지 않고 인증 대기 중인 이메일로 알린다", async () => {
     mockAnonymous("anon-1", "new@test.com");
     updateUser.mockResolvedValue({
       data: { user: { id: "anon-1", email: undefined } },
       error: null,
     });
 
-    const result = await signUp("new@test.com", "password1!", true);
+    const result = await signUp("new@test.com", "new-password1!", true);
 
+    expect(updateUser).toHaveBeenLastCalledWith({ email: "new@test.com" });
     expect(result).toEqual({
       status: "verification_required",
       isPendingResignup: true,

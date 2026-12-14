@@ -70,10 +70,10 @@ async function linkAnonymousAccount(
   email: string,
   password: string,
 ): Promise<SignUpResult> {
-  const { data, error } = await supabase.auth.updateUser({
-    email,
-    password,
-  });
+  // 인증 대기 중인 이메일로 다시 가입하면 처음 비밀번호를 유지하도록 이메일만 다시 보내 코드를 재발송한다.
+  const { data, error } = await supabase.auth.updateUser(
+    isPendingEmail ? { email } : { email, password },
+  );
 
   if (!error) {
     if (!data.user) throw new Error("계정 연결에 실패했습니다.");
