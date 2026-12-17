@@ -40,7 +40,7 @@ export async function ProfileBadge() {
             asChild
             variant="outline"
             size="sm"
-            className="text-foreground"
+            className="text-foreground h-10"
           >
             <Link href="/login">로그인</Link>
           </Button>

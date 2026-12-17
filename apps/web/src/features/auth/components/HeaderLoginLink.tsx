@@ -12,7 +12,12 @@ export function HeaderLoginLink() {
   const next = `${pathname}${search ? `?${search}` : ""}`;
 
   return (
-    <Button asChild variant="outline" size="sm" className="text-foreground">
+    <Button
+      asChild
+      variant="outline"
+      size="sm"
+      className="text-foreground h-10"
+    >
       <Link href={`/login?next=${encodeURIComponent(next)}`}>로그인</Link>
     </Button>
   );
