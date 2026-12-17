@@ -17,12 +17,18 @@ function formatDuration(seconds: number): string {
 type Props = {
   template: Template;
   videoSrc: string;
+  // 길이·사진 수 줄. 랜딩 영상 리스트는 썸네일·제목·한 줄 소개·가격만 보여주므로 끈다.
+  showSpecs?: boolean;
 };
 
 const PREVIEW_PLAYBACK_RATE = 8;
 
 // 영상 둘러보기 리스트의 영상 카드. 템플릿 고르기 화면 등 다른 곳에서도 재사용한다.
-export function TemplateVideoCard({ template, videoSrc }: Props) {
+export function TemplateVideoCard({
+  template,
+  videoSrc,
+  showSpecs = true,
+}: Props) {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const playPromiseRef = useRef<Promise<void> | null>(null);
   // 영상이 실제로 재생 중일 때만 썸네일을 가린다. 로딩 중에는 썸네일을 유지해 빈 화면이 보이지 않게 한다.
@@ -88,9 +94,11 @@ export function TemplateVideoCard({ template, videoSrc }: Props) {
             {template.summary.ko}
           </span>
         )}
-        <span className="text-muted-foreground text-xs">
-          {formatDuration(template.duration)} · 사진 {template.photoCount}장
-        </span>
+        {showSpecs && (
+          <span className="text-muted-foreground text-xs">
+            {formatDuration(template.duration)} · 사진 {template.photoCount}장
+          </span>
+        )}
         {template.price !== null && (
           <span className="text-foreground text-sm">
             {template.price.toLocaleString("ko-KR")}원

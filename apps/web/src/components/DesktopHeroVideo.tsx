@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { HeroSlide } from "@/components/video-slides";
 import { getPlaceholderBgClass } from "@/features/template/lib/getPlaceholderBgClass";
+import { useHeroSlider } from "@/hooks/useHeroSlider";
 import {
   getBelowHeroScrollTop,
   useHeroScrollJump,
@@ -20,27 +21,16 @@ type Props = {
 
 const EMPHASIS_TEXT = "무제한 무료";
 
-const AUTO_ADVANCE_MS = 7000;
-
 // 모바일은 HeroSection + VideoSlider가 대체하므로 이 컴포넌트는 데스크톱(sm 이상)에서만 보인다.
 // 루트 요소의 home-hero-video 클래스는 SiteHeader가 :has()로 감지해 투명 헤더로 전환하는 마커다.
 export function DesktopHeroVideo({ slides }: Props) {
-  const [idx, setIdx] = useState(0);
-  const [muted, setMuted] = useState(true);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const slider = useHeroSlider(slides.length);
+  // 썸네일 아래 진행 바에 쓰는 현재 영상의 재생 진행률(0–1). 슬라이드가 바뀌면 0부터 다시 그리도록 슬라이드 순서와 함께 둔다.
+  const [progress, setProgress] = useState({ index: 0, ratio: 0 });
+  const progressRatio = progress.index === slider.index ? progress.ratio : 0;
   const heroRef = useRef<HTMLDivElement | null>(null);
 
   useHeroScrollJump(heroRef);
-
-  useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.muted = muted;
-    }
-  }, [muted]);
-
-  const goPrev = () =>
-    setIdx((current) => (current + slides.length - 1) % slides.length);
-  const goNext = () => setIdx((current) => (current + 1) % slides.length);
 
   const scrollToList = () => {
     if (!heroRef.current) {
@@ -59,34 +49,40 @@ export function DesktopHeroVideo({ slides }: Props) {
     return null;
   }
 
-  const current = slides[idx];
+  const current = slides[slider.index];
 
   return (
     <div
       ref={heroRef}
+      onMouseEnter={() => slider.setHovered(true)}
+      onMouseLeave={() => slider.setHovered(false)}
       className="home-hero-video bg-ink relative -mt-16 hidden h-svh w-full overflow-hidden text-white/70 sm:block"
     >
       {/* 등장 애니메이션의 키프레임·지연 값은 디자인 시스템 허용 예외(3)다.
-          지연은 클래스로 주므로 animation 축약형 대신 개별 속성을 써서 지연을 덮어쓰지 않는다.
-          진행 바 애니메이션이 끝나면(onAnimationEnd) 다음 슬라이드로 넘긴다. 히어로에 마우스를 올리면 멈추고,
-          동작 줄이기 설정에서는 애니메이션이 없어 자동으로 넘어가지 않는다. */}
+          지연은 클래스로 주므로 animation 축약형 대신 개별 속성을 써서 지연을 덮어쓰지 않는다. */}
       <style>{`
         .hero-vid-word{display:inline-block;animation-name:hero-vid-rise;animation-duration:.8s;animation-timing-function:cubic-bezier(.2,.8,.2,1);animation-fill-mode:both}
         @keyframes hero-vid-rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
-        .hero-vid-progress{animation:hero-vid-progress ${AUTO_ADVANCE_MS}ms linear forwards}
-        .home-hero-video:hover .hero-vid-progress{animation-play-state:paused}
-        @keyframes hero-vid-progress{from{width:0}to{width:100%}}
-        @media (prefers-reduced-motion: reduce){.hero-vid-word,.hero-vid-progress{animation:none !important}}
+        @media (prefers-reduced-motion: reduce){.hero-vid-word{animation:none !important}}
       `}</style>
 
+      {/* 같은 영상 파일을 여러 슬라이드가 공유할 수 있어 key에 슬라이드 순서를 넣어 슬라이드마다 처음부터 재생한다. */}
       <video
-        key={current.videoSrc}
-        ref={videoRef}
+        key={`${slider.index}-${current.videoSrc}`}
+        ref={slider.videoRef}
         src={current.videoSrc}
         autoPlay
-        loop
-        muted={muted}
+        loop={slider.loop}
+        muted={slider.muted}
         playsInline
+        onEnded={slider.goNext}
+        onTimeUpdate={(event) => {
+          const video = event.currentTarget;
+          setProgress({
+            index: slider.index,
+            ratio: video.duration ? video.currentTime / video.duration : 0,
+          });
+        }}
         className="absolute inset-0 size-full object-cover"
       />
       <div className="from-ink/80 via-ink/40 absolute inset-0 bg-linear-to-r via-45% to-transparent to-70%" />
@@ -137,35 +133,6 @@ export function DesktopHeroVideo({ slides }: Props) {
             마음에 들면 그때 주문하세요
           </p>
 
-          {/* hero-vid-word가 inline-block이라 위 문단 옆에 붙지 않도록 블록 래퍼로 새 줄에서 시작시킨다. */}
-          <div className="mt-8">
-            <div className="hero-vid-word [animation-delay:.8s]">
-              <div className="flex flex-col items-start gap-3">
-                <div className="flex flex-wrap gap-2.5">
-                  <Button
-                    asChild
-                    variant="brand"
-                    size="lg"
-                    className="h-12 rounded-xl px-6 text-base"
-                  >
-                    <Link href={current.href}>이 영상으로 제작하기</Link>
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="lg"
-                    onClick={scrollToList}
-                    className="h-12 rounded-xl bg-white/12 px-6 text-base text-white ring-1 ring-white/30 ring-inset hover:bg-white/20 hover:text-white"
-                  >
-                    다른 템플릿 둘러보기 ↓
-                  </Button>
-                </div>
-                <span className="text-[13px] text-white/60">
-                  시안은 몇 번을 만들어도 무료예요
-                </span>
-              </div>
-            </div>
-          </div>
         </div>
 
         <div
@@ -179,12 +146,12 @@ export function DesktopHeroVideo({ slides }: Props) {
               key={slide.href}
               type="button"
               aria-label={`${slide.title} 보기`}
-              aria-current={slideIndex === idx}
-              onClick={() => setIdx(slideIndex)}
+              aria-current={slideIndex === slider.index}
+              onClick={() => slider.setIndex(slideIndex)}
               className={cn(
                 "relative aspect-3/4 w-14 overflow-hidden rounded-lg transition-opacity",
                 getPlaceholderBgClass(slide.templateId),
-                slideIndex === idx
+                slideIndex === slider.index
                   ? "opacity-100 ring-2 ring-white"
                   : "opacity-55 hover:opacity-85",
               )}
@@ -197,15 +164,58 @@ export function DesktopHeroVideo({ slides }: Props) {
                   className="absolute inset-0 size-full object-cover"
                 />
               )}
-              {slideIndex === idx && (
+              {slideIndex === slider.index && (
+                // timeupdate는 초당 몇 번만 오므로 짧은 선형 전환으로 이어 그린다.
                 <span
-                  key={idx}
-                  onAnimationEnd={goNext}
-                  className="hero-vid-progress bg-brand absolute bottom-0 left-0 h-1"
+                  className="bg-brand absolute bottom-0 left-0 h-1 transition-[width] duration-300 ease-linear motion-reduce:transition-none"
+                  style={{ width: `${progressRatio * 100}%` }}
                 />
               )}
             </button>
           ))}
+        </div>
+
+        {/* 지금 재생 중인 영상이 어떤 종류인지 알리도록 카테고리 → 소개 문구 → 제작 버튼 순으로 둔다.
+            hero-vid-word가 inline-block이라 블록 래퍼로 감싼다. */}
+        <div
+          className={cn("absolute bottom-14 max-w-140", CONTAINER_INSET_LEFT)}
+        >
+          <div className="hero-vid-word [animation-delay:.8s]">
+            <div className="bg-ink/80 flex flex-col items-start gap-3 rounded-2xl px-7 py-6 text-white">
+              {current.category && (
+                <span className="text-sm text-white/70">
+                  {current.category}
+                </span>
+              )}
+              {current.summary && (
+                <p className="m-0 text-xl leading-snug font-bold">
+                  {current.summary}
+                </p>
+              )}
+              <div className="flex flex-wrap gap-2.5">
+                <Button
+                  asChild
+                  variant="brand"
+                  size="lg"
+                  className="h-12 rounded-xl px-6 text-base"
+                >
+                  <Link href={current.href}>이 영상으로 제작하기</Link>
+                </Button>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="lg"
+                  onClick={scrollToList}
+                  className="h-12 rounded-xl bg-white/12 px-6 text-base text-white ring-1 ring-white/30 ring-inset hover:bg-white/20 hover:text-white"
+                >
+                  다른 템플릿 둘러보기 ↓
+                </Button>
+              </div>
+              <span className="text-[13px] text-white/60">
+                시안은 몇 번을 만들어도 무료예요
+              </span>
+            </div>
+          </div>
         </div>
 
         <div
@@ -216,12 +226,12 @@ export function DesktopHeroVideo({ slides }: Props) {
         >
           <button
             type="button"
-            aria-label={muted ? "소리 켜기" : "소리 끄기"}
-            aria-pressed={muted}
-            onClick={() => setMuted((value) => !value)}
+            aria-label={slider.muted ? "소리 켜기" : "소리 끄기"}
+            aria-pressed={slider.muted}
+            onClick={slider.toggleMuted}
             className="bg-ink/80 flex size-12 items-center justify-center rounded-full"
           >
-            {muted ? (
+            {slider.muted ? (
               <svg
                 width="22"
                 height="22"
@@ -257,8 +267,27 @@ export function DesktopHeroVideo({ slides }: Props) {
           </button>
           <button
             type="button"
+            aria-label={
+              slider.paused ? "자동 전환 재생" : "자동 전환 일시정지"
+            }
+            aria-pressed={slider.paused}
+            onClick={slider.togglePaused}
+            className="bg-ink/80 flex size-12 items-center justify-center rounded-full"
+          >
+            {slider.paused ? (
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5l12 7-12 7z" fill="white" />
+              </svg>
+            ) : (
+              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="white" />
+              </svg>
+            )}
+          </button>
+          <button
+            type="button"
             aria-label="이전 영상"
-            onClick={goPrev}
+            onClick={slider.goPrev}
             className="bg-ink/80 flex size-12 items-center justify-center rounded-full"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
@@ -275,7 +304,7 @@ export function DesktopHeroVideo({ slides }: Props) {
           <button
             type="button"
             aria-label="다음 영상"
-            onClick={goNext}
+            onClick={slider.goNext}
             className="bg-ink/80 flex size-12 items-center justify-center rounded-full"
           >
             <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
