@@ -4,3 +4,5 @@ dist
 build
 pnpm-lock.yaml
 *.tsbuildinfo
+# 외부 라이브러리 원본 파일
+apps/web/public/hyperframes

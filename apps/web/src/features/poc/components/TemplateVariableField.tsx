@@ -1,0 +1,49 @@
+import { Input } from "@/components/ui/input";
+
+import type { TemplateVariable } from "../types";
+
+type Props = {
+  variable: TemplateVariable;
+  value: string;
+  onTextChange: (value: string) => void;
+  onImageSelect: (file: File) => void;
+};
+
+export function TemplateVariableField({
+  variable,
+  value,
+  onTextChange,
+  onImageSelect,
+}: Props) {
+  return (
+    <label className="flex flex-col gap-1.5">
+      <span className="text-sm font-medium">{variable.label}</span>
+      {variable.type === "string" && (
+        <Input
+          value={value}
+          onChange={(event) => onTextChange(event.target.value)}
+        />
+      )}
+      {variable.type === "image" && (
+        <Input
+          type="file"
+          accept="image/*"
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            if (file) onImageSelect(file);
+          }}
+        />
+      )}
+      {variable.type !== "string" && variable.type !== "image" && (
+        <span className="text-destructive text-sm">
+          아직 지원하지 않는 입력 종류입니다: {variable.type}
+        </span>
+      )}
+      {variable.description && (
+        <span className="text-muted-foreground text-sm">
+          {variable.description}
+        </span>
+      )}
+    </label>
+  );
+}

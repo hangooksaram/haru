@@ -15,6 +15,12 @@ coverage
 .vscode
 .claude
 AGENTS.md
+.agents
+skills-lock.json
+
+# HyperFrames PoC 렌더 결과물, CLI가 만드는 상태 파일
+poc/renders/
+.hyperframes/
 
 # 배포 전 제거 대상 디버그 컴포넌트
 apps/web/src/features/draft/components/DraftPhotoOrderDebug.tsx
