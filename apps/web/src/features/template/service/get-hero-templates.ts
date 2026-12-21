@@ -1,10 +1,17 @@
 import { prisma } from "@haru/db";
 
 import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
+import type { TemplateSummary } from "@/features/template/types";
 
 // 랜딩 히어로(DesktopHeroVideo, VideoSlider)에 노출할 대표 템플릿 4개를 조회한다.
 export async function getHeroTemplates(): Promise<
-  { id: string; name: string; thumbnailUrl: string | null }[]
+  {
+    id: string;
+    name: string;
+    thumbnailUrl: string | null;
+    tags: string[];
+    summary: TemplateSummary | null;
+  }[]
 > {
   const templates = await prisma.template.findMany({
     where: { isActive: true },
@@ -15,6 +22,8 @@ export async function getHeroTemplates(): Promise<
       name: true,
       thumbnailStoragePath: true,
       thumbnailUpdatedAt: true,
+      tags: true,
+      summary: true,
     },
   });
 
@@ -22,5 +31,7 @@ export async function getHeroTemplates(): Promise<
     id: template.id,
     name: template.name,
     thumbnailUrl: buildTemplateThumbnailUrl(template),
+    tags: template.tags,
+    summary: template.summary as TemplateSummary | null,
   }));
 }
