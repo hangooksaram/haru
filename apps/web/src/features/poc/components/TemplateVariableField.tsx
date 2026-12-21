@@ -5,6 +5,7 @@ import type { TemplateVariable } from "../types";
 type Props = {
   variable: TemplateVariable;
   value: string;
+  onInputClick: () => void;
   onTextChange: (value: string) => void;
   onImageSelect: (file: File) => void;
 };
@@ -12,6 +13,7 @@ type Props = {
 export function TemplateVariableField({
   variable,
   value,
+  onInputClick,
   onTextChange,
   onImageSelect,
 }: Props) {
@@ -21,6 +23,7 @@ export function TemplateVariableField({
       {variable.type === "string" && (
         <Input
           value={value}
+          onClick={onInputClick}
           onChange={(event) => onTextChange(event.target.value)}
         />
       )}
@@ -28,6 +31,7 @@ export function TemplateVariableField({
         <Input
           type="file"
           accept="image/*"
+          onClick={onInputClick}
           onChange={(event) => {
             const file = event.target.files?.[0];
             if (file) onImageSelect(file);

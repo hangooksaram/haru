@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 
 import { applyTemplateValue } from "../lib/applyTemplateValue";
 import { downloadBlob } from "../lib/downloadBlob";
+import { findVariableTime } from "../lib/findVariableTime";
 import { parseTemplateVariables } from "../lib/parseTemplateVariables";
 import { TemplateVariableField } from "./TemplateVariableField";
 
@@ -64,6 +65,16 @@ export function HyperframesPoc({ templateSrc }: Props) {
     setValues((previous) => ({ ...previous, [variableId]: value }));
   };
 
+  const showVariable = (variableId: string) => {
+    const player = playerRef.current;
+    const templateDocument = player?.iframeElement.contentDocument;
+    if (!player || !templateDocument) return;
+
+    const time = findVariableTime(templateDocument, variableId);
+    // seek는 해당 시점으로 이동한 뒤 멈춘다.
+    if (time !== null) player.seek(time);
+  };
+
   const changeImage = (variableId: string, file: File) => {
     const previousUrl = values[variableId];
     changeValue(variableId, URL.createObjectURL(file));
@@ -119,6 +130,7 @@ export function HyperframesPoc({ templateSrc }: Props) {
             key={variable.id}
             variable={variable}
             value={values[variable.id] ?? ""}
+            onInputClick={() => showVariable(variable.id)}
             onTextChange={(value) => changeValue(variable.id, value)}
             onImageSelect={(file) => changeImage(variable.id, file)}
           />
