@@ -4,11 +4,12 @@ import { tmpdir } from "node:os";
 import { extname, join } from "node:path";
 import { promisify } from "node:util";
 
+import type { PocTemplateId } from "../lib/pocTemplates";
 import type { TemplateValues } from "../types";
 
 const execFileAsync = promisify(execFile);
 
-const TEMPLATE_DIR = join(process.cwd(), "public/templates/poc");
+const TEMPLATES_DIR = join(process.cwd(), "public/templates");
 // @hyperframes/player와 같은 버전을 쓴다.
 const HYPERFRAMES_CLI = "hyperframes@0.10.58";
 
@@ -17,6 +18,7 @@ const HYPERFRAMES_CLI = "hyperframes@0.10.58";
  * images의 키는 변수 id이며, 해당 변수 값은 복사한 사진 경로로 바뀐다.
  */
 export async function renderTemplate(
+  templateId: PocTemplateId,
   values: TemplateValues,
   images: Map<string, File>,
   signal: AbortSignal,
@@ -29,7 +31,7 @@ export async function renderTemplate(
     const outputPath = join(workDir, "output.mp4");
     const renderValues = { ...values };
 
-    await cp(TEMPLATE_DIR, projectDir, { recursive: true });
+    await cp(join(TEMPLATES_DIR, templateId), projectDir, { recursive: true });
     for (const [index, [variableId, file]] of [...images].entries()) {
       const imagePath = `assets/upload-${index}${extname(file.name)}`;
       await writeFile(

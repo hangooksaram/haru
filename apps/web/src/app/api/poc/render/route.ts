@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 
+import { isPocTemplateId } from "@/features/poc/lib/pocTemplates";
 import { renderTemplate } from "@/features/poc/service/render-template";
 
 import type { TemplateValues } from "@/features/poc/types";
@@ -28,6 +29,14 @@ export async function POST(request: Request) {
   }
 
   const formData = await request.formData();
+  const templateId = formData.get("templateId");
+  if (!isPocTemplateId(templateId)) {
+    return NextResponse.json(
+      { error: "templateId가 올바르지 않습니다." },
+      { status: 400 },
+    );
+  }
+
   const valuesField = formData.get("values");
   const values =
     typeof valuesField === "string" ? parseJson(valuesField) : null;
@@ -45,7 +54,12 @@ export async function POST(request: Request) {
   }
 
   try {
-    const video = await renderTemplate(values, images, request.signal);
+    const video = await renderTemplate(
+      templateId,
+      values,
+      images,
+      request.signal,
+    );
 
     return new Response(new Uint8Array(video), {
       headers: { "Content-Type": "video/mp4" },
