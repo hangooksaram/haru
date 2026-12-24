@@ -14,8 +14,15 @@ coverage
 .vitest
 .vscode
 .claude
+.agents/
 AGENTS.md
 
 # 배포 전 제거 대상 디버그 컴포넌트
 apps/web/src/features/draft/components/DraftPhotoOrderDebug.tsx
 
+
+# HyperFrames PoC 렌더링 결과·캐시
+poc/renders/
+poc/values/
+apps/web/public/templates/
+.hyperframes/
