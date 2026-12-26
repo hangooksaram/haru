@@ -10,7 +10,7 @@ export default async function HyperframesPocPage({ searchParams }: Props) {
   if (process.env.NODE_ENV !== "development") notFound();
 
   const { template } = await searchParams;
-  const templateId = isPocTemplateId(template) ? template : "poc";
+  const templateId = isPocTemplateId(template) ? template : "poc-effects";
 
   // key를 바꿔 템플릿마다 폼과 미리보기를 새로 만든다.
   return <HyperframesPoc key={templateId} templateId={templateId} />;
