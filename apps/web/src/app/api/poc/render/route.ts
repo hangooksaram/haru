@@ -1,9 +1,14 @@
+import { join } from "node:path";
+
 import { NextResponse } from "next/server";
 
+import { renderLocally } from "@haru/video-engine/server";
+
 import { isPocTemplateId } from "@/features/poc/lib/pocTemplates";
-import { renderTemplate } from "@/features/poc/service/render-template";
 
 import type { TemplateValues } from "@/features/poc/types";
+
+const TEMPLATES_DIR = join(process.cwd(), "public/templates");
 
 function isTemplateValues(value: unknown): value is TemplateValues {
   return (
@@ -20,6 +25,11 @@ function parseJson(text: string): unknown {
   } catch {
     return null;
   }
+}
+
+async function toDataUrl(file: File) {
+  const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+  return `data:${file.type};base64,${base64}`;
 }
 
 /** 폼 값과 사진으로 템플릿을 렌더해 MP4로 돌려준다. PoC용이라 개발 환경에서만 동작한다. */
@@ -48,16 +58,18 @@ export async function POST(request: Request) {
     );
   }
 
-  const images = new Map<string, File>();
+  const photoUrls: Record<string, string> = {};
   for (const [variableId, field] of formData) {
-    if (field instanceof File) images.set(variableId, field);
+    if (field instanceof File) photoUrls[variableId] = await toDataUrl(field);
   }
 
   try {
-    const video = await renderTemplate(
-      templateId,
-      values,
-      images,
+    const video = await renderLocally(
+      {
+        templateDir: join(TEMPLATES_DIR, templateId),
+        texts: values,
+        photoUrls,
+      },
       request.signal,
     );
 

@@ -1,0 +1,19 @@
+{
+  "name": "@haru/video-engine",
+  "version": "0.0.1",
+  "private": true,
+  "exports": {
+    "./types": "./types.ts",
+    "./server": "./server.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "catalog:",
+    "typescript": "catalog:"
+  },
+  "dependencies": {
+    "fflate": "^0.8.4"
+  }
+}
