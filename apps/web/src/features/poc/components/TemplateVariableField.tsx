@@ -1,5 +1,7 @@
 import { Input } from "@/components/ui/input";
 
+import { formatRatio } from "../lib/formatRatio";
+
 import type { TemplateVariable } from "../types";
 
 type Props = {
@@ -23,9 +25,15 @@ export function TemplateVariableField({
       {variable.type === "string" && (
         <Input
           value={value}
+          maxLength={variable.maxLength}
           onClick={onInputClick}
           onChange={(event) => onTextChange(event.target.value)}
         />
+      )}
+      {variable.type === "string" && variable.maxLength !== undefined && (
+        <span className="text-muted-foreground text-right text-xs">
+          {value.length}/{variable.maxLength}
+        </span>
       )}
       {variable.type === "image" && (
         <Input
@@ -37,6 +45,11 @@ export function TemplateVariableField({
             if (file) onImageSelect(file);
           }}
         />
+      )}
+      {variable.type === "image" && variable.ratio !== undefined && (
+        <span className="text-muted-foreground text-xs">
+          {formatRatio(variable.ratio)} 비율로 가운데를 기준으로 잘립니다
+        </span>
       )}
       {variable.type !== "string" && variable.type !== "image" && (
         <span className="text-destructive text-sm">
