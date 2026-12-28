@@ -6,7 +6,7 @@ export default defineConfig([
   ...nextVitals,
   ...nextTypescript,
   {
-    settings: { next: { rootDir: "apps/*/" } },
+    settings: { next: { rootDir: `${import.meta.dirname}/apps/*/` } },
   },
   {
     files: ["**/*.ts", "**/*.tsx"],

@@ -24,7 +24,7 @@ const EMPHASIS_TEXT = "무제한 무료";
 // 모바일은 HeroSection + VideoSlider가 대체하므로 이 컴포넌트는 데스크톱(sm 이상)에서만 보인다.
 // 루트 요소의 home-hero-video 클래스는 SiteHeader가 :has()로 감지해 투명 헤더로 전환하는 마커다.
 export function DesktopHeroVideo({ slides }: Props) {
-  const slider = useHeroSlider(slides.length);
+  const { videoRef, ...slider } = useHeroSlider(slides.length);
   // 썸네일 아래 진행 바에 쓰는 현재 영상의 재생 진행률(0–1). 슬라이드가 바뀌면 0부터 다시 그리도록 슬라이드 순서와 함께 둔다.
   const [progress, setProgress] = useState({ index: 0, ratio: 0 });
   const progressRatio = progress.index === slider.index ? progress.ratio : 0;
@@ -69,7 +69,7 @@ export function DesktopHeroVideo({ slides }: Props) {
       {/* 같은 영상 파일을 여러 슬라이드가 공유할 수 있어 key에 슬라이드 순서를 넣어 슬라이드마다 처음부터 재생한다. */}
       <video
         key={`${slider.index}-${current.videoSrc}`}
-        ref={slider.videoRef}
+        ref={videoRef}
         src={current.videoSrc}
         autoPlay
         loop={slider.loop}

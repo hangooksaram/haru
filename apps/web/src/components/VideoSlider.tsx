@@ -15,7 +15,7 @@ type Props = {
 
 // 데스크톱(sm 이상)은 DesktopHeroVideo가 대체하므로 이 컴포넌트는 모바일에서만 렌더링된다.
 export function VideoSlider({ slides }: Props) {
-  const slider = useHeroSlider(slides.length);
+  const { videoRef, ...slider } = useHeroSlider(slides.length);
   const touchStartXRef = useRef(0);
 
   if (slides.length === 0) {
@@ -63,7 +63,7 @@ export function VideoSlider({ slides }: Props) {
         {/* 같은 영상 파일을 여러 슬라이드가 공유할 수 있어 key에 슬라이드 순서를 넣어 슬라이드마다 처음부터 재생한다. */}
         <video
           key={`${slider.index}-${current.videoSrc}`}
-          ref={slider.videoRef}
+          ref={videoRef}
           src={current.videoSrc}
           autoPlay
           loop={slider.loop}

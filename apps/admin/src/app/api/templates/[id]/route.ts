@@ -61,7 +61,7 @@ export async function PATCH(
     );
   }
 
-  let mergedSummary: Summary = { ...(template.summary as Summary | null) };
+  const mergedSummary: Summary = { ...(template.summary as Summary | null) };
 
   if ("summary" in body) {
     if (!body.summary || typeof body.summary !== "object") {
