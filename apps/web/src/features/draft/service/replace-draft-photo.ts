@@ -6,9 +6,9 @@ import {
   DraftNotEditableError,
   DraftPhotoNotFoundError,
 } from "@/features/draft/errors";
-import { assertDraftPhotoOwner } from "@/features/draft/lib/assertDraftPhotoOwner";
 import { assertValidPhotoFile } from "@/features/draft/lib/assertValidPhotoFile";
 import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtension";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 
 import {
   createDraftPhotoUploadUrl,
@@ -33,15 +33,14 @@ export async function createReplaceDraftPhotoUploadUrl(
   assertValidPhotoFile(file);
 
   const photo = await prisma.draftPhoto.findUnique({
-    where: { id: photoId },
+    where: { id: photoId, draft: ownedDraftWhere(currentUserId) },
     include: {
-      draft: { select: { status: true, userId: true, deletedAt: true } },
+      draft: { select: { status: true, deletedAt: true } },
     },
   });
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
-  assertDraftPhotoOwner(photoId, photo.draft.userId, currentUserId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 
@@ -59,15 +58,14 @@ export async function confirmReplaceDraftPhoto(
   currentUserId: string | null,
 ): Promise<DraftPhoto> {
   const photo = await prisma.draftPhoto.findUnique({
-    where: { id: photoId },
+    where: { id: photoId, draft: ownedDraftWhere(currentUserId) },
     include: {
-      draft: { select: { status: true, userId: true, deletedAt: true } },
+      draft: { select: { status: true, deletedAt: true } },
     },
   });
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
-  assertDraftPhotoOwner(photoId, photo.draft.userId, currentUserId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 
