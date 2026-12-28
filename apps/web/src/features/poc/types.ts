@@ -11,3 +11,5 @@ export type TemplateVariable = {
 };
 
 export type TemplateValues = Record<string, string>;
+
+export type RenderStatus = "rendering" | "completed" | "failed";
