@@ -3,7 +3,7 @@ import { randomUUID } from "crypto";
 import { Prisma, prisma } from "@haru/db";
 
 import { DraftNotFoundError } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { VideoRequestInvalidError } from "@/features/video/errors";
 import { isVideoRequestValid } from "@/features/video/lib/isVideoRequestValid";
 import { validateVideoRequest } from "@/features/video/service/validate-video-request";
@@ -189,7 +189,7 @@ export async function createOrderFromDraft(
   currentUserId: string | null,
 ): Promise<{ id: string }> {
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: {
       photos: true,
       template: { select: { price: true } },
@@ -198,7 +198,6 @@ export async function createOrderFromDraft(
 
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.deletedAt) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, currentUserId);
 
   if (draft.status === "converting") {
     throw new OrderCreationConflictError(draftId);

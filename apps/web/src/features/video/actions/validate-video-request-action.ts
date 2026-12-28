@@ -3,7 +3,7 @@
 import { prisma } from "@haru/db";
 
 import { DraftNotFoundError } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { isVideoRequestValid } from "@/features/video/lib/isVideoRequestValid";
 import { validateVideoRequest } from "@/features/video/service/validate-video-request";
 import { createServerClient } from "@/lib/supabase/server";
@@ -21,12 +21,11 @@ export async function validateVideoRequestAction(
   const { data } = await supabase.auth.getUser();
 
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(data.user?.id ?? null) },
     include: { photos: true },
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, data.user?.id ?? null);
 
   const result = await validateVideoRequest(supabase, {
     templateId: draft.templateId,

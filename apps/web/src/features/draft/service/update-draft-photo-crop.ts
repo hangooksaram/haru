@@ -4,7 +4,7 @@ import {
   DraftNotEditableError,
   DraftPhotoNotFoundError,
 } from "@/features/draft/errors";
-import { assertDraftPhotoOwner } from "@/features/draft/lib/assertDraftPhotoOwner";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 
 import { toDraftPhoto } from "./to-draft-photo";
 
@@ -19,15 +19,14 @@ export async function updateDraftPhotoCrop(
   currentUserId: string | null,
 ): Promise<DraftPhoto> {
   const photo = await prisma.draftPhoto.findUnique({
-    where: { id: photoId },
+    where: { id: photoId, draft: ownedDraftWhere(currentUserId) },
     include: {
-      draft: { select: { status: true, userId: true, deletedAt: true } },
+      draft: { select: { status: true, deletedAt: true } },
     },
   });
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
-  assertDraftPhotoOwner(photoId, photo.draft.userId, currentUserId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 

@@ -6,9 +6,9 @@ import {
   DraftNotEditableError,
   DraftNotFoundError,
 } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
 import { assertValidPhotoFile } from "@/features/draft/lib/assertValidPhotoFile";
 import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtension";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { resolveEmptyPhotoLabels } from "@/features/draft/lib/resolveEmptyPhotoLabels";
 import { selectAcceptablePhotos } from "@/features/draft/lib/selectAcceptablePhotos";
 import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
@@ -40,7 +40,7 @@ export async function createDraftPhotoUploadUrls(
   files.forEach(assertValidPhotoFile);
 
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: {
       template: { select: { elements: true } },
       photos: { select: { name: true } },
@@ -49,7 +49,6 @@ export async function createDraftPhotoUploadUrls(
 
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.deletedAt) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
   const labels = extractSortedPhotoElements(draft.template.elements);
@@ -85,13 +84,12 @@ export async function confirmDraftPhotos(
   currentUserId: string | null,
 ): Promise<{ added: DraftPhoto[] }> {
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: { template: { select: { elements: true } } },
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.deletedAt) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
   const labels = extractSortedPhotoElements(draft.template.elements);

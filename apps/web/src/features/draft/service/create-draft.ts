@@ -5,7 +5,7 @@ import { TemplateNotFoundError } from "@/features/draft/errors";
 // 정책: 시안 생성 스텝에 진입하면 그 템플릿의 기존 시안을 돌려주고, 없을 때만 새로 만든다.
 export async function createDraft(
   templateId: string,
-  userId: string | null,
+  userId: string,
 ): Promise<{ id: string; created: boolean }> {
   const template = await prisma.template.findUnique({
     where: { id: templateId },
@@ -13,15 +13,6 @@ export async function createDraft(
   });
 
   if (!template) throw new TemplateNotFoundError(templateId);
-
-  // 소유자가 없는 시안은 템플릿당 1개 제약 대상이 아니다.
-  if (!userId) {
-    const draft = await prisma.draft.create({
-      data: { templateId, userId },
-      select: { id: true },
-    });
-    return { id: draft.id, created: true };
-  }
 
   // 결제 후 소프트 삭제(best-effort)에 실패해 남은 시안이 새 시안 생성을 막지 않도록 먼저 정리한다.
   await prisma.draft.updateMany({

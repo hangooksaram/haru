@@ -5,9 +5,9 @@ import {
   DraftNotFoundError,
   InvalidPhotoSwapError,
 } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
 import { computePhotoSwap } from "@/features/draft/lib/computePhotoSwap";
 import { computeSwapAutoCrop } from "@/features/draft/lib/computeSwapAutoCrop";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
 import { extractTemplatePhotoElements } from "@/features/template/lib/extractTemplatePhotoElements";
 
@@ -21,7 +21,7 @@ export async function swapDraftPhotos(
   currentUserId: string | null,
 ): Promise<void> {
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: {
       template: { select: { elements: true } },
       photos: { select: { id: true, name: true, crop: true } },
@@ -30,7 +30,6 @@ export async function swapDraftPhotos(
 
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.deletedAt) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
   const labels = extractSortedPhotoElements(draft.template.elements);

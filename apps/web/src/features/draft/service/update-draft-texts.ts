@@ -5,10 +5,10 @@ import {
   DraftNotFoundError,
   InvalidDraftTextError,
 } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
 import { collapseBlankText } from "@/features/draft/lib/collapseBlankText";
 import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { resolveDraftTextElement } from "@/features/draft/lib/resolveDraftTextElement";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { extractSortedTextElements } from "@/features/template/lib/extractSortedTextElements";
@@ -22,13 +22,12 @@ export async function updateDraftTexts(
   lastStep?: DraftStep,
 ): Promise<void> {
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: { template: { select: { elements: true } } },
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.deletedAt) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
   const templateTextElements = extractSortedTextElements(
