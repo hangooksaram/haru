@@ -1,8 +1,9 @@
 import { NextResponse } from "next/server";
 
-import { OrderForbiddenError } from "@/features/order/errors";
+import { OrderNotFoundError } from "@/features/order/errors";
 import { getOrder } from "@/features/order/service/get-order";
 import { createServerClient } from "@/lib/supabase/server";
+import { toErrorResponse } from "@/lib/toErrorResponse";
 
 type Params = {
   params: Promise<{ orderId: string }>;
@@ -23,12 +24,7 @@ export async function GET(_request: Request, { params }: Params) {
   try {
     const order = await getOrder(orderId, data.user.id);
 
-    if (!order) {
-      return NextResponse.json(
-        { error: "주문을 찾을 수 없습니다." },
-        { status: 404 },
-      );
-    }
+    if (!order) throw new OrderNotFoundError(orderId);
 
     return NextResponse.json({
       order_number: order.orderNumber,
@@ -36,13 +32,6 @@ export async function GET(_request: Request, { params }: Params) {
       price: order.price,
     });
   } catch (error) {
-    if (error instanceof OrderForbiddenError) {
-      return NextResponse.json(
-        { error: "본인 주문이 아닙니다." },
-        { status: 403 },
-      );
-    }
-
-    throw error;
+    return toErrorResponse(error);
   }
 }
