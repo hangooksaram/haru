@@ -32,9 +32,10 @@ describe("resolveEmptyPhotoLabels", () => {
   it("targetLabel을 지정하면 그 라벨을 맨 앞으로 보낸다", () => {
     const labels = ["신랑신부", "가족사진", "신부 얼굴"];
 
-    expect(
-      resolveEmptyPhotoLabels(labels, ["가족사진"], "신부 얼굴"),
-    ).toEqual(["신부 얼굴", "신랑신부"]);
+    expect(resolveEmptyPhotoLabels(labels, ["가족사진"], "신부 얼굴")).toEqual([
+      "신부 얼굴",
+      "신랑신부",
+    ]);
   });
 
   it("템플릿 순서가 섞여 있어도 화면에 보이는 라벨 순서대로 반환한다", () => {
@@ -80,8 +81,8 @@ describe("resolveEmptyPhotoLabels", () => {
   it("targetLabel이 이미 채워져 있으면 무시한다", () => {
     const labels = ["신랑신부", "가족사진"];
 
-    expect(
-      resolveEmptyPhotoLabels(labels, ["가족사진"], "가족사진"),
-    ).toEqual(["신랑신부"]);
+    expect(resolveEmptyPhotoLabels(labels, ["가족사진"], "가족사진")).toEqual([
+      "신랑신부",
+    ]);
   });
 });

@@ -63,9 +63,11 @@ describe("createDraft", () => {
       .mockResolvedValueOnce(null)
       .mockResolvedValueOnce({ id: "draft-other-tab" });
     createDraftRow.mockRejectedValue(
-      new (Prisma.PrismaClientKnownRequestError as unknown as new (
-        code: string,
-      ) => Error)("P2002"),
+      new (
+        Prisma.PrismaClientKnownRequestError as unknown as new (
+          code: string,
+        ) => Error
+      )("P2002"),
     );
 
     const result = await createDraft("template-1", "user-1");

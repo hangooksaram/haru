@@ -32,7 +32,9 @@ export async function exchangeNaverCode(
   const data: NaverTokenResponse = await response.json();
 
   if (!data.access_token) {
-    throw new Error(data.error_description ?? "네이버 토큰 발급에 실패했습니다.");
+    throw new Error(
+      data.error_description ?? "네이버 토큰 발급에 실패했습니다.",
+    );
   }
 
   return data.access_token;

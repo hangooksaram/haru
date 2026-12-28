@@ -29,6 +29,14 @@ export function useDraftPreviewControls({
   >(null);
   const [isPlayingAll, setIsPlayingAll] = useState(false);
   const [playbackProgress, setPlaybackProgress] = useState(0);
+  const [handledChange, setHandledChange] =
+    useState<PreviewInstance["lastChangedElement"]>(null);
+
+  // 반영으로 요소가 바뀌면 그 요소를 선택 상태로 만든다. 위치 이동은 아래 effect가 맡는다.
+  if (lastChangedElement !== handledChange) {
+    setHandledChange(lastChangedElement);
+    if (lastChangedElement) setActiveElementNameState(lastChangedElement.name);
+  }
 
   function setActiveElementName(name: string | null) {
     activeElementNameRef.current = name;
@@ -98,7 +106,7 @@ export function useDraftPreviewControls({
   // 채워도 자동 재생하지 않는다. 반영 후 해당 요소의 프레임에서 멈춘 채로 둔다.
   useEffect(() => {
     if (!lastChangedElement) return;
-    setActiveElementName(lastChangedElement.name);
+    activeElementNameRef.current = lastChangedElement.name;
     seekToElementStart(lastChangedElement.name);
   }, [lastChangedElement]);
 

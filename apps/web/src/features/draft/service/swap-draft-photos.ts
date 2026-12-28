@@ -43,10 +43,17 @@ export async function swapDraftPhotos(
     throw new InvalidPhotoSwapError("유효하지 않은 교체 대상입니다.");
   }
 
-  const photoAtLabelA = draft.photos.find((photo) => photo.name === labelA) ?? null;
-  const photoAtLabelB = draft.photos.find((photo) => photo.name === labelB) ?? null;
+  const photoAtLabelA =
+    draft.photos.find((photo) => photo.name === labelA) ?? null;
+  const photoAtLabelB =
+    draft.photos.find((photo) => photo.name === labelB) ?? null;
 
-  const updates = computePhotoSwap(photoAtLabelA, photoAtLabelB, labelA, labelB);
+  const updates = computePhotoSwap(
+    photoAtLabelA,
+    photoAtLabelB,
+    labelA,
+    labelB,
+  );
 
   if (updates.length === 0) return;
 

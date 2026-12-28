@@ -14,9 +14,7 @@ export function PaymentFailureView({ templateId, orderId, message }: Props) {
       <h1 className="font-heading text-3xl font-extrabold tracking-tight">
         결제에 실패했습니다
       </h1>
-      {message && (
-        <p className="text-muted-foreground text-sm">{message}</p>
-      )}
+      {message && <p className="text-muted-foreground text-sm">{message}</p>}
       <Button asChild size="lg">
         <Link
           href={`/draft/${templateId}/payment${orderId ? `?orderId=${orderId}` : ""}`}

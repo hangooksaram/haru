@@ -34,7 +34,5 @@ export async function validateVideoRequestAction(
     photos: draft.photos,
   });
 
-  console.log("[validateVideoRequestAction] result", result);
-
   return { passed: isVideoRequestValid(result), errors: result.errors };
 }

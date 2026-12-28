@@ -1,7 +1,13 @@
 "use client";
 
 import { Preview } from "@creatomate/preview";
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
 import { buildPreviewModifications } from "@/features/draft/lib/buildPreviewModifications";
 
@@ -63,17 +69,14 @@ export function useDraftPreviewInstance({
   const [error, setError] = useState<string | null>(null);
 
   const latestRef = useRef({ photos, texts, autoplay });
-  latestRef.current = { photos, texts, autoplay };
+  useLayoutEffect(() => {
+    latestRef.current = { photos, texts, autoplay };
+  });
 
   // templateId가 바뀌거나 container가 마운트될 때만 Preview를 새로 만든다.
   // photos/texts 변경은 아래 두 번째 effect에서 setModifications만 호출해 반영한다.
   useEffect(() => {
     if (!containerNode) return;
-
-    setIsLoading(true);
-    setIsBuffering(false);
-    setError(null);
-    isReadyRef.current = false;
 
     const instance = new Preview(
       containerNode,
@@ -119,6 +122,10 @@ export function useDraftPreviewInstance({
       isReadyRef.current = false;
       previewRef.current = null;
       setPreview(null);
+      // 다음 인스턴스가 로딩 상태에서 시작하도록 되돌린다.
+      setIsLoading(true);
+      setIsBuffering(false);
+      setError(null);
       instance.onTimeChange = undefined;
       instance.dispose();
     };

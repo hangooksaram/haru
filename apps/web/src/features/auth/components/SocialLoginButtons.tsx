@@ -66,7 +66,7 @@ export function SocialLoginButtons({ next }: Props) {
     if (provider === "naver") {
       const naverUrl = new URL("/auth/naver", window.location.origin);
       naverUrl.searchParams.set("next", sanitizeNextPath(next));
-      window.location.href = naverUrl.toString();
+      window.location.assign(naverUrl.toString());
       return;
     }
 
