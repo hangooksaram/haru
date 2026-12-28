@@ -75,11 +75,11 @@ async function copyOrderPhotosToStorage(
   );
 }
 
-// draft를 "converting"으로 잠근다. 잠그기 성공하면 true, 이미 누가 선점했으면 false.
+// draft를 "converting"으로 잠근다. 잠그기 성공하면 true, 이미 누가 선점했거나 삭제된 시안이면 false.
 // converting은 복사 중에만 유지하며(수정 차단·클린업 삭제 방지), 끝나면 editing으로 되돌린다.
 async function lockDraft(draftId: string): Promise<boolean> {
   const result = await prisma.draft.updateMany({
-    where: { id: draftId, status: "editing" },
+    where: { id: draftId, status: "editing", deletedAt: null },
     data: { status: "converting" },
   });
   return result.count > 0;
@@ -197,6 +197,7 @@ export async function createOrderFromDraft(
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
+  if (draft.deletedAt) throw new DraftNotFoundError(draftId);
   assertDraftOwner(draftId, draft.userId, currentUserId);
 
   if (draft.status === "converting") {
