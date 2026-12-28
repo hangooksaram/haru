@@ -6,7 +6,7 @@ import {
   DraftNotEditableError,
   DraftPhotoNotFoundError,
 } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
+import { assertDraftPhotoOwner } from "@/features/draft/lib/assertDraftPhotoOwner";
 import { assertValidPhotoFile } from "@/features/draft/lib/assertValidPhotoFile";
 import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtension";
 
@@ -41,7 +41,7 @@ export async function createReplaceDraftPhotoUploadUrl(
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
-  assertDraftOwner(photo.draftId, photo.draft.userId, currentUserId);
+  assertDraftPhotoOwner(photoId, photo.draft.userId, currentUserId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 
@@ -67,7 +67,7 @@ export async function confirmReplaceDraftPhoto(
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
-  assertDraftOwner(photo.draftId, photo.draft.userId, currentUserId);
+  assertDraftPhotoOwner(photoId, photo.draft.userId, currentUserId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 

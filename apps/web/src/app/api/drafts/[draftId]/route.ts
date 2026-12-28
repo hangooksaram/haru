@@ -1,11 +1,12 @@
 import { NextResponse } from "next/server";
 
-import { DraftForbiddenError } from "@/features/draft/errors";
+import { DraftNotFoundError } from "@/features/draft/errors";
 import { isDraftStep } from "@/features/draft/lib/isDraftStep";
 import { deleteDraft } from "@/features/draft/service/delete-draft";
 import { getDraft } from "@/features/draft/service/get-draft";
 import { updateDraftLastStep } from "@/features/draft/service/update-draft-last-step";
 import { createServerClient } from "@/lib/supabase/server";
+import { toErrorResponse } from "@/lib/toErrorResponse";
 
 type Params = {
   params: Promise<{ draftId: string }>;
@@ -19,23 +20,11 @@ export async function GET(_request: Request, { params }: Params) {
   try {
     const draft = await getDraft(supabase, draftId, data.user?.id ?? null);
 
-    if (!draft) {
-      return NextResponse.json(
-        { error: "시안을 찾을 수 없습니다." },
-        { status: 404 },
-      );
-    }
+    if (!draft) throw new DraftNotFoundError(draftId);
 
     return NextResponse.json(draft);
   } catch (error) {
-    if (error instanceof DraftForbiddenError) {
-      return NextResponse.json(
-        { error: "시안을 찾을 수 없습니다." },
-        { status: 404 },
-      );
-    }
-
-    throw error;
+    return toErrorResponse(error);
   }
 }
 
@@ -61,23 +50,11 @@ export async function PATCH(request: Request, { params }: Params) {
       lastStep,
     );
 
-    if (!updated) {
-      return NextResponse.json(
-        { error: "시안을 찾을 수 없습니다." },
-        { status: 404 },
-      );
-    }
+    if (!updated) throw new DraftNotFoundError(draftId);
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {
-    if (error instanceof DraftForbiddenError) {
-      return NextResponse.json(
-        { error: "시안을 찾을 수 없습니다." },
-        { status: 404 },
-      );
-    }
-
-    throw error;
+    return toErrorResponse(error);
   }
 }
 
@@ -89,22 +66,10 @@ export async function DELETE(_request: Request, { params }: Params) {
   try {
     const deleted = await deleteDraft(supabase, draftId, data.user?.id ?? null);
 
-    if (!deleted) {
-      return NextResponse.json(
-        { error: "시안을 찾을 수 없습니다." },
-        { status: 404 },
-      );
-    }
+    if (!deleted) throw new DraftNotFoundError(draftId);
 
     return new NextResponse(null, { status: 204 });
   } catch (error) {
-    if (error instanceof DraftForbiddenError) {
-      return NextResponse.json(
-        { error: "시안을 찾을 수 없습니다." },
-        { status: 404 },
-      );
-    }
-
-    throw error;
+    return toErrorResponse(error);
   }
 }
