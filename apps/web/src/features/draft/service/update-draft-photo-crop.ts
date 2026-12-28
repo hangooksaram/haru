@@ -4,7 +4,7 @@ import {
   DraftNotEditableError,
   DraftPhotoNotFoundError,
 } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
+import { assertDraftPhotoOwner } from "@/features/draft/lib/assertDraftPhotoOwner";
 
 import { toDraftPhoto } from "./to-draft-photo";
 
@@ -27,7 +27,7 @@ export async function updateDraftPhotoCrop(
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
-  assertDraftOwner(photo.draftId, photo.draft.userId, currentUserId);
+  assertDraftPhotoOwner(photoId, photo.draft.userId, currentUserId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 

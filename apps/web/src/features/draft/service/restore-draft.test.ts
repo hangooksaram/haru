@@ -21,7 +21,10 @@ vi.mock("@haru/db", () => ({
       }) => Promise<unknown>,
     ) =>
       callback({
-        draft: { findUnique: txFindUniqueDraft, updateMany: txUpdateManyDrafts },
+        draft: {
+          findUnique: txFindUniqueDraft,
+          updateMany: txUpdateManyDrafts,
+        },
       }),
   },
 }));

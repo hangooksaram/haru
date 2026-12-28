@@ -24,7 +24,7 @@ const EMPHASIS_TEXT = "무제한 무료";
 // 모바일은 HeroSection + VideoSlider가 대체하므로 이 컴포넌트는 데스크톱(sm 이상)에서만 보인다.
 // 루트 요소의 home-hero-video 클래스는 SiteHeader가 :has()로 감지해 투명 헤더로 전환하는 마커다.
 export function DesktopHeroVideo({ slides }: Props) {
-  const slider = useHeroSlider(slides.length);
+  const { videoRef, ...slider } = useHeroSlider(slides.length);
   // 썸네일 아래 진행 바에 쓰는 현재 영상의 재생 진행률(0–1). 슬라이드가 바뀌면 0부터 다시 그리도록 슬라이드 순서와 함께 둔다.
   const [progress, setProgress] = useState({ index: 0, ratio: 0 });
   const progressRatio = progress.index === slider.index ? progress.ratio : 0;
@@ -69,7 +69,7 @@ export function DesktopHeroVideo({ slides }: Props) {
       {/* 같은 영상 파일을 여러 슬라이드가 공유할 수 있어 key에 슬라이드 순서를 넣어 슬라이드마다 처음부터 재생한다. */}
       <video
         key={`${slider.index}-${current.videoSrc}`}
-        ref={slider.videoRef}
+        ref={videoRef}
         src={current.videoSrc}
         autoPlay
         loop={slider.loop}
@@ -132,7 +132,6 @@ export function DesktopHeroVideo({ slides }: Props) {
           <p className="hero-vid-word mt-4 text-lg font-normal text-white/90 [animation-delay:.6s]">
             마음에 들면 그때 주문하세요
           </p>
-
         </div>
 
         <div
@@ -267,19 +266,27 @@ export function DesktopHeroVideo({ slides }: Props) {
           </button>
           <button
             type="button"
-            aria-label={
-              slider.paused ? "자동 전환 재생" : "자동 전환 일시정지"
-            }
+            aria-label={slider.paused ? "자동 전환 재생" : "자동 전환 일시정지"}
             aria-pressed={slider.paused}
             onClick={slider.togglePaused}
             className="bg-ink/80 flex size-12 items-center justify-center rounded-full"
           >
             {slider.paused ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path d="M7 5l12 7-12 7z" fill="white" />
               </svg>
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="white" />
               </svg>
             )}

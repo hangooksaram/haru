@@ -58,7 +58,9 @@ export async function updateDraftTexts(
     const trimmed = trimBlankText(item.text);
 
     if (matched.type === "기본정보" && trimmed === "") {
-      throw new InvalidDraftTextError("기본정보는 빈 값으로 저장할 수 없습니다.");
+      throw new InvalidDraftTextError(
+        "기본정보는 빈 값으로 저장할 수 없습니다.",
+      );
     }
 
     return { name: matched.name, text: collapseBlankText(trimmed) };

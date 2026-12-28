@@ -31,6 +31,7 @@ export function computePhotoResize(
   return {
     width: resizedWidth,
     height: resizedHeight,
-    isBlurryWarning: Math.min(resizedWidth, resizedHeight) < MIN_PHOTO_SHORT_EDGE_PX,
+    isBlurryWarning:
+      Math.min(resizedWidth, resizedHeight) < MIN_PHOTO_SHORT_EDGE_PX,
   };
 }

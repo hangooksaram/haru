@@ -10,6 +10,10 @@ export default async function PaymentFailPage({ params, searchParams }: Props) {
   const { orderId, message } = await searchParams;
 
   return (
-    <PaymentFailureView templateId={templateId} orderId={orderId} message={message} />
+    <PaymentFailureView
+      templateId={templateId}
+      orderId={orderId}
+      message={message}
+    />
   );
 }

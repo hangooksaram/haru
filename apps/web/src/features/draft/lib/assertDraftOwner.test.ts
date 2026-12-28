@@ -6,9 +6,7 @@ import { assertDraftOwner } from "./assertDraftOwner";
 
 describe("assertDraftOwner", () => {
   it("소유자 본인의 요청은 허용한다", () => {
-    expect(() =>
-      assertDraftOwner("draft-1", "user-1", "user-1"),
-    ).not.toThrow();
+    expect(() => assertDraftOwner("draft-1", "user-1", "user-1")).not.toThrow();
   });
 
   it("소유자가 아닌 유저의 요청은 거부한다", () => {
