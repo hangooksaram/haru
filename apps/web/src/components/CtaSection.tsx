@@ -7,9 +7,7 @@ import { cn } from "@/lib/utils";
 export function CtaSection() {
   return (
     <section className="bg-muted my-6 rounded-3xl px-6 py-11 text-center sm:my-0 sm:rounded-4xl sm:px-8 sm:py-20">
-      <h2 className={SECTION_TITLE}>
-        아직 시작 전이신가요?
-      </h2>
+      <h2 className={SECTION_TITLE}>아직 시작 전이신가요?</h2>
       <p className="text-muted-foreground mt-2 text-base sm:mt-3 sm:text-lg">
         지금 시안부터 만들어 보세요.
       </p>

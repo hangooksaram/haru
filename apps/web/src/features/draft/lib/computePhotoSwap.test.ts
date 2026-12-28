@@ -7,9 +7,7 @@ describe("computePhotoSwap", () => {
     const photoA = { id: "photo-a", name: "신랑신부" };
     const photoB = { id: "photo-b", name: "가족사진" };
 
-    expect(
-      computePhotoSwap(photoA, photoB, "신랑신부", "가족사진"),
-    ).toEqual([
+    expect(computePhotoSwap(photoA, photoB, "신랑신부", "가족사진")).toEqual([
       { id: "photo-a", name: "가족사진" },
       { id: "photo-b", name: "신랑신부" },
     ]);

@@ -161,7 +161,12 @@ export function VideoSlider({ slides }: Props) {
       </div>
 
       <div className="flex items-center justify-center">{dots}</div>
-      <Button asChild variant="brand" size="lg" className={cn(CTA_BUTTON, "w-full")}>
+      <Button
+        asChild
+        variant="brand"
+        size="lg"
+        className={cn(CTA_BUTTON, "w-full")}
+      >
         <Link href={current.href}>이 영상으로 제작하기</Link>
       </Button>
     </div>

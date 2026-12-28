@@ -102,9 +102,7 @@ export async function PATCH(
     }
 
     data.summary =
-      Object.keys(mergedSummary).length === 0
-        ? Prisma.JsonNull
-        : mergedSummary;
+      Object.keys(mergedSummary).length === 0 ? Prisma.JsonNull : mergedSummary;
   }
 
   const finalIsActive = data.isActive ?? template.isActive;

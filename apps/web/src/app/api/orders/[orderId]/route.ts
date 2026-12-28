@@ -14,7 +14,10 @@ export async function GET(_request: Request, { params }: Params) {
   const { data } = await supabase.auth.getUser();
 
   if (!data.user) {
-    return NextResponse.json({ error: "인증 정보가 없습니다." }, { status: 401 });
+    return NextResponse.json(
+      { error: "인증 정보가 없습니다." },
+      { status: 401 },
+    );
   }
 
   try {

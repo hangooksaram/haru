@@ -132,7 +132,6 @@ export function DesktopHeroVideo({ slides }: Props) {
           <p className="hero-vid-word mt-4 text-lg font-normal text-white/90 [animation-delay:.6s]">
             마음에 들면 그때 주문하세요
           </p>
-
         </div>
 
         <div
@@ -267,19 +266,27 @@ export function DesktopHeroVideo({ slides }: Props) {
           </button>
           <button
             type="button"
-            aria-label={
-              slider.paused ? "자동 전환 재생" : "자동 전환 일시정지"
-            }
+            aria-label={slider.paused ? "자동 전환 재생" : "자동 전환 일시정지"}
             aria-pressed={slider.paused}
             onClick={slider.togglePaused}
             className="bg-ink/80 flex size-12 items-center justify-center rounded-full"
           >
             {slider.paused ? (
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path d="M7 5l12 7-12 7z" fill="white" />
               </svg>
             ) : (
-              <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+              >
                 <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="white" />
               </svg>
             )}

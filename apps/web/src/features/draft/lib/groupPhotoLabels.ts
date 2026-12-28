@@ -3,7 +3,10 @@ export type PhotoLabelGroup = {
   slotNames: string[];
 };
 
-function splitSlotName(name: string): { prefix: string; suffix: string | null } {
+function splitSlotName(name: string): {
+  prefix: string;
+  suffix: string | null;
+} {
   const separatorIndex = name.indexOf("_");
   if (separatorIndex === -1) return { prefix: name, suffix: null };
 

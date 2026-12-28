@@ -4,3 +4,4 @@ dist
 build
 pnpm-lock.yaml
 *.tsbuildinfo
+packages/db/src/generated
