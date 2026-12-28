@@ -121,7 +121,9 @@ export function DraftPhotosStep({
   );
   const [failedLabels, setFailedLabels] = useState<Set<string>>(new Set());
   // 저화질 경고는 서버에 저장하지 않으므로 이번 방문에서 올린 사진에만 표시한다.
-  const [blurryLabels, setBlurryLabels] = useState<Set<string>>(new Set());
+  // 순서를 바꾸거나 바꾸기에 실패해 되돌아와도 사진을 따라가도록 슬롯이 아니라 사진 id로 기억한다.
+  const [blurryPhotoIds, setBlurryPhotoIds] = useState<Set<string>>(new Set());
+  const [hasReplaceFailed, setHasReplaceFailed] = useState(false);
   const pendingUploadLabelsRef = useRef<string[]>([]);
   const [isDraggingFileOverWindow, setIsDraggingFileOverWindow] =
     useState(false);
@@ -225,12 +227,16 @@ export function DraftPhotosStep({
   const photoCount = draft.photos.length;
   const labelCount = labels.length;
 
-  function markBlurry(labelsToMark: string[], isBlurry: boolean) {
-    setBlurryLabels((prev) => {
+  // 새 저장을 시작할 때 이전 안내와 교체 실패 표시를 지운다.
+  function clearSaveNotice() {
+    setMessage(null);
+    setHasReplaceFailed(false);
+  }
+
+  function markBlurry(photoIds: string[], isBlurry: boolean) {
+    setBlurryPhotoIds((prev) => {
       const next = new Set(prev);
-      labelsToMark.forEach((name) =>
-        isBlurry ? next.add(name) : next.delete(name),
-      );
+      photoIds.forEach((id) => (isBlurry ? next.add(id) : next.delete(id)));
       return next;
     });
   }
@@ -258,7 +264,7 @@ export function DraftPhotosStep({
     files: File[],
     extraNotes: string[] = [],
   ) {
-    setMessage(null);
+    clearSaveNotice();
     showAutosaveIntroOnce();
 
     // 서버 배정은 사진 처리가 끝난 뒤에 오므로, 같은 규칙으로 미리 계산한 슬롯에 바로 로딩을 표시한다.
@@ -287,10 +293,11 @@ export function DraftPhotosStep({
           clearPendingLabels(pendingUploadLabelsRef.current);
           setFailedLabels((prev) => new Set([...prev, ...result.failedLabels]));
           markBlurry(
-            result.added.map((photo) => photo.name),
-            false,
+            result.added
+              .filter((photo) => result.blurryLabels.includes(photo.name))
+              .map((photo) => photo.id),
+            true,
           );
-          markBlurry(result.blurryLabels, true);
 
           const notes = [...extraNotes];
           if (result.rejectedCount > 0) {
@@ -332,13 +339,14 @@ export function DraftPhotosStep({
     const photo = draft?.photos.find((item) => item.id === photoId);
     if (!photo) return;
 
-    setMessage(null);
+    clearSaveNotice();
     showAutosaveIntroOnce();
     setReplacingPhotoIds((prev) => new Set(prev).add(photoId));
     replace
       .mutateAsync({ photoId, file, ratio: ratioByName.get(photo.name)! })
-      .then((result) => markBlurry([result.name], result.isBlurryWarning))
+      .then((result) => markBlurry([photoId], result.isBlurryWarning))
       .catch((error: unknown) => {
+        setHasReplaceFailed(true);
         setMessage(
           error instanceof Error ? error.message : "사진 교체에 실패했습니다.",
         );
@@ -405,23 +413,15 @@ export function DraftPhotosStep({
   }
 
   function handleSwap(from: string, to: string) {
-    setMessage(null);
+    clearSaveNotice();
     showAutosaveIntroOnce();
-    setBlurryLabels((prev) => {
-      const next = new Set(prev);
-      next.delete(from);
-      next.delete(to);
-      if (prev.has(from)) next.add(to);
-      if (prev.has(to)) next.add(from);
-      return next;
-    });
     swap.mutate({ from, to });
   }
 
   function handleCropConfirm(crop: PhotoCrop) {
     if (!cropPhotoId) return;
 
-    setMessage(null);
+    clearSaveNotice();
     showAutosaveIntroOnce();
     updateCrop.mutate(
       { photoId: cropPhotoId, crop },
@@ -441,6 +441,8 @@ export function DraftPhotosStep({
   // 일부 사진만 실패한 업로드도 저장 완료로 보이면 안 되므로 실패로 본다.
   function getPhotoSaveStatus(): DraftTextSaveStatus {
     if (isPhotoSaving) return "saving";
+    // 여러 장을 교체하면 mutation에는 마지막 요청의 결과만 남으므로, 앞선 실패를 따로 확인한다.
+    if (hasReplaceFailed) return "error";
 
     const mutations = [upload, replace, swap, updateCrop];
     const latest = mutations.reduce((a, b) =>
@@ -499,6 +501,7 @@ export function DraftPhotosStep({
   const groups: DraftPhotoGroup[] = labelGroups.map((group) => ({
     label: group.label,
     slots: group.slotNames.map((name) => {
+      const photo = photoByLabel.get(name) ?? null;
       const status: DraftPhotoSlotStatus = uploadingLabels.has(name)
         ? "uploading"
         : failedLabels.has(name)
@@ -507,9 +510,9 @@ export function DraftPhotosStep({
 
       return {
         name,
-        photo: photoByLabel.get(name) ?? null,
+        photo,
         status,
-        isBlurry: blurryLabels.has(name),
+        isBlurry: photo !== null && blurryPhotoIds.has(photo.id),
       };
     }),
   }));
