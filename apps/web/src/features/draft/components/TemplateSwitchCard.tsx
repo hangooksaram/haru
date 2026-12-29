@@ -35,7 +35,7 @@ export function TemplateSwitchCard({
   function handlePreviewEnd() {
     const video = videoRef.current;
     if (!video) return;
-    Promise.resolve(playPromiseRef.current).then(() => {
+    void Promise.resolve(playPromiseRef.current).then(() => {
       video.pause();
       video.currentTime = 0;
     });

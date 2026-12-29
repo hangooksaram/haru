@@ -1,5 +1,5 @@
 import { parsePaymentReturnTemplateId } from "@/features/auth/lib/parsePaymentReturnTemplateId";
-import { TemplateNotFoundError } from "@/features/draft/errors";
+import { TemplateNotFoundError } from "@/features/template/errors";
 import { getPublicTemplate } from "@/features/template/service/get-public-template";
 
 type Props = {

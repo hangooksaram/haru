@@ -1,7 +1,7 @@
 import { prisma } from "@haru/db";
 
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 
 import type { DraftStep } from "@/features/draft/types";
 
@@ -12,14 +12,11 @@ export async function updateDraftLastStep(
   lastStep: DraftStep,
 ): Promise<boolean> {
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
-    select: { userId: true, deletedAt: true, updatedAt: true, lastStep: true },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
+    select: { updatedAt: true, lastStep: true },
   });
 
   if (!draft) return false;
-  if (draft.deletedAt) return false;
-
-  assertDraftOwner(draftId, draft.userId, currentUserId);
 
   // 정책: 새 단계가 기존 last_step보다 뒤일 때만 갱신한다.
   if (!isLaterDraftStep(lastStep, draft.lastStep)) return true;

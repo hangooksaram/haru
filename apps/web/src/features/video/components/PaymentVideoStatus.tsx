@@ -1,7 +1,8 @@
 "use client";
 
-import { CircleAlert, LoaderCircle } from "lucide-react";
 import Link from "next/link";
+
+import { CircleAlert, LoaderCircle } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { VIDEO_RENDERING_MESSAGE } from "@/features/video/constants";
@@ -47,7 +48,6 @@ export function PaymentVideoStatus({ orderId }: Props) {
   if (data?.videoStatus === "succeeded" && data.videoUrl) {
     return (
       <div className="flex w-full max-w-sm flex-col items-center gap-4">
-        {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
         <video
           src={data.videoUrl}
           controls

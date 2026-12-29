@@ -34,3 +34,8 @@ export type OrderVideoState = {
   // 실패 원인. 개발 환경에서만 채운다.
   errorMessage: string | null;
 };
+
+export type VideoRequestValidation = {
+  passed: boolean;
+  errors: string[];
+};

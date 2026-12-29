@@ -3,7 +3,7 @@ import { prisma } from "@haru/db";
 import { NaverEmailConflictError } from "@/features/auth/errors";
 import { mergeAnonymousAccount } from "@/features/auth/service/merge-anonymous-account";
 import { upsertUserProfile } from "@/features/auth/service/upsert-user-profile";
-import { getSupabaseAdminClient } from "@/lib/supabase";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
 import type { NaverProfile } from "@/features/auth/service/naver-oauth";
 

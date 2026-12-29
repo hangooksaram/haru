@@ -7,15 +7,17 @@ import { isVideoRequestValid } from "@/features/video/lib/isVideoRequestValid";
 import { buildVideoModifications } from "@/features/video/service/build-video-modifications";
 import { requestCreatomateDryRun } from "@/features/video/service/creatomate-dry-run";
 import { requestCreatomateRender } from "@/features/video/service/creatomate-render";
+import { getServerEnv } from "@/lib/serverEnv";
 
+import type { Video } from "@haru/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 const VIDEO_REQUEST_INVALID_MESSAGE = "영상 요청 검증에 실패했습니다.";
 
 // Creatomate가 완료·실패를 알릴 주소. 웹훅 서명이 없어 비밀 토큰으로 발신자를 확인한다.
 function buildCreatomateWebhookUrl(): string {
-  const url = new URL("/api/webhooks/creatomate", process.env.APP_URL);
-  url.searchParams.set("token", process.env.CREATOMATE_WEBHOOK_SECRET!);
+  const url = new URL("/api/webhooks/creatomate", getServerEnv("APP_URL"));
+  url.searchParams.set("token", getServerEnv("CREATOMATE_WEBHOOK_SECRET"));
   return url.toString();
 }
 
@@ -29,6 +31,20 @@ async function markVideoFailed(
   });
 }
 
+// 제작 기록이 없을 때만 새로 만들고, 이미 있으면 null을 돌려준다.
+// 요청이 동시에 와도 영상이 두 번 제작되지 않도록 주문 row를 잠그고 확인한다.
+async function createFirstVideo(orderId: string): Promise<Video | null> {
+  return prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM orders WHERE id = ${orderId} FOR UPDATE`;
+
+    const existing = await tx.video.findFirst({ where: { orderId } });
+    if (existing) return null;
+
+    return tx.video.create({ data: { orderId } });
+  });
+}
+
+// 주문의 첫 영상 제작을 요청한다. 이미 요청한 주문이면 아무것도 하지 않는다.
 // supabase는 호출자의 세션 클라이언트다. 주문 사진의 서명 URL 발급에 쓴다.
 export async function startVideoRender(
   supabase: SupabaseClient,
@@ -48,7 +64,8 @@ export async function startVideoRender(
 
   // 렌더가 빨리 끝나 웹훅이 먼저 도착해도 찾을 수 있도록 row를 먼저 만들고,
   // 렌더 요청의 metadata에 row id를 실어 보낸다.
-  const video = await prisma.video.create({ data: { orderId } });
+  const video = await createFirstVideo(orderId);
+  if (!video) return;
 
   try {
     const modifications = await buildVideoModifications(supabase, {

@@ -1,3 +1,7 @@
+import "server-only";
+
+import { getServerEnv } from "@/lib/serverEnv";
+
 const NAVER_AUTH_URL = "https://nid.naver.com/oauth2.0/authorize";
 const NAVER_TOKEN_URL = "https://nid.naver.com/oauth2.0/token";
 const NAVER_PROFILE_URL = "https://openapi.naver.com/v1/nid/me";
@@ -5,7 +9,7 @@ const NAVER_PROFILE_URL = "https://openapi.naver.com/v1/nid/me";
 export function getNaverAuthUrl(state: string, redirectUri: string): string {
   const url = new URL(NAVER_AUTH_URL);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("client_id", process.env.NAVER_CLIENT_ID!);
+  url.searchParams.set("client_id", getServerEnv("NAVER_CLIENT_ID"));
   url.searchParams.set("redirect_uri", redirectUri);
   url.searchParams.set("state", state);
   return url.toString();
@@ -23,8 +27,8 @@ export async function exchangeNaverCode(
 ): Promise<string> {
   const url = new URL(NAVER_TOKEN_URL);
   url.searchParams.set("grant_type", "authorization_code");
-  url.searchParams.set("client_id", process.env.NAVER_CLIENT_ID!);
-  url.searchParams.set("client_secret", process.env.NAVER_CLIENT_SECRET!);
+  url.searchParams.set("client_id", getServerEnv("NAVER_CLIENT_ID"));
+  url.searchParams.set("client_secret", getServerEnv("NAVER_CLIENT_SECRET"));
   url.searchParams.set("code", code);
   url.searchParams.set("state", state);
 
@@ -32,7 +36,9 @@ export async function exchangeNaverCode(
   const data: NaverTokenResponse = await response.json();
 
   if (!data.access_token) {
-    throw new Error(data.error_description ?? "네이버 토큰 발급에 실패했습니다.");
+    throw new Error(
+      data.error_description ?? "네이버 토큰 발급에 실패했습니다.",
+    );
   }
 
   return data.access_token;

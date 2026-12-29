@@ -1,7 +1,7 @@
 import { prisma } from "@haru/db";
 
 import { planAnonymousDraftMerge } from "@/features/auth/lib/planAnonymousDraftMerge";
-import { getSupabaseAdminClient } from "@/lib/supabase";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
 // 익명 유저의 데이터(시안)를 기존 계정으로 옮기고 익명 유저를 삭제한다.
 // 같은 템플릿의 시안이 양쪽에 있으면(충돌) 계정 쪽 시안을 보관하고 hasDraftConflict를 true로 돌려준다.

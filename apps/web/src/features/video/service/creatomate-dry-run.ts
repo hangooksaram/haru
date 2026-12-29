@@ -1,4 +1,7 @@
+import "server-only";
+
 import { CreatomateRequestError } from "@/features/video/errors";
+import { getServerEnv } from "@/lib/serverEnv";
 
 const CREATOMATE_RENDERS_URL = "https://api.creatomate.com/v2/renders";
 
@@ -15,15 +18,10 @@ export async function requestCreatomateDryRun(
   templateId: string,
   modifications: Record<string, string>,
 ): Promise<DryRunResult> {
-  const apiKey = process.env.CREATOMATE_API_KEY;
-  if (!apiKey) {
-    throw new Error("CREATOMATE_API_KEY 환경변수가 설정되지 않았습니다.");
-  }
-
   const response = await fetch(CREATOMATE_RENDERS_URL, {
     method: "POST",
     headers: {
-      Authorization: `Bearer ${apiKey}`,
+      Authorization: `Bearer ${getServerEnv("CREATOMATE_API_KEY")}`,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({

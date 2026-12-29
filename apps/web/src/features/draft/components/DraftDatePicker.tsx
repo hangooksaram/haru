@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+
 import { CalendarDays } from "lucide-react";
 import { ko } from "react-day-picker/locale";
 
@@ -73,10 +74,11 @@ export function DraftDatePicker({
           id={id}
           ref={ref}
           type="button"
-          aria-invalid={ariaInvalid}
+          // 버튼은 aria-invalid를 지원하지 않아 스타일용 data 속성으로 표시한다.
+          data-invalid={ariaInvalid || undefined}
           aria-describedby={ariaDescribedBy}
           className={cn(
-            "border-input-border bg-background inset-ring-foreground aria-invalid:border-destructive aria-invalid:inset-ring-destructive focus-visible:border-foreground data-[state=open]:border-foreground dark:bg-input/30 flex h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 text-left text-base transition-[border-color,box-shadow] duration-250 outline-none md:focus-visible:inset-ring-1 md:data-[state=open]:inset-ring-1",
+            "border-input-border bg-background inset-ring-foreground data-invalid:border-destructive data-invalid:inset-ring-destructive focus-visible:border-foreground data-[state=open]:border-foreground dark:bg-input/30 flex h-9 w-full items-center justify-between gap-2 rounded-lg border px-3 text-left text-base transition-[border-color,box-shadow] duration-250 outline-none md:focus-visible:inset-ring-1 md:data-[state=open]:inset-ring-1",
             value === "" && "text-muted-foreground",
           )}
         >

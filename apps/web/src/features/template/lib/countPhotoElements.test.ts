@@ -4,11 +4,7 @@ import { countPhotoElements } from "./countPhotoElements";
 
 describe("countPhotoElements", () => {
   it("type이 image인 요소만 센다", () => {
-    const elements = [
-      { type: "image" },
-      { type: "text" },
-      { type: "image" },
-    ];
+    const elements = [{ type: "image" }, { type: "text" }, { type: "image" }];
 
     expect(countPhotoElements(elements)).toBe(2);
   });

@@ -36,7 +36,10 @@ export function LoginForm({ next }: Props) {
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-5">
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-muted-foreground text-sm font-medium">
+        <label
+          htmlFor="email"
+          className="text-muted-foreground text-sm font-medium"
+        >
           이메일
         </label>
         <Input
@@ -49,7 +52,10 @@ export function LoginForm({ next }: Props) {
         />
       </div>
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="password" className="text-muted-foreground text-sm font-medium">
+        <label
+          htmlFor="password"
+          className="text-muted-foreground text-sm font-medium"
+        >
           비밀번호
         </label>
         <Input
@@ -65,7 +71,7 @@ export function LoginForm({ next }: Props) {
         <EmailNotConfirmedNotice email={login.variables.email} next={next} />
       )}
       {login.isError && login.error.cause !== "email_not_confirmed" && (
-        <p className="rounded-xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+        <p className="bg-destructive/10 text-destructive rounded-xl px-4 py-3 text-sm font-medium">
           {login.error instanceof Error
             ? login.error.message
             : "로그인에 실패했습니다."}

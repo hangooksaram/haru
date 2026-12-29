@@ -7,10 +7,7 @@ type Props = {
   params: Promise<{ templateId: string }>;
 };
 
-export default async function DraftTemplateLayout({
-  children,
-  params,
-}: Props) {
+export default async function DraftTemplateLayout({ children, params }: Props) {
   const { templateId } = await params;
 
   return (

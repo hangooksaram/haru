@@ -61,7 +61,7 @@ export async function PATCH(
     );
   }
 
-  let mergedSummary: Summary = { ...(template.summary as Summary | null) };
+  const mergedSummary: Summary = { ...(template.summary as Summary | null) };
 
   if ("summary" in body) {
     if (!body.summary || typeof body.summary !== "object") {
@@ -102,9 +102,7 @@ export async function PATCH(
     }
 
     data.summary =
-      Object.keys(mergedSummary).length === 0
-        ? Prisma.JsonNull
-        : mergedSummary;
+      Object.keys(mergedSummary).length === 0 ? Prisma.JsonNull : mergedSummary;
   }
 
   const finalIsActive = data.isActive ?? template.isActive;
@@ -125,7 +123,7 @@ export async function PATCH(
     console.error("[템플릿 공개 관리] 업데이트 실패", error);
     return Response.json(
       { success: false, message: "업데이트 중 오류가 발생했습니다." },
-      { status: 404 },
+      { status: 500 },
     );
   }
 }

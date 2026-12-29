@@ -371,6 +371,60 @@ describe("DraftPhotosStep", () => {
     expect(uploadMutate).not.toHaveBeenCalled();
   });
 
+  it("여러 장을 교체하다 일부만 실패하면 헤더에 저장 실패를 표시하고, 다시 교체에 성공하면 저장됨으로 바꾼다", async () => {
+    const { replaceMutateAsync } = setup(
+      createDraft(["커플-사진_1", "커플-사진_2"]),
+      ["커플-사진_1", "커플-사진_2"],
+    );
+    // useMutation은 마지막 요청의 상태만 알려 주므로, 앞 요청이 실패해도 성공으로 보인다.
+    useReplaceDraftPhoto.mockReturnValue({
+      mutateAsync: replaceMutateAsync,
+      isPending: false,
+      isError: false,
+      isSuccess: true,
+      submittedAt: 1,
+    });
+    useUploadDraftPhotos.mockReturnValue({
+      mutate: vi.fn(),
+      isPending: false,
+      submittedAt: 0,
+    });
+    replaceMutateAsync.mockRejectedValueOnce(
+      new Error("사진 교체에 실패했습니다."),
+    );
+    const user = userEvent.setup();
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    const files = ["a.jpg", "b.jpg"].map(
+      (name) => new File(["x"], name, { type: "image/jpeg" }),
+    );
+    fireEvent.drop(screen.getAllByText("커플 사진")[0], {
+      dataTransfer: { files, types: ["Files"] },
+    });
+    await user.click(await screen.findByRole("button", { name: "교체하기" }));
+
+    expect(
+      await screen.findByText("사진 교체에 실패했습니다."),
+    ).toBeInTheDocument();
+    expect(replaceMutateAsync).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("저장 실패")).toBeInTheDocument();
+
+    fireEvent.drop(screen.getAllByText("커플 사진")[0], {
+      dataTransfer: { files: [files[0]], types: ["Files"] },
+    });
+    await user.click(await screen.findByRole("button", { name: "교체하기" }));
+
+    expect(await screen.findByText("저장됨")).toBeInTheDocument();
+    expect(screen.queryByText("저장 실패")).not.toBeInTheDocument();
+  });
+
   it("교체 확인을 취소하면 사진을 교체하지 않는다", async () => {
     const { replaceMutateAsync } = setup(createDraft(["1"]), ["1", "2"]);
     const user = userEvent.setup();

@@ -1,6 +1,9 @@
+import "server-only";
+
 import { createHmac, timingSafeEqual } from "crypto";
 
 import { isValidPhotoCrop } from "@/features/draft/lib/isValidPhotoCrop";
+import { getServerEnv } from "@/lib/serverEnv";
 
 import type { PhotoCrop } from "@/features/draft/types";
 
@@ -10,14 +13,8 @@ import type { PhotoCrop } from "@/features/draft/types";
 const CROPPED_PHOTO_PATH = "/api/photos/cropped";
 const CROP_KEYS = ["x", "y", "width", "height"] as const;
 
-function getSecret(): string {
-  const secret = process.env.PHOTO_CROP_URL_SECRET;
-  if (!secret) throw new Error("PHOTO_CROP_URL_SECRET이 설정되지 않았습니다.");
-  return secret;
-}
-
 function sign(sourceUrl: string, cropParams: string[]): string {
-  return createHmac("sha256", getSecret())
+  return createHmac("sha256", getServerEnv("PHOTO_CROP_URL_SECRET"))
     .update([sourceUrl, ...cropParams].join("\n"))
     .digest("base64url");
 }
@@ -34,7 +31,7 @@ export function buildCroppedPhotoUrl(
   crop: PhotoCrop,
 ): string {
   const cropParams = CROP_KEYS.map((key) => String(crop[key]));
-  const url = new URL(CROPPED_PHOTO_PATH, process.env.APP_URL);
+  const url = new URL(CROPPED_PHOTO_PATH, getServerEnv("APP_URL"));
 
   url.searchParams.set("src", sourceUrl);
   CROP_KEYS.forEach((key, index) =>

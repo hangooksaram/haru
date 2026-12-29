@@ -1,18 +1,14 @@
 "use server";
 
-import {
-  OrderForbiddenError,
-  OrderNotFoundError,
-} from "@/features/order/errors";
+import { OrderNotFoundError } from "@/features/order/errors";
 import { createServerClient } from "@/lib/supabase/server";
 
-import { PaymentAmountMismatchError, TossPaymentConfirmError } from "../errors";
+import {
+  PaymentAmountMismatchError,
+  PaymentNotSavedError,
+  TossPaymentConfirmError,
+} from "../errors";
 import { finalizePayment } from "../service/finalize-payment";
-
-const UNAUTHENTICATED_MESSAGE = "로그인이 필요합니다.";
-// 주문이 없는 경우와 본인 주문이 아닌 경우를 구분하면 주문 존재 여부가 노출되므로 같은 문구를 쓴다.
-const ORDER_NOT_AVAILABLE_MESSAGE = "결제할 주문을 찾을 수 없습니다.";
-const AMOUNT_MISMATCH_MESSAGE = "결제 금액이 주문 금액과 일치하지 않습니다.";
 
 type FinalizePaymentInput = {
   orderId: string;
@@ -21,7 +17,11 @@ type FinalizePaymentInput = {
 };
 
 type FinalizePaymentResult =
-  { ok: true; orderId: string } | { ok: false; message: string };
+  | { ok: true; orderId: string }
+  // 승인은 됐지만 저장하지 못했다. 돈은 빠져나갔으므로 실패로 보여주면 안 된다.
+  | { ok: false; reason: "not_saved" }
+  | { ok: false; reason: "unauthenticated" | "invalid_order" }
+  | { ok: false; reason: "rejected"; message: string };
 
 export async function finalizePaymentAction(
   input: FinalizePaymentInput,
@@ -30,7 +30,7 @@ export async function finalizePaymentAction(
   const { data } = await supabase.auth.getUser();
 
   if (!data.user || data.user.is_anonymous) {
-    return { ok: false, message: UNAUTHENTICATED_MESSAGE };
+    return { ok: false, reason: "unauthenticated" };
   }
 
   try {
@@ -42,20 +42,20 @@ export async function finalizePaymentAction(
 
     return { ok: true, orderId: input.orderId };
   } catch (error) {
+    if (error instanceof PaymentNotSavedError) {
+      return { ok: false, reason: "not_saved" };
+    }
+
     // 토스 승인 에러만 토스 메시지를 그대로 보여준다.
     if (error instanceof TossPaymentConfirmError) {
-      return { ok: false, message: error.message };
+      return { ok: false, reason: "rejected", message: error.message };
     }
 
     if (
       error instanceof OrderNotFoundError ||
-      error instanceof OrderForbiddenError
+      error instanceof PaymentAmountMismatchError
     ) {
-      return { ok: false, message: ORDER_NOT_AVAILABLE_MESSAGE };
-    }
-
-    if (error instanceof PaymentAmountMismatchError) {
-      return { ok: false, message: AMOUNT_MISMATCH_MESSAGE };
+      return { ok: false, reason: "invalid_order" };
     }
 
     throw error;

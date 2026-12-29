@@ -43,7 +43,9 @@ export async function GET(request: Request) {
     console.error("네이버 로그인 실패:", error);
 
     const errorCode =
-      error instanceof NaverEmailConflictError ? "naver_email_conflict" : "social";
+      error instanceof NaverEmailConflictError
+        ? "naver_email_conflict"
+        : "social";
 
     return NextResponse.redirect(
       `${origin}/login?next=${encodeURIComponent(next)}&error=${errorCode}`,

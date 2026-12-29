@@ -1,5 +1,5 @@
-import { createServerClient as createSupabaseServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { createServerClient as createSupabaseServerClient } from "@supabase/ssr";
 
 export async function createServerClient() {
   const cookieStore = await cookies();
@@ -18,7 +18,7 @@ export async function createServerClient() {
               cookieStore.set(name, value, options),
             );
           } catch {
-            // 서버 컴포넌트에서는 쿠키를 쓸 수 없다. 세션 갱신은 middleware가 담당한다.
+            // 서버 컴포넌트에서는 쿠키를 쓸 수 없다. 세션 갱신은 proxy.ts가 담당한다.
           }
         },
       },

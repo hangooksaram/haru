@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { DraftRestoreConflictError } from "@/features/draft/errors";
+import { ApiError, requestApiJson } from "@/lib/requestApi";
 
 import type { CurrentDraft } from "@/features/draft/types";
 
@@ -10,16 +11,17 @@ import type { CurrentDraft } from "@/features/draft/types";
 export function useRestoreDraft() {
   return useMutation({
     mutationFn: async (draftId: string): Promise<CurrentDraft> => {
-      const response = await fetch(`/api/drafts/${draftId}/restore`, {
-        method: "POST",
-      });
-
-      if (response.status === 409) {
-        throw new DraftRestoreConflictError(draftId);
+      try {
+        return await requestApiJson<CurrentDraft>(
+          `/api/drafts/${draftId}/restore`,
+          { method: "POST", errorMessage: "시안을 불러오지 못했습니다." },
+        );
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 409) {
+          throw new DraftRestoreConflictError(draftId);
+        }
+        throw error;
       }
-      if (!response.ok) throw new Error("시안을 불러오지 못했습니다.");
-
-      return response.json();
     },
   });
 }

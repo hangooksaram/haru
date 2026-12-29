@@ -1,7 +1,8 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useId } from "react";
+
+import { useRouter } from "next/navigation";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
 import { DraftStepTitle } from "@/components/DraftStepTitle";
@@ -64,7 +65,7 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
     if (firstSubtitleName && !isOwnElementSelected) {
       selectElement(firstSubtitleName);
     }
-  }, [firstSubtitleName, isOwnElementSelected]);
+  }, [firstSubtitleName, isOwnElementSelected, selectElement]);
 
   if (isLoading) {
     return (

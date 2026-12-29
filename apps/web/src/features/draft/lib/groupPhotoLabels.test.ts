@@ -35,7 +35,12 @@ describe("groupPhotoLabels", () => {
 
   it("라벨 순서는 처음 등장한 템플릿 순서를 따른다", () => {
     expect(
-      groupPhotoLabels(["신랑신부", "아기돌사진_01", "가족사진", "아기돌사진_02"]),
+      groupPhotoLabels([
+        "신랑신부",
+        "아기돌사진_01",
+        "가족사진",
+        "아기돌사진_02",
+      ]),
     ).toEqual([
       { label: "신랑신부", slotNames: ["신랑신부"] },
       { label: "아기돌사진", slotNames: ["아기돌사진_01", "아기돌사진_02"] },

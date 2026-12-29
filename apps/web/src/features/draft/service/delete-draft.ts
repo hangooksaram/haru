@@ -1,6 +1,6 @@
 import { prisma } from "@haru/db";
 
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 
 import { deleteDraftPhoto } from "./draft-photo-storage";
 
@@ -12,14 +12,11 @@ export async function deleteDraft(
   currentUserId: string | null,
 ): Promise<boolean> {
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: { photos: true },
   });
 
   if (!draft) return false;
-  if (draft.deletedAt) return false;
-
-  assertDraftOwner(draftId, draft.userId, currentUserId);
 
   await Promise.all(
     draft.photos.map((photo) => deleteDraftPhoto(supabase, photo.storagePath)),

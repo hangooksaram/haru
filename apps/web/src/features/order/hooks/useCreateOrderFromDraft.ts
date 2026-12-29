@@ -2,17 +2,16 @@
 
 import { useMutation } from "@tanstack/react-query";
 
+import { requestApiJson } from "@/lib/requestApi";
+
 export function useCreateOrderFromDraft() {
   return useMutation({
     mutationFn: async (draftId: string) => {
-      const response = await fetch("/api/orders", {
+      return requestApiJson<{ id: string }>("/api/orders", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ draftId }),
+        body: { draftId },
+        errorMessage: "주문 생성에 실패했습니다.",
       });
-      if (!response.ok) throw new Error("주문 생성에 실패했습니다.");
-
-      return (await response.json()) as { id: string };
     },
   });
 }

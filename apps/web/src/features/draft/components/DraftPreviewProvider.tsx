@@ -5,6 +5,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 
@@ -24,7 +25,10 @@ type DraftPreviewContextValue = Pick<
   ReturnType<typeof useDraftPreviewInstance>,
   "containerRef" | "isLoading" | "isBuffering" | "error"
 > &
-  ReturnType<typeof useDraftPreviewControls> & {
+  Pick<
+    ReturnType<typeof useDraftPreviewControls>,
+    "activeElementName" | "selectElement"
+  > & {
     segments: DraftPreviewSegment[];
     isCollapsed: boolean;
     setIsCollapsed: (collapsed: boolean) => void;
@@ -71,20 +75,37 @@ export function DraftPreviewProvider({ templateId, children }: ProviderProps) {
     photos: draft?.photos ?? EMPTY_PHOTOS,
     texts: textsOverride ?? draft?.texts ?? EMPTY_TEXTS,
   });
-  const controls = useDraftPreviewControls(instance);
+  const { activeElementName, selectElement } =
+    useDraftPreviewControls(instance);
+  const { containerRef, isLoading, isBuffering, error } = instance;
 
-  const value: DraftPreviewContextValue = {
-    containerRef: instance.containerRef,
-    isLoading: instance.isLoading,
-    isBuffering: instance.isBuffering,
-    error: instance.error,
-    ...controls,
-    segments,
-    isCollapsed,
-    setIsCollapsed,
-    setSegments,
-    setTextsOverride,
-  };
+  // 재생 중에는 진행률이 계속 바뀐다. 쓰는 값이 그대로면 같은 객체를 넘겨 스텝 전체가 다시 그려지지 않게 한다.
+  const value = useMemo<DraftPreviewContextValue>(
+    () => ({
+      containerRef,
+      isLoading,
+      isBuffering,
+      error,
+      activeElementName,
+      selectElement,
+      segments,
+      isCollapsed,
+      setIsCollapsed,
+      setSegments,
+      setTextsOverride,
+    }),
+    [
+      containerRef,
+      isLoading,
+      isBuffering,
+      error,
+      activeElementName,
+      selectElement,
+      segments,
+      isCollapsed,
+      setSegments,
+    ],
+  );
 
   return (
     <DraftPreviewContext.Provider value={value}>

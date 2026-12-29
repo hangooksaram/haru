@@ -5,10 +5,12 @@ import { Prisma, prisma } from "@haru/db";
 import {
   DraftNotEditableError,
   DraftNotFoundError,
+  InvalidDraftPhotoError,
 } from "@/features/draft/errors";
-import { assertDraftOwner } from "@/features/draft/lib/assertDraftOwner";
+import { assertDraftPhotoPath } from "@/features/draft/lib/assertDraftPhotoPath";
 import { assertValidPhotoFile } from "@/features/draft/lib/assertValidPhotoFile";
 import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtension";
+import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { resolveEmptyPhotoLabels } from "@/features/draft/lib/resolveEmptyPhotoLabels";
 import { selectAcceptablePhotos } from "@/features/draft/lib/selectAcceptablePhotos";
 import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
@@ -40,7 +42,7 @@ export async function createDraftPhotoUploadUrls(
   files.forEach(assertValidPhotoFile);
 
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: {
       template: { select: { elements: true } },
       photos: { select: { name: true } },
@@ -48,8 +50,6 @@ export async function createDraftPhotoUploadUrls(
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
-  if (draft.deletedAt) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
   const labels = extractSortedPhotoElements(draft.template.elements);
@@ -85,16 +85,23 @@ export async function confirmDraftPhotos(
   currentUserId: string | null,
 ): Promise<{ added: DraftPhoto[] }> {
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: { template: { select: { elements: true } } },
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
-  if (draft.deletedAt) throw new DraftNotFoundError(draftId);
-  assertDraftOwner(draftId, draft.userId, currentUserId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
   const labels = extractSortedPhotoElements(draft.template.elements);
+
+  // 일부만 저장되지 않도록 저장을 시작하기 전에 모두 확인한다.
+  for (const { path, label } of items) {
+    assertDraftPhotoPath(draftId, path);
+    if (!labels.includes(label)) {
+      throw new InvalidDraftPhotoError(`템플릿에 없는 라벨입니다: ${label}`);
+    }
+  }
+
   const added: DraftPhoto[] = [];
 
   for (const item of items) {

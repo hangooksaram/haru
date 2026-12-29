@@ -22,6 +22,7 @@ import {
 } from "@/features/draft/constants";
 import { useDeleteDraft } from "@/features/draft/hooks/useDeleteDraft";
 import { useDraft } from "@/features/draft/hooks/useDraft";
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 
 export function DraftResumeDialog() {
   const { draftId, clearDraftId, isFreshlyCreated, acknowledgeResume } =
@@ -75,7 +76,7 @@ export function DraftResumeDialog() {
     if (!draftId) return;
     deleteDraft(draftId, {
       onSuccess: () => {
-        queryClient.removeQueries({ queryKey: ["draft", draftId] });
+        queryClient.removeQueries({ queryKey: draftQueryKey(draftId) });
         clearDraftId();
       },
     });
@@ -101,7 +102,11 @@ export function DraftResumeDialog() {
           >
             새로 시작
           </Button>
-          <Button variant="secondary" onClick={handleResume} disabled={isPending}>
+          <Button
+            variant="secondary"
+            onClick={handleResume}
+            disabled={isPending}
+          >
             이어서 작성
           </Button>
         </DialogFooter>
