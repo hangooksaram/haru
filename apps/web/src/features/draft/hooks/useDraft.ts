@@ -9,6 +9,7 @@ import {
   DraftForbiddenError,
   DraftNotFoundError,
 } from "@/features/draft/errors";
+import { ApiError, requestApiJson } from "@/lib/requestApi";
 
 import type { Draft } from "@/features/draft/types";
 
@@ -18,17 +19,19 @@ export function useDraft(draftId: string | null) {
   const query = useQuery({
     queryKey: ["draft", draftId],
     queryFn: async (): Promise<Draft> => {
-      const response = await fetch(`/api/drafts/${draftId}`);
-
-      if (response.status === 403) {
-        throw new DraftForbiddenError(draftId ?? "");
+      try {
+        return await requestApiJson<Draft>(`/api/drafts/${draftId}`, {
+          errorMessage: "시안을 불러오지 못했습니다.",
+        });
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 403) {
+          throw new DraftForbiddenError(draftId ?? "");
+        }
+        if (error instanceof ApiError && error.status === 404) {
+          throw new DraftNotFoundError(draftId ?? "");
+        }
+        throw error;
       }
-      if (response.status === 404) {
-        throw new DraftNotFoundError(draftId ?? "");
-      }
-      if (!response.ok) throw new Error("시안을 불러오지 못했습니다.");
-
-      return response.json();
     },
     enabled: draftId !== null,
   });

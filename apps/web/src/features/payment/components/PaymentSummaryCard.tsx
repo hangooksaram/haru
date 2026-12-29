@@ -1,5 +1,5 @@
-import { Info, Loader2 } from "lucide-react";
 import Link from "next/link";
+import { Info, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { CTA_BUTTON } from "@/lib/styles";

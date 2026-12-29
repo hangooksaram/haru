@@ -7,6 +7,7 @@ import { computeAutoCrop } from "@/features/draft/lib/computeAutoCrop";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { processPhotoFile } from "@/features/draft/lib/processPhotoFile";
 import { createClient } from "@/lib/supabase/client";
+import { requestApiJson } from "@/lib/requestApi";
 
 import type { Draft, DraftPhoto, PhotoCrop } from "@/features/draft/types";
 
@@ -24,20 +25,17 @@ async function requestReplaceUploadUrl(
   photoId: string,
   file: File,
 ): Promise<{ path: string; token: string }> {
-  const response = await fetch(
+  return requestApiJson<{ path: string; token: string }>(
     `/api/drafts/${draftId}/photos/${photoId}/upload-url`,
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
+      body: {
         contentType: file.type,
         size: file.size,
-      }),
+      },
+      errorMessage: "사진 교체에 실패했습니다.",
     },
   );
-  if (!response.ok) throw new Error("사진 교체에 실패했습니다.");
-
-  return response.json() as Promise<{ path: string; token: string }>;
 }
 
 async function uploadReplacementToStorage(
@@ -58,14 +56,14 @@ async function confirmReplace(
   path: string,
   crop: PhotoCrop,
 ): Promise<DraftPhoto> {
-  const response = await fetch(`/api/drafts/${draftId}/photos/${photoId}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ path, crop }),
-  });
-  if (!response.ok) throw new Error("사진 교체에 실패했습니다.");
-
-  return response.json() as Promise<DraftPhoto>;
+  return requestApiJson<DraftPhoto>(
+    `/api/drafts/${draftId}/photos/${photoId}`,
+    {
+      method: "PUT",
+      body: { path, crop },
+      errorMessage: "사진 교체에 실패했습니다.",
+    },
+  );
 }
 
 export function useReplaceDraftPhoto(draftId: string) {

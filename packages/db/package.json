@@ -6,13 +6,14 @@
   "types": "./src/index.ts",
   "scripts": {
     "postinstall": "prisma generate --config prisma7.config.ts",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.0",
     "@prisma/client": "^7.10.0",
-    "pg": "^8.23.1"
+    "pg": "^8.23.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1",

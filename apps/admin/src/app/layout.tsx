@@ -1,7 +1,8 @@
-import type { Metadata } from "next";
+import { Toaster } from "@/components/ui/sonner";
+
 import "./globals.css";
 
-import { Toaster } from "@/components/ui/sonner";
+import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "하루 어드민",

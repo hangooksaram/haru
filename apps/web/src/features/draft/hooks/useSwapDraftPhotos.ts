@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
+import { requestApi } from "@/lib/requestApi";
 
 import type { Draft } from "@/features/draft/types";
 
@@ -18,12 +19,11 @@ export function useSwapDraftPhotos(draftId: string) {
   return useMutation({
     scope: draftSaveScope(draftId, "photos"),
     mutationFn: async ({ from, to }: SwapDraftPhotosInput) => {
-      const response = await fetch(`/api/drafts/${draftId}/photos/swap`, {
+      await requestApi(`/api/drafts/${draftId}/photos/swap`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ from, to }),
+        body: { from, to },
+        errorMessage: "사진 교체에 실패했습니다.",
       });
-      if (!response.ok) throw new Error("사진 교체에 실패했습니다.");
     },
     onMutate: async ({ from, to }: SwapDraftPhotosInput) => {
       await queryClient.cancelQueries({ queryKey });
@@ -49,7 +49,7 @@ export function useSwapDraftPhotos(draftId: string) {
       }
     },
     onSettled: () => {
-      queryClient.invalidateQueries({ queryKey });
+      void queryClient.invalidateQueries({ queryKey });
     },
   });
 }

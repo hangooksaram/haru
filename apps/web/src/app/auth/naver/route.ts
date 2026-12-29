@@ -1,7 +1,6 @@
-import { randomBytes } from "crypto";
-
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { randomBytes } from "crypto";
 
 import { sanitizeNextPath } from "@/features/auth/lib/sanitizeNextPath";
 import { getNaverAuthUrl } from "@/features/auth/service/naver-oauth";

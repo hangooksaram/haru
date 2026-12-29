@@ -1,6 +1,5 @@
 "use client";
 
-import { Preview } from "@creatomate/preview";
 import {
   useCallback,
   useEffect,
@@ -8,6 +7,8 @@ import {
   useRef,
   useState,
 } from "react";
+
+import { Preview } from "@creatomate/preview";
 
 import { buildPreviewModifications } from "@/features/draft/lib/buildPreviewModifications";
 
@@ -105,6 +106,22 @@ export function useDraftPreviewInstance({
 
         if (isCancelled) return;
         isReadyRef.current = true;
+
+        // 초기 반영을 기다리는 동안 바뀐 사진·텍스트는 아래 effect가 건너뛰었으므로 여기서 다시 반영한다.
+        const latest = latestRef.current;
+        if (
+          latest.photos !== current.photos ||
+          latest.texts !== current.texts
+        ) {
+          const latestModifications = buildPreviewModifications(
+            latest.photos,
+            latest.texts,
+          );
+          prevModificationsRef.current = latestModifications;
+          await instance.setModifications(latestModifications);
+          if (isCancelled) return;
+        }
+
         setDuration(instance.state?.duration ?? 0);
         setPreview(instance);
         setIsLoading(false);

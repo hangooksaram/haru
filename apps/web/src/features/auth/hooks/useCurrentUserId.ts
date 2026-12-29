@@ -10,7 +10,7 @@ export function useCurrentUserId() {
   useEffect(() => {
     const supabase = createClient();
 
-    supabase.auth.getUser().then(({ data }) => {
+    void supabase.auth.getUser().then(({ data }) => {
       setUserId(data.user?.id ?? null);
     });
 

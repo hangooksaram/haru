@@ -13,7 +13,7 @@ export function useIsAnonymousUser() {
   useEffect(() => {
     const supabase = createClient();
 
-    supabase.auth.getUser().then(({ data }) => {
+    void supabase.auth.getUser().then(({ data }) => {
       setIsAnonymous(!data.user || data.user.is_anonymous === true);
     });
   }, []);

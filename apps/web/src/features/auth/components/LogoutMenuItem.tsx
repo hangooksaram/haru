@@ -9,6 +9,8 @@ export function LogoutMenuItem() {
   async function handleSelect() {
     try {
       await logout.mutateAsync();
+      // 이전 유저의 조회 캐시와 화면 상태가 남지 않도록 페이지를 통째로 새로 연다.
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/";
     } catch (error) {
       alert(

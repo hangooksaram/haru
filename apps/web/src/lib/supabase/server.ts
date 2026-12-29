@@ -1,5 +1,5 @@
-import { createServerClient as createSupabaseServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { createServerClient as createSupabaseServerClient } from "@supabase/ssr";
 
 export async function createServerClient() {
   const cookieStore = await cookies();

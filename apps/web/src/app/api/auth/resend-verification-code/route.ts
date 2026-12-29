@@ -1,17 +1,20 @@
 import { NextResponse } from "next/server";
 
+import { z } from "zod";
+
 import { resendVerificationCode } from "@/features/auth/service/resend-verification-code";
+import { parseJsonBody } from "@/lib/parseJsonBody";
 import { toErrorResponse } from "@/lib/toErrorResponse";
 
+const BODY_SCHEMA = z.object({ email: z.string() });
+
 export async function POST(request: Request) {
-  const body = await request.json();
-  const email = body?.email;
-
-  if (typeof email !== "string") {
-    return NextResponse.json({ error: "email이 필요합니다." }, { status: 400 });
-  }
-
   try {
+    const { email } = await parseJsonBody(
+      request,
+      BODY_SCHEMA,
+      "email이 필요합니다.",
+    );
     await resendVerificationCode(email);
 
     return new NextResponse(null, { status: 204 });

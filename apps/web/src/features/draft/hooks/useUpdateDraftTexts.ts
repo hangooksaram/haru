@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
+import { requestApi } from "@/lib/requestApi";
 
 import type { Draft, DraftStep, DraftTextInput } from "@/features/draft/types";
 
@@ -22,14 +23,11 @@ export function useUpdateDraftTexts(draftId: string | undefined) {
   return useMutation({
     scope: draftId ? draftSaveScope(draftId, "texts") : undefined,
     mutationFn: async ({ draftId, texts, lastStep }: Variables) => {
-      const response = await fetch(`/api/drafts/${draftId}/texts`, {
+      await requestApi(`/api/drafts/${draftId}/texts`, {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ texts, lastStep }),
+        body: { texts, lastStep },
+        errorMessage: "텍스트 저장에 실패했습니다.",
       });
-      if (!response.ok) {
-        throw new Error("텍스트 저장에 실패했습니다.");
-      }
     },
     onSuccess: (_data, { draftId, lastStep }) => {
       if (!lastStep) return;

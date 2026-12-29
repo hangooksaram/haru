@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { redirect } from "next/navigation";
 
 import { VerifyEmailForm } from "@/features/auth/components/VerifyEmailForm";
@@ -18,7 +19,7 @@ export default async function VerifyEmailPage({ searchParams }: Props) {
   return (
     <div className="mx-auto flex max-w-sm flex-col gap-8 px-6 py-20">
       <div className="flex items-center justify-center gap-2 text-2xl font-black tracking-tight">
-        <img src="/icon.svg" alt="" width={28} height={28} />
+        <Image src="/icon.svg" alt="" width={28} height={28} />
         haru<span className="text-brand">.</span>
       </div>
       <VerifyEmailForm

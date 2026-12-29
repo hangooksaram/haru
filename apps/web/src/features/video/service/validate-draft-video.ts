@@ -1,27 +1,21 @@
-"use server";
-
 import { prisma } from "@haru/db";
 
 import { DraftNotFoundError } from "@/features/draft/errors";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { isVideoRequestValid } from "@/features/video/lib/isVideoRequestValid";
 import { validateVideoRequest } from "@/features/video/service/validate-video-request";
-import { createServerClient } from "@/lib/supabase/server";
 
-export type VideoRequestValidation = {
-  passed: boolean;
-  errors: string[];
-};
+import type { VideoRequestValidation } from "@/features/video/types";
+import type { SupabaseClient } from "@supabase/supabase-js";
 
 // 정책: /payment 입장 시 서버가 영상 요청 내용을 검증한다.
-export async function validateVideoRequestAction(
+export async function validateDraftVideo(
+  supabase: SupabaseClient,
   draftId: string,
+  currentUserId: string | null,
 ): Promise<VideoRequestValidation> {
-  const supabase = await createServerClient();
-  const { data } = await supabase.auth.getUser();
-
   const draft = await prisma.draft.findUnique({
-    where: { id: draftId, ...ownedDraftWhere(data.user?.id ?? null) },
+    where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: { photos: true },
   });
 

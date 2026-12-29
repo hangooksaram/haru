@@ -30,7 +30,7 @@ describe("useUpdateDraftPhotoCrop", () => {
   it("위치 저장이 실패하면 '위치 저장에 실패했습니다.'로 안내한다", async () => {
     vi.stubGlobal(
       "fetch",
-      vi.fn(async () => ({ ok: false }) as Response),
+      vi.fn(async () => Response.json(null, { status: 500 }) as Response),
     );
     const { result } = renderHook(() => useUpdateDraftPhotoCrop("draft-1"), {
       wrapper: createWrapper(),

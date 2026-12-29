@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 0",
     "typecheck": "tsc --noEmit",
     "test": "vitest run"
   },
@@ -37,10 +37,12 @@
     "react-day-picker": "^10.0.2",
     "react-dom": "catalog:",
     "react-easy-crop": "6.2.5",
+    "server-only": "^0.0.1",
     "shadcn": "catalog:",
     "sharp": "0.35.6",
     "sonner": "^2.0.8",
-    "tw-animate-css": "catalog:"
+    "tw-animate-css": "catalog:",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "catalog:",
@@ -51,6 +53,7 @@
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "^6.1.2",
+    "babel-plugin-react-compiler": "^1.0.0",
     "jsdom": "^30.1.2",
     "postcss": "catalog:",
     "tailwindcss": "catalog:",
