@@ -6,6 +6,7 @@ import {
   DraftNotEditableError,
   DraftPhotoNotFoundError,
 } from "@/features/draft/errors";
+import { assertDraftPhotoPath } from "@/features/draft/lib/assertDraftPhotoPath";
 import { assertValidPhotoFile } from "@/features/draft/lib/assertValidPhotoFile";
 import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtension";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
@@ -69,7 +70,7 @@ export async function confirmReplaceDraftPhoto(
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 
-  await deleteDraftPhoto(supabase, photo.storagePath);
+  assertDraftPhotoPath(photo.draftId, path);
 
   // 정책: 사진을 교체하면 새 사진으로 다시 자동 크롭한다. (crop은 클라이언트가 계산해 보낸다)
   const updated = await prisma.draftPhoto.update({
@@ -77,5 +78,26 @@ export async function confirmReplaceDraftPhoto(
     data: { storagePath: path, crop },
   });
 
+  // 같은 확정 요청이 다시 오면 기존 경로가 곧 새 사진이므로 지우지 않는다.
+  if (photo.storagePath !== path) {
+    await deletePreviousPhotoSafely(supabase, photo.storagePath);
+  }
+
   return toDraftPhoto(supabase, updated);
+}
+
+// 기존 파일을 못 지워도 교체는 이미 저장됐으므로 실패시키지 않는다.
+async function deletePreviousPhotoSafely(
+  supabase: SupabaseClient,
+  path: string,
+): Promise<void> {
+  try {
+    await deleteDraftPhoto(supabase, path);
+  } catch (error) {
+    console.error(
+      "[confirmReplaceDraftPhoto] previous photo delete failed",
+      path,
+      error,
+    );
+  }
 }

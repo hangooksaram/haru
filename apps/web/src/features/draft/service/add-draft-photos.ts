@@ -5,7 +5,9 @@ import { Prisma, prisma } from "@haru/db";
 import {
   DraftNotEditableError,
   DraftNotFoundError,
+  InvalidDraftPhotoError,
 } from "@/features/draft/errors";
+import { assertDraftPhotoPath } from "@/features/draft/lib/assertDraftPhotoPath";
 import { assertValidPhotoFile } from "@/features/draft/lib/assertValidPhotoFile";
 import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtension";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
@@ -93,6 +95,15 @@ export async function confirmDraftPhotos(
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
   const labels = extractSortedPhotoElements(draft.template.elements);
+
+  // 일부만 저장되지 않도록 저장을 시작하기 전에 모두 확인한다.
+  for (const { path, label } of items) {
+    assertDraftPhotoPath(draftId, path);
+    if (!labels.includes(label)) {
+      throw new InvalidDraftPhotoError(`템플릿에 없는 라벨입니다: ${label}`);
+    }
+  }
+
   const added: DraftPhoto[] = [];
 
   for (const item of items) {
