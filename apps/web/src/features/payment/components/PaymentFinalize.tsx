@@ -4,11 +4,18 @@ import { useEffect, useRef } from "react";
 import { CircleCheck, LoaderCircle } from "lucide-react";
 
 import { useOrder } from "@/features/order/hooks/useOrder";
+import {
+  PaymentFailedError,
+  PaymentNotSavedError,
+  PaymentUnconfirmedError,
+} from "@/features/payment/errors";
 import { useFinalizePayment } from "@/features/payment/hooks/useFinalizePayment";
+import { buildPaymentLoginPath } from "@/features/payment/lib/buildPaymentLoginPath";
 import { PaymentVideoStatus } from "@/features/video/components/PaymentVideoStatus";
 
 import { ClearDraftIdOnPaymentSuccess } from "./ClearDraftIdOnPaymentSuccess";
 import { PaymentFailureView } from "./PaymentFailureView";
+import { PaymentUnconfirmedView } from "./PaymentUnconfirmedView";
 
 type Props = {
   templateId: string;
@@ -23,7 +30,7 @@ export function PaymentFinalize({
   paymentKey,
   amount,
 }: Props) {
-  const { mutate, isSuccess, isError, error } = useFinalizePayment();
+  const { mutate, isSuccess, error } = useFinalizePayment();
   const { data: order } = useOrder(orderId);
   const hasRequestedRef = useRef(false);
 
@@ -35,12 +42,26 @@ export function PaymentFinalize({
     mutate({ orderId, paymentKey, amount });
   }, [mutate, orderId, paymentKey, amount]);
 
-  if (isError) {
+  const isApproved = error instanceof PaymentNotSavedError;
+  if (isApproved || error instanceof PaymentUnconfirmedError) {
+    return (
+      <PaymentUnconfirmedView
+        isApproved={isApproved}
+        onRetry={() => mutate({ orderId, paymentKey, amount })}
+      />
+    );
+  }
+
+  if (error instanceof PaymentFailedError) {
     return (
       <PaymentFailureView
-        templateId={templateId}
-        orderId={orderId}
-        message={error.message}
+        reason={error.reason}
+        detail={error.message}
+        href={
+          error.reason === "unauthenticated"
+            ? buildPaymentLoginPath({ templateId, orderId, paymentKey, amount })
+            : `/draft/${templateId}/payment`
+        }
       />
     );
   }

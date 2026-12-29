@@ -15,6 +15,7 @@ export const SERVER_ENV_KEYS = [
   "SUPABASE_SERVICE_ROLE_KEY",
   "SUPABASE_URL",
   "TOSS_PAYMENTS_SECRET_KEY",
+  "TOSS_PAYMENTS_SECURITY_KEY",
 ] as const;
 
 type ServerEnvKey = (typeof SERVER_ENV_KEYS)[number];
