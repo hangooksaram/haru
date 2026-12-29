@@ -6,8 +6,9 @@ import { startVideoRender } from "./start-video-render";
 
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-const { findOrder, createVideo, updateVideo } = vi.hoisted(() => ({
+const { findOrder, findVideo, createVideo, updateVideo } = vi.hoisted(() => ({
   findOrder: vi.fn(),
+  findVideo: vi.fn(),
   createVideo: vi.fn(),
   updateVideo: vi.fn(),
 }));
@@ -18,12 +19,15 @@ const { requestCreatomateRender } = vi.hoisted(() => ({
   requestCreatomateRender: vi.fn(),
 }));
 
-vi.mock("@haru/db", () => ({
-  prisma: {
+vi.mock("@haru/db", () => {
+  const prisma = {
     order: { findUnique: findOrder },
-    video: { create: createVideo, update: updateVideo },
-  },
-}));
+    video: { findFirst: findVideo, create: createVideo, update: updateVideo },
+    $queryRaw: vi.fn(),
+    $transaction: (run: (tx: unknown) => unknown) => run(prisma),
+  };
+  return { prisma };
+});
 vi.mock("@/features/video/service/build-video-modifications", () => ({
   buildVideoModifications: vi.fn().mockResolvedValue({ "Title-1": "안녕" }),
 }));
@@ -51,6 +55,7 @@ describe("startVideoRender", () => {
     vi.clearAllMocks();
     vi.stubEnv("APP_URL", "https://haru.test");
     vi.stubEnv("CREATOMATE_WEBHOOK_SECRET", "secret");
+    findVideo.mockResolvedValue(null);
     createVideo.mockResolvedValue({ id: "video-1" });
   });
 
@@ -60,6 +65,16 @@ describe("startVideoRender", () => {
     await expect(startVideoRender(supabase, "order-1")).rejects.toThrow(
       VideoRenderNotAllowedError,
     );
+    expect(createVideo).not.toHaveBeenCalled();
+    expect(requestCreatomateRender).not.toHaveBeenCalled();
+  });
+
+  it("이미 제작을 요청한 주문이면 다시 제작하지 않는다", async () => {
+    mockOrder("paid");
+    findVideo.mockResolvedValue({ id: "video-0" });
+
+    await startVideoRender(supabase, "order-1");
+
     expect(createVideo).not.toHaveBeenCalled();
     expect(requestCreatomateRender).not.toHaveBeenCalled();
   });

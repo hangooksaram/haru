@@ -20,8 +20,8 @@ export default async function PaymentSuccessPage({
   if (!orderId || !paymentKey || !amount) {
     return (
       <PaymentFailureView
-        templateId={templateId}
-        message="결제 정보가 올바르지 않습니다."
+        reason="invalid_order"
+        href={`/draft/${templateId}/payment`}
       />
     );
   }
