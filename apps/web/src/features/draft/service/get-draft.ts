@@ -22,7 +22,6 @@ export async function getDraft(
   });
 
   if (!draft) return null;
-  if (draft.deletedAt) return null;
 
   const photos = await Promise.all(
     draft.photos.map((photo) => toDraftPhoto(supabase, photo)),

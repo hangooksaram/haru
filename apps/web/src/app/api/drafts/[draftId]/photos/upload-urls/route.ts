@@ -1,42 +1,40 @@
 import { NextResponse } from "next/server";
 
+import { z } from "zod";
+
 import { createDraftPhotoUploadUrls } from "@/features/draft/service/add-draft-photos";
 import { createServerClient } from "@/lib/supabase/server";
+import { parseJsonBody } from "@/lib/parseJsonBody";
 import { toErrorResponse } from "@/lib/toErrorResponse";
 
 type Params = {
   params: Promise<{ draftId: string }>;
 };
 
-type FileMetaInput = {
-  contentType: string;
-  size: number;
-};
+const BODY_SCHEMA = z.object({
+  label: z.string().optional(),
+  files: z
+    .array(z.object({ contentType: z.string(), size: z.number() }))
+    .min(1),
+});
 
 export async function POST(request: Request, { params }: Params) {
   const { draftId } = await params;
-  const body = (await request.json()) as {
-    label?: string;
-    files?: FileMetaInput[];
-  };
-
-  if (!body.files || body.files.length === 0) {
-    return NextResponse.json(
-      { error: "업로드할 파일이 없습니다." },
-      { status: 400 },
-    );
-  }
-
   try {
+    const { label, files } = await parseJsonBody(
+      request,
+      BODY_SCHEMA,
+      "업로드할 파일 정보가 올바르지 않습니다.",
+    );
     const supabase = await createServerClient();
     const { data } = await supabase.auth.getUser();
 
     const result = await createDraftPhotoUploadUrls(
       supabase,
       draftId,
-      body.files,
+      files,
       data.user?.id ?? null,
-      typeof body.label === "string" ? body.label : undefined,
+      label,
     );
 
     return NextResponse.json(result);

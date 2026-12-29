@@ -7,7 +7,7 @@ import { isVerificationCodeExpired } from "@/features/auth/lib/isVerificationCod
 import { mergeAnonymousAccount } from "@/features/auth/service/merge-anonymous-account";
 import { upsertUserProfile } from "@/features/auth/service/upsert-user-profile";
 import { findUserIdByEmail } from "@/features/auth/service/user-profile";
-import { getSupabaseAdminClient } from "@/lib/supabase";
+import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { createServerClient } from "@/lib/supabase/server";
 
 // 인증 코드를 확인하면 Supabase가 세션을 만들어 바로 로그인된다.

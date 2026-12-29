@@ -1,6 +1,6 @@
 import { prisma } from "@haru/db";
 
-import { TemplateNotFoundError } from "@/features/draft/errors";
+import { TemplateNotFoundError } from "@/features/template/errors";
 import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
 import { countPhotoElements } from "@/features/template/lib/countPhotoElements";
 import { resolveTemplateSummary } from "@/features/template/lib/resolveTemplateSummary";

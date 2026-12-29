@@ -1,3 +1,5 @@
+import { getServerEnv } from "@/lib/serverEnv";
+
 import { TossPaymentConfirmError } from "../errors";
 
 import type { TossPayment } from "../types";
@@ -12,7 +14,7 @@ const ALREADY_PROCESSED_CODES = [
 ];
 
 function buildTossAuthHeader(): string {
-  const secretKey = process.env.TOSS_PAYMENTS_SECRET_KEY!;
+  const secretKey = getServerEnv("TOSS_PAYMENTS_SECRET_KEY");
   return `Basic ${Buffer.from(`${secretKey}:`).toString("base64")}`;
 }
 

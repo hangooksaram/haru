@@ -1,5 +1,3 @@
-import type { Metadata } from "next";
-import "./globals.css";
 import { Gothic_A1 } from "next/font/google";
 import localFont from "next/font/local";
 import { cn } from "@/lib/utils";
@@ -7,6 +5,10 @@ import { Toaster } from "@/components/ui/sonner";
 import { DevThemePanel } from "@/components/DevThemePanel";
 
 import { Providers } from "./providers";
+
+import "./globals.css";
+
+import type { Metadata } from "next";
 
 const gothicA1 = Gothic_A1({
   subsets: ["latin"],

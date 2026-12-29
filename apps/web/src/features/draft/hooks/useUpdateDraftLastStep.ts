@@ -2,7 +2,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
+import { requestApi } from "@/lib/requestApi";
 
 import type { Draft, DraftStep } from "@/features/draft/types";
 
@@ -16,15 +18,14 @@ export function useUpdateDraftLastStep() {
 
   return useMutation({
     mutationFn: async ({ draftId, lastStep }: Variables) => {
-      const response = await fetch(`/api/drafts/${draftId}`, {
+      await requestApi(`/api/drafts/${draftId}`, {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ lastStep }),
+        body: { lastStep },
+        errorMessage: "마지막 단계를 저장하지 못했습니다.",
       });
-      if (!response.ok) throw new Error("마지막 단계를 저장하지 못했습니다.");
     },
     onSuccess: (_data, { draftId, lastStep }) => {
-      queryClient.setQueryData<Draft>(["draft", draftId], (draft) =>
+      queryClient.setQueryData<Draft>(draftQueryKey(draftId), (draft) =>
         draft && isLaterDraftStep(lastStep, draft.lastStep)
           ? { ...draft, lastStep }
           : draft,

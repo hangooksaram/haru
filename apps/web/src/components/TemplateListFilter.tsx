@@ -7,9 +7,9 @@ import { Input } from "@/components/ui/input";
 import { filterTemplates } from "@/features/template/lib/filterTemplates";
 import { resolveInitialTag } from "@/features/template/lib/resolveInitialTag";
 
-import type { Template } from "@/features/template/types";
 import { TemplateVideoCard } from "./TemplateVideoCard";
 import { getVideoSrcForIndex } from "./video-slides";
+import type { Template } from "@/features/template/types";
 
 type Props = {
   templates: Template[];

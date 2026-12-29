@@ -7,6 +7,7 @@ import { isVideoRequestValid } from "@/features/video/lib/isVideoRequestValid";
 import { buildVideoModifications } from "@/features/video/service/build-video-modifications";
 import { requestCreatomateDryRun } from "@/features/video/service/creatomate-dry-run";
 import { requestCreatomateRender } from "@/features/video/service/creatomate-render";
+import { getServerEnv } from "@/lib/serverEnv";
 
 import type { Video } from "@haru/db";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -15,8 +16,8 @@ const VIDEO_REQUEST_INVALID_MESSAGE = "영상 요청 검증에 실패했습니�
 
 // Creatomate가 완료·실패를 알릴 주소. 웹훅 서명이 없어 비밀 토큰으로 발신자를 확인한다.
 function buildCreatomateWebhookUrl(): string {
-  const url = new URL("/api/webhooks/creatomate", process.env.APP_URL);
-  url.searchParams.set("token", process.env.CREATOMATE_WEBHOOK_SECRET!);
+  const url = new URL("/api/webhooks/creatomate", getServerEnv("APP_URL"));
+  url.searchParams.set("token", getServerEnv("CREATOMATE_WEBHOOK_SECRET"));
   return url.toString();
 }
 

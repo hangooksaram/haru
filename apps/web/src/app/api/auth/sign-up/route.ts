@@ -1,22 +1,28 @@
 import { NextResponse } from "next/server";
 
+import { z } from "zod";
+
 import { signUp } from "@/features/auth/service/sign-up";
+import { parseJsonBody } from "@/lib/parseJsonBody";
 import { toErrorResponse } from "@/lib/toErrorResponse";
 
+const BODY_SCHEMA = z.object({
+  email: z.string(),
+  password: z.string(),
+  agreedToTerms: z.boolean().optional(),
+});
+
 export async function POST(request: Request) {
-  const body = await request.json();
-  const email = body?.email;
-  const password = body?.password;
-  const agreedToTerms = body?.agreedToTerms === true;
-
-  if (typeof email !== "string" || typeof password !== "string") {
-    return NextResponse.json(
-      { error: "email, password가 필요합니다." },
-      { status: 400 },
-    );
-  }
-
   try {
+    const {
+      email,
+      password,
+      agreedToTerms = false,
+    } = await parseJsonBody(
+      request,
+      BODY_SCHEMA,
+      "email, password가 필요합니다.",
+    );
     const result = await signUp(email, password, agreedToTerms);
 
     if (result.status === "signed_in") {

@@ -1,3 +1,5 @@
+import "server-only";
+
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 
 // 템플릿 썸네일은 누구나 보는 상품 미리보기라 Cloudflare R2의 공개 버킷(R2_THUMBNAIL_BUCKET)에 둔다.

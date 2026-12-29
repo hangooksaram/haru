@@ -1,13 +1,17 @@
 "use client";
 
-import { ANONYMOUS, loadTossPayments } from "@tosspayments/tosspayments-sdk";
 import { useEffect, useState } from "react";
+import { ANONYMOUS, loadTossPayments } from "@tosspayments/tosspayments-sdk";
+import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
 import { useCurrentUserId } from "@/features/auth/hooks/useCurrentUserId";
 import { useOrder } from "@/features/order/hooks/useOrder";
 
 import type { TossPaymentsWidgets } from "@tosspayments/tosspayments-sdk";
+
+const WIDGET_LOAD_ERROR_MESSAGE =
+  "결제 화면을 불러오지 못했습니다. 새로고침해 주세요.";
 
 type Props = {
   orderId: string;
@@ -43,7 +47,10 @@ export function PaymentWidget({ orderId, templateId }: Props) {
       if (!isCancelled) setWidgets(widgetsInstance);
     }
 
-    initialize();
+    initialize().catch((error: unknown) => {
+      console.error("[PaymentWidget] initialize failed", error);
+      if (!isCancelled) toast.error(WIDGET_LOAD_ERROR_MESSAGE);
+    });
 
     return () => {
       isCancelled = true;

@@ -3,6 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 
 import { createClient } from "@/lib/supabase/client";
+import { requestApiJson } from "@/lib/requestApi";
 
 export function useCreateDraft() {
   return useMutation({
@@ -14,14 +15,11 @@ export function useCreateDraft() {
         if (error) throw error;
       }
 
-      const response = await fetch("/api/drafts", {
+      return requestApiJson<{ id: string }>("/api/drafts", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ templateId }),
+        body: { templateId },
+        errorMessage: "시안 생성에 실패했습니다.",
       });
-      if (!response.ok) throw new Error("시안 생성에 실패했습니다.");
-
-      return (await response.json()) as { id: string };
     },
   });
 }

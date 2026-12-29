@@ -2,7 +2,9 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
+import { requestApiJson } from "@/lib/requestApi";
 
 import type { Draft, DraftPhoto, PhotoCrop } from "@/features/draft/types";
 
@@ -21,20 +23,17 @@ export function useUpdateDraftPhotoCrop(draftId: string) {
       photoId,
       crop,
     }: UpdateDraftPhotoCropInput): Promise<DraftPhoto> => {
-      const response = await fetch(
+      return requestApiJson<DraftPhoto>(
         `/api/drafts/${draftId}/photos/${photoId}/crop`,
         {
           method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ crop }),
+          body: { crop },
+          errorMessage: "위치 저장에 실패했습니다.",
         },
       );
-      if (!response.ok) throw new Error("위치 저장에 실패했습니다.");
-
-      return response.json() as Promise<DraftPhoto>;
     },
     onSuccess: (photo) => {
-      queryClient.setQueryData<Draft>(["draft", draftId], (previous) =>
+      queryClient.setQueryData<Draft>(draftQueryKey(draftId), (previous) =>
         previous
           ? {
               ...previous,

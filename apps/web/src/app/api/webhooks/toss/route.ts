@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 
 import { verifyTossWebhookSignature } from "@/features/payment/lib/verifyTossWebhookSignature";
 import { handleTossWebhook } from "@/features/payment/service/handle-toss-webhook";
+import { getServerEnv } from "@/lib/serverEnv";
 
 type PaymentStatusChangedEvent = {
   eventType: "PAYMENT_STATUS_CHANGED";
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
     transmissionTime: request.headers.get(
       "tosspayments-webhook-transmission-time",
     ),
-    securityKey: process.env.TOSS_PAYMENTS_SECURITY_KEY!,
+    securityKey: getServerEnv("TOSS_PAYMENTS_SECURITY_KEY"),
   });
   if (!isFromToss) {
     return NextResponse.json(

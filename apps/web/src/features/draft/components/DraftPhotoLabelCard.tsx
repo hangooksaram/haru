@@ -1,7 +1,7 @@
 "use client";
 
-import { ChevronDown, SquareMousePointer } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { ChevronDown, SquareMousePointer } from "lucide-react";
 
 import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import {

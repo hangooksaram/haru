@@ -123,7 +123,7 @@ export async function PATCH(
     console.error("[템플릿 공개 관리] 업데이트 실패", error);
     return Response.json(
       { success: false, message: "업데이트 중 오류가 발생했습니다." },
-      { status: 404 },
+      { status: 500 },
     );
   }
 }

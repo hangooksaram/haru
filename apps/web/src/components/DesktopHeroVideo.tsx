@@ -1,10 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import type { HeroSlide } from "@/components/video-slides";
 import { getPlaceholderBgClass } from "@/features/template/lib/getPlaceholderBgClass";
 import { useHeroSlider } from "@/hooks/useHeroSlider";
 import {
@@ -14,6 +13,7 @@ import {
 import { CONTAINER_INSET_LEFT, CONTAINER_INSET_RIGHT } from "@/lib/layout";
 import { HERO_TITLE } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import type { HeroSlide } from "@/components/video-slides";
 
 type Props = {
   slides: HeroSlide[];

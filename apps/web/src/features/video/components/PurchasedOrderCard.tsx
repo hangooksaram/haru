@@ -30,7 +30,6 @@ export function PurchasedOrderCard({ order }: Props) {
   return (
     <div className="flex flex-col gap-2.5">
       {videoUrl && isPlaying ? (
-        // eslint-disable-next-line jsx-a11y/media-has-caption
         <video
           src={videoUrl}
           controls

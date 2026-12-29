@@ -1,9 +1,6 @@
 "use server";
 
-import {
-  OrderForbiddenError,
-  OrderNotFoundError,
-} from "@/features/order/errors";
+import { OrderNotFoundError } from "@/features/order/errors";
 import { createServerClient } from "@/lib/supabase/server";
 
 import {
@@ -54,10 +51,8 @@ export async function finalizePaymentAction(
       return { ok: false, reason: "rejected", message: error.message };
     }
 
-    // 주문이 없는 경우와 본인 주문이 아닌 경우를 구분하면 주문 존재 여부가 노출되므로 구분하지 않는다.
     if (
       error instanceof OrderNotFoundError ||
-      error instanceof OrderForbiddenError ||
       error instanceof PaymentAmountMismatchError
     ) {
       return { ok: false, reason: "invalid_order" };

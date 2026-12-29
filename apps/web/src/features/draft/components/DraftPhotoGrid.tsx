@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -9,7 +10,6 @@ import {
   useSensor,
   useSensors,
 } from "@dnd-kit/core";
-import { useEffect, useRef, useState } from "react";
 
 import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import { type DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";

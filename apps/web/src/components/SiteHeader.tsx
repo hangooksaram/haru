@@ -1,10 +1,10 @@
 import Link from "next/link";
-import type { CSSProperties } from "react";
 
 import { Button } from "@/components/ui/button";
 import { ProfileBadge } from "@/features/auth/components/ProfileBadge";
 import { CONTAINER_PADDING_X } from "@/lib/layout";
 import { cn } from "@/lib/utils";
+import type { CSSProperties } from "react";
 
 const CTA_LABEL = "시안 만들기";
 

@@ -170,4 +170,37 @@ describe("useDraftPreviewControls", () => {
 
     expect(result.current.playbackProgress).toBeCloseTo(500 / 2000);
   });
+
+  it("미리보기를 준비하는 동안 바뀐 텍스트도 준비가 끝나면 반영한다", async () => {
+    const photos: DraftPhoto[] = [];
+    let finishInitial = () => {};
+    const { result, rerender } = renderHook(
+      ({ texts }: { texts: DraftSavedText[] }) =>
+        useDraftPreviewInstance({
+          templateId: "template-1",
+          photos,
+          texts,
+        }),
+      { initialProps: { texts: [{ name: "상호명", text: "이전" }] } },
+    );
+    act(() => result.current.containerRef(document.createElement("div")));
+    const preview = instances[instances.length - 1];
+    preview.setModifications.mockImplementationOnce(
+      () => new Promise<void>((resolve) => (finishInitial = resolve)),
+    );
+
+    await act(async () => {
+      preview.onReady?.();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+    rerender({ texts: [{ name: "상호명", text: "이후" }] });
+    await act(async () => {
+      finishInitial();
+      await new Promise((resolve) => setTimeout(resolve));
+    });
+
+    expect(JSON.stringify(preview.setModifications.mock.lastCall)).toContain(
+      "이후",
+    );
+  });
 });

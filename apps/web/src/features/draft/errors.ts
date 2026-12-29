@@ -1,17 +1,7 @@
 import { AppError } from "@/lib/AppError";
 
-export class TemplateNotFoundError extends AppError {
-  readonly status = 404;
-  readonly publicMessage = "템플릿을 찾을 수 없습니다.";
-}
-
+// 남의 시안이 존재한다는 사실이 드러나지 않도록, 본인 시안이 아닐 때도 이 에러를 던진다.
 export class DraftNotFoundError extends AppError {
-  readonly status = 404;
-  readonly publicMessage = "시안을 찾을 수 없습니다.";
-}
-
-// 남의 시안이 존재한다는 사실이 드러나지 않도록 DraftNotFoundError와 같은 응답을 준다.
-export class DraftForbiddenError extends AppError {
   readonly status = 404;
   readonly publicMessage = "시안을 찾을 수 없습니다.";
 }

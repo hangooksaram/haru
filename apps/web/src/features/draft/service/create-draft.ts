@@ -1,6 +1,6 @@
 import { Prisma, prisma } from "@haru/db";
 
-import { TemplateNotFoundError } from "@/features/draft/errors";
+import { TemplateNotFoundError } from "@/features/template/errors";
 
 // 정책: 시안 생성 스텝에 진입하면 그 템플릿의 기존 시안을 돌려주고, 없을 때만 새로 만든다.
 export async function createDraft(

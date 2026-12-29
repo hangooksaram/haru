@@ -27,7 +27,7 @@ export async function toOrderVideoState(
   };
 }
 
-// 주문이 없으면 null. 본인 주문이 아니면 OrderForbiddenError를 던진다.
+// 주문이 없으면 null. 본인 주문이 아니면 OrderNotFoundError를 던진다.
 export async function getOrderVideo(
   orderId: string,
   currentUserId: string | null,

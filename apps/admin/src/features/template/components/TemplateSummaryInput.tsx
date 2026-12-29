@@ -34,12 +34,12 @@ export function TemplateSummaryInput({ templateId, lang, value }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ summary: { [lang]: text } }),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
 
-      if (result.success) {
+      if (result?.success) {
         router.refresh();
       } else {
-        toast.error(result.message ?? "저장 중 오류가 발생했습니다.");
+        toast.error(result?.message ?? "저장 중 오류가 발생했습니다.");
       }
     });
   }

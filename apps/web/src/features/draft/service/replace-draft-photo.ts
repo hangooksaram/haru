@@ -36,12 +36,11 @@ export async function createReplaceDraftPhotoUploadUrl(
   const photo = await prisma.draftPhoto.findUnique({
     where: { id: photoId, draft: ownedDraftWhere(currentUserId) },
     include: {
-      draft: { select: { status: true, deletedAt: true } },
+      draft: { select: { status: true } },
     },
   });
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
-  if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 
@@ -61,12 +60,11 @@ export async function confirmReplaceDraftPhoto(
   const photo = await prisma.draftPhoto.findUnique({
     where: { id: photoId, draft: ownedDraftWhere(currentUserId) },
     include: {
-      draft: { select: { status: true, deletedAt: true } },
+      draft: { select: { status: true } },
     },
   });
 
   if (!photo) throw new DraftPhotoNotFoundError(photoId);
-  if (photo.draft.deletedAt) throw new DraftPhotoNotFoundError(photoId);
   if (photo.draft.status !== "editing")
     throw new DraftNotEditableError(photoId);
 

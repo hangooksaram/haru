@@ -100,7 +100,7 @@ export function DraftConflictDialog({ templateId }: Props) {
       onError: (restoreError) => {
         // 이미 처리된 요청 등 복구 조건이 맞지 않으면 서버 기준 현재 시안으로 다시 맞춘다.
         if (restoreError instanceof DraftRestoreConflictError) {
-          queryClient.invalidateQueries({
+          void queryClient.invalidateQueries({
             queryKey: currentDraftQueryKey(templateId),
           });
           removeConflictParam();

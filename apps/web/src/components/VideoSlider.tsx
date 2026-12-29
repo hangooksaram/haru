@@ -1,13 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useRef } from "react";
+import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import type { HeroSlide } from "@/components/video-slides";
 import { useHeroSlider } from "@/hooks/useHeroSlider";
 import { CTA_BUTTON } from "@/lib/styles";
 import { cn } from "@/lib/utils";
+import type { HeroSlide } from "@/components/video-slides";
 
 type Props = {
   slides: HeroSlide[];

@@ -91,6 +91,7 @@ describe("토스 결제 웹훅", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     vi.stubEnv("TOSS_PAYMENTS_SECURITY_KEY", SECURITY_KEY);
+    vi.stubEnv("TOSS_PAYMENTS_SECRET_KEY", "secret");
     vi.stubGlobal("fetch", fetchMock);
     vi.spyOn(console, "error").mockImplementation(() => {});
     updateOrder.mockResolvedValue({ count: 1 });

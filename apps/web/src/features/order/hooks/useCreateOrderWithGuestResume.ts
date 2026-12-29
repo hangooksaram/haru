@@ -1,7 +1,7 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useLayoutEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { DRAFT_CONFLICT_PARAM } from "@/features/draft/constants";
@@ -59,8 +59,8 @@ export function useCreateOrderWithGuestResume(
     acknowledgeResume();
 
     const supabase = createClient();
-    supabase.auth.getUser().then(({ data }) => {
-      if (!data.user?.is_anonymous) createOrderAndNavigate(draftId);
+    void supabase.auth.getUser().then(({ data }) => {
+      if (!data.user?.is_anonymous) void createOrderAndNavigate(draftId);
     });
   }, [
     draftId,

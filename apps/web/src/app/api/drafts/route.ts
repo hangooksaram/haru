@@ -1,21 +1,21 @@
 import { NextResponse } from "next/server";
 
+import { z } from "zod";
+
 import { createDraft } from "@/features/draft/service/create-draft";
 import { createServerClient } from "@/lib/supabase/server";
+import { parseJsonBody } from "@/lib/parseJsonBody";
 import { toErrorResponse } from "@/lib/toErrorResponse";
 
+const BODY_SCHEMA = z.object({ templateId: z.string().min(1) });
+
 export async function POST(request: Request) {
-  const body = await request.json();
-  const templateId = body?.templateId;
-
-  if (typeof templateId !== "string" || templateId.length === 0) {
-    return NextResponse.json(
-      { error: "templateId가 필요합니다." },
-      { status: 400 },
-    );
-  }
-
   try {
+    const { templateId } = await parseJsonBody(
+      request,
+      BODY_SCHEMA,
+      "templateId가 필요합니다.",
+    );
     const supabase = await createServerClient();
     const { data } = await supabase.auth.getUser();
 

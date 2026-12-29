@@ -1,3 +1,5 @@
+import "server-only";
+
 const CREATOMATE_API_URL = "https://api.creatomate.com";
 
 export type CreatomateTemplate = {

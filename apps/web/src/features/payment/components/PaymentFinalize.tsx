@@ -1,7 +1,7 @@
 "use client";
 
-import { CircleCheck, LoaderCircle } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { CircleCheck, LoaderCircle } from "lucide-react";
 
 import { useOrder } from "@/features/order/hooks/useOrder";
 import {

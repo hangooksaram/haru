@@ -2,21 +2,21 @@
 
 import { useQuery } from "@tanstack/react-query";
 
+import { requestApiJson } from "@/lib/requestApi";
+
 import type { CurrentDraft } from "@/features/draft/types";
 
 export function currentDraftQueryKey(templateId: string) {
-  return ["currentDraft", templateId] as const;
+  return ["current-draft", templateId] as const;
 }
 
 export async function fetchCurrentDraft(
   templateId: string,
 ): Promise<CurrentDraft | null> {
-  const response = await fetch(
+  return requestApiJson<CurrentDraft | null>(
     `/api/drafts/current?templateId=${encodeURIComponent(templateId)}`,
+    { errorMessage: "시안을 불러오지 못했습니다." },
   );
-  if (!response.ok) throw new Error("시안을 불러오지 못했습니다.");
-
-  return response.json();
 }
 
 // 시안 생성 스텝에 들어올 때마다 서버에서 새로 조회한다.

@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRef, useState } from "react";
+import Link from "next/link";
 
 import { cn } from "@/lib/utils";
 
@@ -46,7 +46,7 @@ export function TemplateVideoCard({
   function handlePreviewEnd() {
     const video = videoRef.current;
     if (!video) return;
-    Promise.resolve(playPromiseRef.current).then(() => {
+    void Promise.resolve(playPromiseRef.current).then(() => {
       video.pause();
       // 썸네일이 페이드인하는 동안 되감으면 화면이 튀어 보이므로, 썸네일이 없을 때만 바로 되감는다.
       if (!template.thumbnailUrl) video.currentTime = 0;

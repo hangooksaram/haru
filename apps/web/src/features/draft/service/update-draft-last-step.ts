@@ -13,11 +13,10 @@ export async function updateDraftLastStep(
 ): Promise<boolean> {
   const draft = await prisma.draft.findUnique({
     where: { id: draftId, ...ownedDraftWhere(currentUserId) },
-    select: { deletedAt: true, updatedAt: true, lastStep: true },
+    select: { updatedAt: true, lastStep: true },
   });
 
   if (!draft) return false;
-  if (draft.deletedAt) return false;
 
   // 정책: 새 단계가 기존 last_step보다 뒤일 때만 갱신한다.
   if (!isLaterDraftStep(lastStep, draft.lastStep)) return true;

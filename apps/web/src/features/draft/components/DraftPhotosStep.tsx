@@ -1,7 +1,9 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+
+import { useRouter } from "next/navigation";
+
 import { toast } from "sonner";
 
 import { DraftStepBar } from "@/components/DraftStepBar";
@@ -152,7 +154,7 @@ export function DraftPhotosStep({
 
   useEffect(() => {
     if (firstSlotName && !isOwnElementSelected) selectElement(firstSlotName);
-  }, [firstSlotName, isOwnElementSelected]);
+  }, [firstSlotName, isOwnElementSelected, selectElement]);
 
   // 정책: 슬롯과 라벨 영역 밖에 놓으면 아무것도 반영하지 않는다. 브라우저가 이미지를 새 탭에서 열지 않도록 기본 동작만 막는다.
   // 파일을 끄는 동안에는 배경을 어둡게 해 놓을 수 있는 곳이 드러나게 한다.

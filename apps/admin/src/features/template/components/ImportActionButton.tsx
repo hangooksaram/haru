@@ -26,16 +26,16 @@ export function ImportActionButton({ templateId, mode }: Props) {
         body: JSON.stringify({ id: templateId }),
       });
 
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (data.success) {
+      if (data?.success) {
         const message =
           data.result === "imported" ? "가져오기 완료" : "업데이트 완료";
         setInlineMessage(message);
         toast.success(message);
         router.refresh();
       } else {
-        const message = data.message ?? "처리 중 오류가 발생했습니다.";
+        const message = data?.message ?? "처리 중 오류가 발생했습니다.";
         setInlineMessage(message);
         toast.error(message);
       }

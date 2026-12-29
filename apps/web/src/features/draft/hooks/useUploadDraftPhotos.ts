@@ -4,9 +4,11 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { DRAFT_PHOTOS_BUCKET } from "@/features/draft/constants";
 import { computeAutoCrop } from "@/features/draft/lib/computeAutoCrop";
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { processPhotoFile } from "@/features/draft/lib/processPhotoFile";
 import { createClient } from "@/lib/supabase/client";
+import { requestApiJson } from "@/lib/requestApi";
 
 import type { Draft, DraftPhoto } from "@/features/draft/types";
 
@@ -42,23 +44,20 @@ async function requestUploadUrls(
   label: string | undefined,
   processed: ProcessedPhoto[],
 ): Promise<{ uploads: UploadSlot[]; rejectedCount: number }> {
-  const response = await fetch(`/api/drafts/${draftId}/photos/upload-urls`, {
+  return requestApiJson<{
+    uploads: UploadSlot[];
+    rejectedCount: number;
+  }>(`/api/drafts/${draftId}/photos/upload-urls`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
+    body: {
       label,
       files: processed.map(({ file }) => ({
         contentType: file.type,
         size: file.size,
       })),
-    }),
+    },
+    errorMessage: "사진 업로드에 실패했습니다.",
   });
-  if (!response.ok) throw new Error("사진 업로드에 실패했습니다.");
-
-  return response.json() as Promise<{
-    uploads: UploadSlot[];
-    rejectedCount: number;
-  }>;
 }
 
 // 네트워크 단절 등은 uploadToSignedUrl이 { error }가 아니라 예외로 던지므로,
@@ -102,20 +101,20 @@ async function confirmUploads(
   succeeded: UploadedSlot[],
   ratioByName: ReadonlyMap<string, number>,
 ): Promise<DraftPhoto[]> {
-  const response = await fetch(`/api/drafts/${draftId}/photos`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      items: succeeded.map(({ path, label, imageAspect }) => ({
-        path,
-        label,
-        crop: computeAutoCrop(imageAspect, ratioByName.get(label)!),
-      })),
-    }),
-  });
-  if (!response.ok) throw new Error("사진 업로드에 실패했습니다.");
-
-  const { added } = (await response.json()) as { added: DraftPhoto[] };
+  const { added } = await requestApiJson<{ added: DraftPhoto[] }>(
+    `/api/drafts/${draftId}/photos`,
+    {
+      method: "POST",
+      body: {
+        items: succeeded.map(({ path, label, imageAspect }) => ({
+          path,
+          label,
+          crop: computeAutoCrop(imageAspect, ratioByName.get(label)!),
+        })),
+      },
+      errorMessage: "사진 업로드에 실패했습니다.",
+    },
+  );
   return added;
 }
 
@@ -163,7 +162,7 @@ export function useUploadDraftPhotos(draftId: string) {
       };
     },
     onSuccess: (result) => {
-      queryClient.setQueryData<Draft>(["draft", draftId], (previous) =>
+      queryClient.setQueryData<Draft>(draftQueryKey(draftId), (previous) =>
         previous
           ? { ...previous, photos: [...previous.photos, ...result.added] }
           : previous,

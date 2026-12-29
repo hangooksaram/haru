@@ -102,6 +102,7 @@ function respondFromToss(status: number, body: unknown = {}) {
 function setUp() {
   vi.resetAllMocks();
   vi.stubGlobal("fetch", fetchMock);
+  vi.stubEnv("TOSS_PAYMENTS_SECRET_KEY", "secret");
   vi.spyOn(console, "error").mockImplementation(() => {});
   saveOrder("pending_payment");
   respondFromToss(200);
@@ -112,6 +113,7 @@ function setUp() {
 
 function tearDown() {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
 }
 

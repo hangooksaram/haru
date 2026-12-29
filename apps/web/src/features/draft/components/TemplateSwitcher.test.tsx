@@ -171,6 +171,7 @@ describe("TemplateSwitcher", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/drafts/current?templateId=template-b",
+      expect.anything(),
     );
     expect(push).toHaveBeenCalledWith("/draft/template-b/subtitle");
   });
