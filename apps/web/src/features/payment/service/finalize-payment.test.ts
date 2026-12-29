@@ -13,6 +13,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 const {
   findOrder,
+  findOrdersWithoutVideo,
   updateOrder,
   upsertPayment,
   updatePayment,
@@ -22,6 +23,7 @@ const {
   startVideoRender,
 } = vi.hoisted(() => ({
   findOrder: vi.fn(),
+  findOrdersWithoutVideo: vi.fn(),
   updateOrder: vi.fn(),
   upsertPayment: vi.fn(),
   updatePayment: vi.fn(),
@@ -33,7 +35,11 @@ const {
 
 vi.mock("@haru/db", () => {
   const prisma = {
-    order: { findUnique: findOrder, updateMany: updateOrder },
+    order: {
+      findUnique: findOrder,
+      findMany: findOrdersWithoutVideo,
+      updateMany: updateOrder,
+    },
     payment: {
       upsert: upsertPayment,
       update: updatePayment,
@@ -101,6 +107,7 @@ function setUp() {
   respondFromToss(200);
   updateOrder.mockResolvedValue({ count: 1 });
   softDeleteDraft.mockResolvedValue({ count: 1 });
+  findOrdersWithoutVideo.mockResolvedValue([]);
 }
 
 function tearDown() {
@@ -219,12 +226,15 @@ describe("결제 후 DB 반영", () => {
     expect(startVideoRender).toHaveBeenCalledTimes(1);
   });
 
-  it("다른 요청이 먼저 결제를 확정했으면 영상 제작을 다시 시작하지 않는다", async () => {
+  it("웹훅이 결제를 먼저 저장했어도 영상 제작을 시작한다", async () => {
     updateOrder.mockResolvedValue({ count: 0 });
-
     await finalize();
+    expect(updatePayment).not.toHaveBeenCalled();
+    expect(startVideoRender).toHaveBeenCalledTimes(1);
 
-    expect(startVideoRender).not.toHaveBeenCalled();
+    saveOrder("paid");
+    await finalize();
+    expect(startVideoRender).toHaveBeenCalledTimes(2);
   });
 
   it("이전 결제가 이미 승인돼 있으면 그 결제로 완료하고 새 결제는 승인하지 않는다", async () => {
@@ -269,6 +279,7 @@ describe("내 영상 진입 시 결제 복구", () => {
 
   it("토스에서 승인된 결제면 결제 완료로 저장하고 영상 제작을 시작한다", async () => {
     respondFromToss(200, APPROVED_TOSS_PAYMENT);
+    findOrdersWithoutVideo.mockResolvedValue([{ id: "order-1" }]);
 
     expect(await recover()).toBe(1);
 
@@ -279,6 +290,19 @@ describe("내 영상 진입 시 결제 복구", () => {
       paidAt: new Date("2026-12-29T10:00:00+09:00"),
     });
     expect(softDeleteDraft).toHaveBeenCalledTimes(1);
+    expect(startVideoRender).toHaveBeenCalledTimes(1);
+  });
+
+  it("웹훅이 결제만 저장한 주문이면 영상 제작을 시작한다", async () => {
+    findPayments.mockResolvedValue([]);
+    findOrdersWithoutVideo.mockResolvedValue([{ id: "order-1" }]);
+
+    expect(await recover()).toBe(0);
+
+    expect(findOrdersWithoutVideo).toHaveBeenCalledWith({
+      where: { userId: "user-1", status: "paid", videos: { none: {} } },
+      select: { id: true },
+    });
     expect(startVideoRender).toHaveBeenCalledTimes(1);
   });
 

@@ -23,6 +23,11 @@ export default async function MyVideosPage() {
     getPurchasedOrders(data.user.id),
   ]);
 
+  // 결제 결과를 저장하지 못했거나, 웹훅이 결제만 저장해 영상 제작이 시작되지 않은 주문이 있을 때
+  const needsRecovery =
+    pendingOrders.length > 0 ||
+    purchasedOrders.some((order) => order.videoStatus === null);
+
   return (
     <main
       className={cn(
@@ -33,7 +38,7 @@ export default async function MyVideosPage() {
       <h1 className="font-heading text-3xl font-extrabold tracking-tight">
         내 영상
       </h1>
-      {pendingOrders.length > 0 && <PaymentRecovery />}
+      {needsRecovery && <PaymentRecovery />}
       <MyVideosTabs
         editingDrafts={editingDrafts}
         pendingOrders={pendingOrders}

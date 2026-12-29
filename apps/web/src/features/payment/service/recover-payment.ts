@@ -3,6 +3,7 @@ import { prisma } from "@haru/db";
 import { decidePaymentRecoveryAction } from "../lib/decidePaymentRecoveryAction";
 
 import { completePaidOrder } from "./complete-paid-order";
+import { startPaidOrderVideo } from "./start-paid-order-video";
 import { getTossPayment } from "./toss-payments";
 
 import type { Payment } from "@haru/db";
@@ -10,7 +11,6 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 
 // 승인 전에 저장해 둔 결제(pending)를 토스에 조회해 마무리한다. 결제 완료로 처리했으면 true.
 export async function recoverPayment(
-  supabase: SupabaseClient,
   payment: Payment,
   draftId: string,
 ): Promise<boolean> {
@@ -30,7 +30,6 @@ export async function recoverPayment(
   }
 
   await completePaidOrder({
-    supabase,
     orderId,
     draftId,
     paymentKey,
@@ -43,7 +42,8 @@ export async function recoverPayment(
   return true;
 }
 
-// 유저의 주문 중 승인 결과를 저장하지 못한 결제를 모두 복구한다. 복구한 건수를 돌려준다.
+// 유저의 주문 중 승인 결과를 저장하지 못한 결제를 모두 복구하고, 빠진 영상 제작을 시작한다.
+// 복구한 결제 건수를 돌려준다.
 export async function recoverUserPayments(
   supabase: SupabaseClient,
   userId: string,
@@ -56,7 +56,7 @@ export async function recoverUserPayments(
   const results = await Promise.all(
     payments.map(async ({ order, ...payment }) => {
       try {
-        return await recoverPayment(supabase, payment, order.draftId);
+        return await recoverPayment(payment, order.draftId);
       } catch (error) {
         // 한 건이 실패해도 나머지는 복구한다. 실패한 건은 pending으로 남아 다음에 다시 시도된다.
         console.error("[recoverUserPayments] failed", payment.orderId, error);
@@ -65,5 +65,22 @@ export async function recoverUserPayments(
     }),
   );
 
+  await startMissingVideos(supabase, userId);
+
   return results.filter(Boolean).length;
+}
+
+// 방금 복구했거나 웹훅이 결제만 저장해, 제작이 시작되지 않은 주문의 영상을 만든다.
+async function startMissingVideos(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<void> {
+  const orders = await prisma.order.findMany({
+    where: { userId, status: "paid", videos: { none: {} } },
+    select: { id: true },
+  });
+
+  await Promise.all(
+    orders.map((order) => startPaidOrderVideo(supabase, order.id)),
+  );
 }
