@@ -198,8 +198,10 @@ model Payment {
   status          PaymentStatus
   // 결제대행사. 현재는 토스페이먼츠만 지원해 항상 "tosspayments".
   pgProvider      String        @map("pg_provider")
+  // 토스 paymentKey. 승인을 요청하기 전에 pending으로 먼저 저장해, 중간에 끊겨도 토스에 조회할 수 있게 한다.
   pgTransactionId String        @map("pg_transaction_id")
-  paidAt          DateTime      @map("paid_at")
+  // 승인 전(pending)이거나 승인되지 않은(failed) 결제는 null
+  paidAt          DateTime?     @map("paid_at")
 
   order Order @relation(fields: [orderId], references: [id])
 
