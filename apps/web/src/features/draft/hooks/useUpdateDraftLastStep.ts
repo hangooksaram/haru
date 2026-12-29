@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
 import { requestApi } from "@/lib/requestApi";
 
@@ -24,7 +25,7 @@ export function useUpdateDraftLastStep() {
       });
     },
     onSuccess: (_data, { draftId, lastStep }) => {
-      queryClient.setQueryData<Draft>(["draft", draftId], (draft) =>
+      queryClient.setQueryData<Draft>(draftQueryKey(draftId), (draft) =>
         draft && isLaterDraftStep(lastStep, draft.lastStep)
           ? { ...draft, lastStep }
           : draft,

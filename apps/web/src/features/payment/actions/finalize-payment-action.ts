@@ -1,9 +1,6 @@
 "use server";
 
-import {
-  OrderForbiddenError,
-  OrderNotFoundError,
-} from "@/features/order/errors";
+import { OrderNotFoundError } from "@/features/order/errors";
 import { createServerClient } from "@/lib/supabase/server";
 
 import { PaymentAmountMismatchError, TossPaymentConfirmError } from "../errors";
@@ -47,10 +44,7 @@ export async function finalizePaymentAction(
       return { ok: false, message: error.message };
     }
 
-    if (
-      error instanceof OrderNotFoundError ||
-      error instanceof OrderForbiddenError
-    ) {
+    if (error instanceof OrderNotFoundError) {
       return { ok: false, message: ORDER_NOT_AVAILABLE_MESSAGE };
     }
 

@@ -6,7 +6,6 @@ import { toErrorResponse } from "@/lib/toErrorResponse";
 
 import {
   OrderCreationConflictError,
-  OrderForbiddenError,
   OrderNotFoundError,
   TemplatePriceNotSetError,
 } from "./errors";
@@ -22,7 +21,6 @@ const CASES = [
     409,
     { error: "주문 생성이 진행 중입니다. 잠시 후 다시 시도해주세요." },
   ],
-  [new OrderForbiddenError("id-1"), 403, { error: "본인 주문이 아닙니다." }],
   [new OrderNotFoundError("id-1"), 404, { error: "주문을 찾을 수 없습니다." }],
   [
     new VideoRequestInvalidError("id-1"),

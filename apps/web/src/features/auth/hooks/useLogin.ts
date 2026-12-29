@@ -15,7 +15,6 @@ export function useLogin() {
         method: "POST",
         body: input,
         errorMessage: "로그인에 실패했습니다.",
-        shouldShowServerMessage: true,
       });
     },
   });

@@ -9,7 +9,7 @@ import type { DraftConflict } from "@/features/draft/types";
 // 로그인 전 작성한 시안(draftId)과 충돌해 보관된 계정 쪽 시안을 조회한다. 충돌이 없으면 null.
 export function useDraftConflict(draftId: string | null) {
   return useQuery({
-    queryKey: ["draftConflict", draftId],
+    queryKey: ["draft-conflict", draftId],
     queryFn: async (): Promise<DraftConflict | null> => {
       try {
         return await requestApiJson<DraftConflict>(

@@ -19,7 +19,7 @@ const { findUserIdByEmail } = vi.hoisted(() => ({
 vi.mock("@/lib/supabase/server", () => ({
   createServerClient: () => ({ auth: { getUser, verifyOtp } }),
 }));
-vi.mock("@/lib/supabase", () => ({
+vi.mock("@/lib/supabase/admin", () => ({
   getSupabaseAdminClient: () => ({ auth: { admin: { getUserById } } }),
 }));
 vi.mock("@/features/auth/service/user-profile", () => ({

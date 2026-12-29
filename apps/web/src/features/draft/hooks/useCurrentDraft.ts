@@ -7,7 +7,7 @@ import { requestApiJson } from "@/lib/requestApi";
 import type { CurrentDraft } from "@/features/draft/types";
 
 export function currentDraftQueryKey(templateId: string) {
-  return ["currentDraft", templateId] as const;
+  return ["current-draft", templateId] as const;
 }
 
 export async function fetchCurrentDraft(

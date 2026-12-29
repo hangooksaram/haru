@@ -1,6 +1,6 @@
 import { prisma } from "@haru/db";
 
-import { TemplateNotFoundError } from "@/features/draft/errors";
+import { TemplateNotFoundError } from "@/features/template/errors";
 import { extractSortedTextElements } from "@/features/template/lib/extractSortedTextElements";
 
 import type { TemplateTextElement } from "@/features/template/types";

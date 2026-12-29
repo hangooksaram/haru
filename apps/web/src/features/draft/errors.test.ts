@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { toErrorResponse } from "@/lib/toErrorResponse";
 
 import {
-  DraftForbiddenError,
   DraftNotEditableError,
   DraftNotFoundError,
   DraftPhotoNotFoundError,
@@ -12,17 +11,10 @@ import {
   InvalidDraftTextError,
   InvalidPhotoFileError,
   InvalidPhotoSwapError,
-  TemplateNotFoundError,
 } from "./errors";
 
 const CASES = [
-  [
-    new TemplateNotFoundError("id-1"),
-    404,
-    { error: "템플릿을 찾을 수 없습니다." },
-  ],
   [new DraftNotFoundError("id-1"), 404, { error: "시안을 찾을 수 없습니다." }],
-  [new DraftForbiddenError("id-1"), 404, { error: "시안을 찾을 수 없습니다." }],
   [
     new DraftNotEditableError("id-1"),
     409,

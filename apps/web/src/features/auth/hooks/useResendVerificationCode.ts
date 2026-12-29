@@ -12,7 +12,6 @@ export function useResendVerificationCode() {
           method: "POST",
           body: input,
           errorMessage: "인증 코드를 보내지 못했습니다.",
-          shouldShowServerMessage: true,
         });
       } catch (error) {
         // 60초 재발송 제한(429)이면 화면에서 발송 없이 코드 입력 화면으로 보내도록 cause에 담는다.

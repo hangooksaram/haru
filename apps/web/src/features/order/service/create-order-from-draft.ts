@@ -197,7 +197,6 @@ export async function createOrderFromDraft(
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
-  if (draft.deletedAt) throw new DraftNotFoundError(draftId);
 
   if (draft.status === "converting") {
     throw new OrderCreationConflictError(draftId);

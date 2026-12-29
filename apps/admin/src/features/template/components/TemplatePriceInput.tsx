@@ -34,12 +34,12 @@ export function TemplatePriceInput({ templateId, price }: Props) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ price: parsed }),
       });
-      const result = await response.json();
+      const result = await response.json().catch(() => null);
 
-      if (result.success) {
+      if (result?.success) {
         router.refresh();
       } else {
-        toast.error(result.message ?? "저장 중 오류가 발생했습니다.");
+        toast.error(result?.message ?? "저장 중 오류가 발생했습니다.");
       }
     });
   }

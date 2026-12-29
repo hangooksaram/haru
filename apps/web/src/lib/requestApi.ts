@@ -11,9 +11,8 @@ export class ApiError extends Error {
 type RequestOptions = {
   method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
   body?: unknown;
+  // 서버가 문구를 내려주지 않았을 때(서버 오류 등) 보여줄 문구
   errorMessage: string;
-  // 서버가 내려준 문구가 있으면 errorMessage 대신 보여준다.
-  shouldShowServerMessage?: boolean;
 };
 
 type ErrorBody = { error?: string; code?: string } | null;
@@ -21,12 +20,7 @@ type ErrorBody = { error?: string; code?: string } | null;
 // 실패 응답이면 ApiError를 던진다. 본문이 필요 없는 요청에 쓴다.
 export async function requestApi(
   url: string,
-  {
-    method = "GET",
-    body,
-    errorMessage,
-    shouldShowServerMessage = false,
-  }: RequestOptions,
+  { method = "GET", body, errorMessage }: RequestOptions,
 ): Promise<Response> {
   const response = await fetch(url, {
     method,
@@ -39,10 +33,9 @@ export async function requestApi(
   if (response.ok) return response;
 
   const errorBody = (await response.json().catch(() => null)) as ErrorBody;
-  const serverMessage = shouldShowServerMessage ? errorBody?.error : undefined;
 
   throw new ApiError(
-    serverMessage ?? errorMessage,
+    errorBody?.error ?? errorMessage,
     response.status,
     errorBody?.code,
   );

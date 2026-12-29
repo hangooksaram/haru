@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { requestApiJson } from "@/lib/requestApi";
 
@@ -32,7 +33,7 @@ export function useUpdateDraftPhotoCrop(draftId: string) {
       );
     },
     onSuccess: (photo) => {
-      queryClient.setQueryData<Draft>(["draft", draftId], (previous) =>
+      queryClient.setQueryData<Draft>(draftQueryKey(draftId), (previous) =>
         previous
           ? {
               ...previous,

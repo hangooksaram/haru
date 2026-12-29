@@ -16,12 +16,12 @@ export function ResetDatabaseButton() {
 
     startTransition(async () => {
       const response = await fetch("/api/debug/reset-db", { method: "POST" });
-      const data = await response.json();
+      const data = await response.json().catch(() => null);
 
-      if (data.success) {
+      if (data?.success) {
         toast.success("시안·주문 데이터를 모두 삭제했습니다.");
       } else {
-        toast.error(data.message ?? "처리 중 오류가 발생했습니다.");
+        toast.error(data?.message ?? "처리 중 오류가 발생했습니다.");
       }
     });
   }

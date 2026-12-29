@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { DRAFT_PHOTOS_BUCKET } from "@/features/draft/constants";
 import { computeAutoCrop } from "@/features/draft/lib/computeAutoCrop";
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { processPhotoFile } from "@/features/draft/lib/processPhotoFile";
 import { createClient } from "@/lib/supabase/client";
@@ -103,7 +104,7 @@ export function useReplaceDraftPhoto(draftId: string) {
         croppedUrl: result.croppedUrl,
       };
 
-      queryClient.setQueryData<Draft>(["draft", draftId], (previous) =>
+      queryClient.setQueryData<Draft>(draftQueryKey(draftId), (previous) =>
         previous
           ? {
               ...previous,

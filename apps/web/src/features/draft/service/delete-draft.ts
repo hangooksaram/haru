@@ -17,7 +17,6 @@ export async function deleteDraft(
   });
 
   if (!draft) return false;
-  if (draft.deletedAt) return false;
 
   await Promise.all(
     draft.photos.map((photo) => deleteDraftPhoto(supabase, photo.storagePath)),

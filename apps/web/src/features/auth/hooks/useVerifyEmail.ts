@@ -17,7 +17,6 @@ export function useVerifyEmail() {
           method: "POST",
           body: input,
           errorMessage: "이메일 인증에 실패했습니다.",
-          shouldShowServerMessage: true,
         },
       );
     },

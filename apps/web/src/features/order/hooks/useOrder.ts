@@ -2,8 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 
-import { OrderForbiddenError } from "@/features/order/errors";
-import { ApiError, requestApiJson } from "@/lib/requestApi";
+import { requestApiJson } from "@/lib/requestApi";
 
 type OrderSummary = {
   orderNumber: string;
@@ -24,12 +23,7 @@ export function useOrder(orderId: string | null) {
       const data = await requestApiJson<OrderResponse>(
         `/api/orders/${orderId}`,
         { errorMessage: "주문을 불러오지 못했습니다." },
-      ).catch((error: unknown) => {
-        if (error instanceof ApiError && error.status === 403) {
-          throw new OrderForbiddenError(orderId ?? "");
-        }
-        throw error;
-      });
+      );
 
       return {
         orderNumber: data.order_number,

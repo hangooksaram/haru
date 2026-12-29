@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { requestApi } from "@/lib/requestApi";
 
@@ -14,7 +15,7 @@ type SwapDraftPhotosInput = {
 
 export function useSwapDraftPhotos(draftId: string) {
   const queryClient = useQueryClient();
-  const queryKey = ["draft", draftId];
+  const queryKey = draftQueryKey(draftId);
 
   return useMutation({
     scope: draftSaveScope(draftId, "photos"),

@@ -19,7 +19,6 @@ export function useSignUp() {
         method: "POST",
         body: input,
         errorMessage: "가입에 실패했습니다.",
-        shouldShowServerMessage: true,
       });
     },
   });

@@ -30,21 +30,19 @@ describe("requestApi", () => {
     });
   });
 
-  it("실패하면 상태와 에러 코드를 담고, 기본 문구를 쓴다", async () => {
+  it("실패하면 서버의 문구·상태·에러 코드를 담는다", async () => {
     respondWith(Response.json({ error: "서버", code: "c" }, { status: 409 }));
 
     await expect(
       requestApi("/api/x", { errorMessage: "실패" }),
-    ).rejects.toMatchObject({ message: "실패", status: 409, cause: "c" });
+    ).rejects.toMatchObject({ message: "서버", status: 409, cause: "c" });
   });
 
-  it("shouldShowServerMessage면 서버 문구를 쓰고, 없으면 기본 문구를 쓴다", async () => {
-    const options = { errorMessage: "실패", shouldShowServerMessage: true };
-
-    respondWith(Response.json({ error: "서버" }, { status: 400 }));
-    await expect(requestApi("/api/x", options)).rejects.toThrow("서버");
-
+  it("서버가 문구를 내려주지 않으면 기본 문구를 쓴다", async () => {
     respondWith(new Response("<html>", { status: 502 }));
-    await expect(requestApi("/api/x", options)).rejects.toThrow("실패");
+
+    await expect(
+      requestApi("/api/x", { errorMessage: "실패" }),
+    ).rejects.toThrow("실패");
   });
 });
