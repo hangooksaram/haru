@@ -4,13 +4,13 @@ import { useRef } from "react";
 
 import { cn } from "@/lib/utils";
 
-import type { TemplateDetail } from "@/features/template/types";
+import type { TemplateListItem } from "@/features/template/types";
 
 type Props = {
-  template: TemplateDetail;
+  template: TemplateListItem;
   videoSrc: string;
   isCurrent: boolean;
-  onSelect: (template: TemplateDetail) => void;
+  onSelect: (template: TemplateListItem) => void;
 };
 
 const PREVIEW_PLAYBACK_RATE = 8;

@@ -57,11 +57,11 @@ describe("useUpdateDraftTexts", () => {
     act(() => {
       result.current.mutate({
         draftId: "draft-1",
-        texts: [{ type: "기본정보", name: "상호명", text: "홍길" }],
+        texts: [{ name: "info_shop", text: "홍길" }],
       });
       result.current.mutate({
         draftId: "draft-1",
-        texts: [{ type: "기본정보", name: "상호명", text: "홍길동" }],
+        texts: [{ name: "info_shop", text: "홍길동" }],
       });
     });
 

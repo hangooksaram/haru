@@ -19,8 +19,7 @@ import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
 import { DraftTextInput } from "@/features/draft/components/DraftTextInput";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo";
-import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
-import { elementKey } from "@/features/draft/lib/elementKey";
+import { countChars } from "@/features/draft/lib/countChars";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 import { cn } from "@/lib/utils";
@@ -50,15 +49,13 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
   const { activeElementName, selectElement } = useDraftPreviewContext();
 
   const subtitleElements = elements.filter(
-    (element) => element.type === "자막",
+    (element) => element.kind === "caption",
   );
 
   // 정책: 이 단계의 요소가 선택돼 있지 않으면 첫 자막을 자동으로 선택한다.
-  const firstSubtitleName = subtitleElements[0]
-    ? elementKey(subtitleElements[0])
-    : undefined;
+  const firstSubtitleName = subtitleElements[0]?.id;
   const isOwnElementSelected = subtitleElements.some(
-    (element) => elementKey(element) === activeElementName,
+    (element) => element.id === activeElementName,
   );
 
   useEffect(() => {
@@ -91,7 +88,8 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
     (element) => trimBlankText(getValue(element)) !== "",
   ).length;
   const segments = elements.map((element) => ({
-    name: elementKey(element),
+    name: element.id,
+    label: element.label,
     filled: trimBlankText(getValue(element)) !== "",
   }));
 
@@ -130,13 +128,13 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
         <section className="mt-4 flex flex-col gap-4">
           {subtitleElements.map((element, index) => {
             const countId = `${fieldIdPrefix}-${index}-count`;
-            const isSelected = elementKey(element) === activeElementName;
+            const isSelected = element.id === activeElementName;
 
             // 정책: 선택한 입력칸은 검은 계열 테두리만 바꾸고 줄 높이는 그대로 둔다. 나머지 줄은 흐리게 보여준다.
             // (웹만, 모바일은 기존 UI 유지)
             return (
               <div
-                key={elementKey(element)}
+                key={element.id}
                 data-selected={isSelected || undefined}
                 className={cn(
                   "transition-opacity",
@@ -146,36 +144,29 @@ export function DraftSubtitleStep({ templateId, prevHref }: Props) {
                 <div className="relative">
                   <DraftTextInput
                     selected={isSelected}
-                    className={cn(element.maxLength !== undefined && "pr-16")}
-                    aria-describedby={
-                      element.maxLength !== undefined ? countId : undefined
-                    }
+                    className="pr-16"
+                    aria-label={element.label}
+                    aria-describedby={countId}
                     value={getValue(element)}
-                    placeholder={element.text}
+                    placeholder={element.defaultValue}
                     onChange={(event) =>
                       changeValue(
-                        elementKey(element),
+                        element.id,
                         event.target.value,
                         (event.nativeEvent as InputEvent).isComposing,
                       )
                     }
                     onCompositionEnd={(event) =>
-                      changeValue(
-                        elementKey(element),
-                        event.currentTarget.value,
-                      )
+                      changeValue(element.id, event.currentTarget.value)
                     }
-                    onFocus={() => selectElement(elementKey(element))}
+                    onFocus={() => selectElement(element.id)}
                   />
-                  {element.maxLength !== undefined && (
-                    <span
-                      id={countId}
-                      className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm font-normal tabular-nums"
-                    >
-                      {countNonBlankChars(getValue(element))}/
-                      {element.maxLength}
-                    </span>
-                  )}
+                  <span
+                    id={countId}
+                    className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-sm font-normal tabular-nums"
+                  >
+                    {countChars(getValue(element))}/{element.maxLength}
+                  </span>
                 </div>
               </div>
             );

@@ -1,4 +1,4 @@
-import { buildCroppedPhotoUrl } from "./cropped-photo-url";
+import { buildCroppedPhotoPath } from "./cropped-photo-url";
 import { getDraftPhotoSignedUrl } from "./draft-photo-storage";
 
 import type { DraftPhoto, PhotoCrop } from "@/features/draft/types";
@@ -28,6 +28,6 @@ export async function toDraftPhoto(
     position: row.position,
     url,
     crop,
-    croppedUrl: buildCroppedPhotoUrl(url, crop),
+    croppedUrl: buildCroppedPhotoPath(url, crop),
   };
 }

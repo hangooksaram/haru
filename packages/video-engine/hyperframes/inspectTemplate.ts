@@ -3,6 +3,7 @@ import { join } from "node:path";
 
 import { parseHTML } from "linkedom";
 
+import { findFieldTimeViolations } from "./findFieldTimeViolations";
 import { findReferenceViolations } from "./findReferenceViolations";
 import { readAspectRatio, readTiming } from "./readComposition";
 import { readDeclaredFields, readInputFields } from "./readInputFields";
@@ -107,7 +108,10 @@ export async function inspectTemplate(
       "aspectRatio",
       typeof aspectRatio === "string" ? [] : [aspectRatio],
     ),
-    toCheck("inputFields", inputFieldViolations),
+    toCheck("inputFields", [
+      ...inputFieldViolations,
+      ...findFieldTimeViolations(document, duration),
+    ]),
     toCheck("timing", timingViolations),
   ];
   // 오래 걸리는 검사라, 고치면서 여러 번 검사할 때 기다리지 않게 나머지를 통과한 뒤에만 실행한다.

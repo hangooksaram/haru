@@ -5,8 +5,7 @@ import { Prisma, prisma } from "@haru/db";
 import { DraftNotFoundError } from "@/features/draft/errors";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { VideoRequestInvalidError } from "@/features/video/errors";
-import { isVideoRequestValid } from "@/features/video/lib/isVideoRequestValid";
-import { validateVideoRequest } from "@/features/video/service/validate-video-request";
+import { findVideoRequestErrors } from "@/features/video/lib/findVideoRequestErrors";
 
 import { decideOrderCreationAction } from "../lib/decideOrderCreationAction";
 import { generateOrderNumber } from "../lib/generateOrderNumber";
@@ -18,6 +17,8 @@ import {
   copyDraftPhotoToOrderPhoto,
   removeOrderPhotoFiles,
 } from "./order-photo-storage";
+
+import type { DraftSavedText } from "@/features/draft/types";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 type DraftPhotoInput = {
@@ -192,7 +193,7 @@ export async function createOrderFromDraft(
     where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: {
       photos: true,
-      template: { select: { price: true } },
+      template: { select: { price: true, elements: true } },
     },
   });
 
@@ -202,13 +203,14 @@ export async function createOrderFromDraft(
     throw new OrderCreationConflictError(draftId);
   }
 
-  const videoValidation = await validateVideoRequest(supabase, {
-    templateId: draft.templateId,
-    texts: draft.texts as { name: string; text: string }[],
-    photos: draft.photos,
+  // 정책: 서버는 영상 요청 검증을 통과하지 못하면 주문 생성을 거부한다.
+  const videoErrors = findVideoRequestErrors({
+    templateElements: draft.template.elements,
+    texts: draft.texts as DraftSavedText[],
+    photoNames: draft.photos.map(({ name }) => name),
   });
-  if (!isVideoRequestValid(videoValidation)) {
-    throw new VideoRequestInvalidError(videoValidation.errors.join("; "));
+  if (videoErrors.length > 0) {
+    throw new VideoRequestInvalidError(videoErrors.join("; "));
   }
 
   const templatePrice = draft.template.price;

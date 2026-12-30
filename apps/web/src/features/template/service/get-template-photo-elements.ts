@@ -1,7 +1,7 @@
 import { prisma } from "@haru/db";
 
 import { TemplateNotFoundError } from "@/features/template/errors";
-import { extractTemplatePhotoElements } from "@/features/template/lib/extractTemplatePhotoElements";
+import { extractPhotoElements } from "@/features/template/lib/extractPhotoElements";
 
 import type { TemplatePhotoElement } from "@/features/template/types";
 
@@ -15,5 +15,5 @@ export async function getTemplatePhotoElements(
 
   if (!template) throw new TemplateNotFoundError(templateId);
 
-  return extractTemplatePhotoElements(template.elements);
+  return extractPhotoElements(template.elements);
 }

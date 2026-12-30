@@ -3,15 +3,16 @@ import { describe, expect, it } from "vitest";
 import { resolveDraftResumeStep } from "@/features/draft/lib/resolveDraftResumeStep";
 
 const TEMPLATE_ELEMENTS = [
-  { type: "text", name: "Title", text: "{{신랑}} ♥ {{신부}}" },
-  { type: "text", name: "자막_1", text: "" },
-  { type: "image", name: "Photo-1" },
-  { type: "image", name: "Photo-2" },
+  { id: "info_groom", kind: "info" },
+  { id: "info_bride", kind: "info" },
+  { id: "caption_1", kind: "caption" },
+  { id: "couple_1", kind: "photo" },
+  { id: "couple_2", kind: "photo" },
 ];
 
 const COMPLETE_TEXTS = [
-  { name: "신랑", text: "길동" },
-  { name: "신부", text: "춘향" },
+  { name: "info_groom", text: "길동" },
+  { name: "info_bride", text: "춘향" },
 ];
 
 describe("resolveDraftResumeStep", () => {
@@ -21,7 +22,7 @@ describe("resolveDraftResumeStep", () => {
         lastStep: "payment",
         templateElements: TEMPLATE_ELEMENTS,
         texts: COMPLETE_TEXTS,
-        photoNames: ["Photo-1", "Photo-2"],
+        photoNames: ["couple_1", "couple_2"],
       }),
     ).toBe("payment");
   });
@@ -31,7 +32,7 @@ describe("resolveDraftResumeStep", () => {
       resolveDraftResumeStep({
         lastStep: "subtitle",
         templateElements: TEMPLATE_ELEMENTS,
-        texts: [{ name: "신랑", text: "길동" }],
+        texts: [{ name: "info_groom", text: "길동" }],
         photoNames: [],
       }),
     ).toBe("basic_info");
@@ -43,7 +44,7 @@ describe("resolveDraftResumeStep", () => {
         lastStep: "payment",
         templateElements: TEMPLATE_ELEMENTS,
         texts: COMPLETE_TEXTS,
-        photoNames: ["Photo-1"],
+        photoNames: ["couple_1"],
       }),
     ).toBe("photos");
   });

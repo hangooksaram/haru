@@ -82,8 +82,19 @@ function setup({
   });
   useTemplateTextElements.mockReturnValue({
     data: [
-      { type: "기본정보", name: "상호명", text: "하루" },
-      { type: "자막", name: "1", text: "첫 장면", maxLength: 5 },
+      {
+        id: "info_shop",
+        kind: "info",
+        label: "상호명",
+        defaultValue: "하루",
+      },
+      {
+        id: "caption_1",
+        kind: "caption",
+        label: "첫 자막",
+        defaultValue: "첫 장면",
+        maxLength: 5,
+      },
     ],
     isLoading: false,
   });
@@ -94,10 +105,6 @@ function setup({
     error: null,
     activeElementName,
     selectElement,
-    replay: vi.fn(),
-    isPlayingAll: false,
-    toggleAll: vi.fn(),
-    playbackProgress: 0,
   });
 
   return { mutate, createDraft, setDraftId, selectElement, push };
@@ -126,12 +133,12 @@ describe("DraftSubtitleStep", () => {
     render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
 
     expect(screen.getByPlaceholderText("첫 장면")).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText("하루")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("상호명")).not.toBeInTheDocument();
   });
 
   it("입력할 때마다(디바운스 후) 서버에 자동 저장한다", async () => {
     const { mutate } = setup({
-      draftTexts: [{ name: "상호명", text: "철수네 사진관" }],
+      draftTexts: [{ name: "info_shop", text: "철수네 사진관" }],
     });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
@@ -142,8 +149,8 @@ describe("DraftSubtitleStep", () => {
     expect(mutate).toHaveBeenCalledWith({
       draftId: "draft-1",
       texts: [
-        { type: "기본정보", name: "상호명", text: "철수네 사진관" },
-        { type: "자막", name: "1", text: "안녕" },
+        { name: "info_shop", text: "철수네 사진관" },
+        { name: "caption_1", text: "안녕" },
       ],
     });
   });
@@ -176,7 +183,7 @@ describe("DraftSubtitleStep", () => {
     await user.click(screen.getByPlaceholderText("첫 장면"));
     await user.paste("안녕하세요 반가워요");
 
-    expect(screen.getByPlaceholderText("첫 장면")).toHaveValue("안녕하세요 ");
+    expect(screen.getByPlaceholderText("첫 장면")).toHaveValue("안녕하세요");
   });
 
   it("자막 입력창에 현재 글자 수와 최대 글자 수를 보여준다", async () => {
@@ -186,10 +193,10 @@ describe("DraftSubtitleStep", () => {
     render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
     expect(screen.getByText("0/5")).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText("첫 장면"), " 안 녕 ");
+    await user.type(screen.getByPlaceholderText("첫 장면"), "안 녕");
 
-    // 글자 수는 공백을 빼고 센다.
-    expect(screen.getByText("2/5")).toBeInTheDocument();
+    // 글자 수는 공백을 포함해 센다.
+    expect(screen.getByText("3/5")).toBeInTheDocument();
   });
 
   it("시안이 없으면 시안을 만들지 않고 입력창도 보여주지 않는다", async () => {
@@ -211,11 +218,11 @@ describe("DraftSubtitleStep", () => {
     selectElement.mockClear();
     await user.click(screen.getByPlaceholderText("첫 장면"));
 
-    expect(selectElement).toHaveBeenCalledWith("자막_1");
+    expect(selectElement).toHaveBeenCalledWith("caption_1");
   });
 
   it("입력칸에서 포커스가 빠져도 다른 요소를 선택하기 전까지 선택 표시를 유지한다", async () => {
-    setup({ activeElementName: "자막_1" });
+    setup({ activeElementName: "caption_1" });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
@@ -236,7 +243,7 @@ describe("DraftSubtitleStep", () => {
       screen.getByPlaceholderText("첫 장면").parentElement!.parentElement!;
     const unselectedCount = row().querySelectorAll("*").length;
 
-    setup({ activeElementName: "자막_1" });
+    setup({ activeElementName: "caption_1" });
     rerender(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
 
     expect(row()).toHaveAttribute("data-selected");
@@ -244,7 +251,7 @@ describe("DraftSubtitleStep", () => {
   });
 
   it("선택 표시에 아이콘·뱃지·문구를 쓰지 않는다", () => {
-    setup({ activeElementName: "자막_1" });
+    setup({ activeElementName: "caption_1" });
 
     render(<DraftSubtitleStep templateId="template-1" prevHref="/prev" />);
     const row = screen

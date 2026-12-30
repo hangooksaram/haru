@@ -8,8 +8,7 @@ import {
 import { computePhotoSwap } from "@/features/draft/lib/computePhotoSwap";
 import { computeSwapAutoCrop } from "@/features/draft/lib/computeSwapAutoCrop";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
-import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
-import { extractTemplatePhotoElements } from "@/features/template/lib/extractTemplatePhotoElements";
+import { extractPhotoElements } from "@/features/template/lib/extractPhotoElements";
 
 import type { PhotoCrop } from "@/features/draft/types";
 import type { Prisma } from "@haru/db";
@@ -31,7 +30,8 @@ export async function swapDraftPhotos(
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const labels = extractSortedPhotoElements(draft.template.elements);
+  const photoElements = extractPhotoElements(draft.template.elements);
+  const labels = photoElements.map(({ id }) => id);
 
   if (
     labelA === labelB ||
@@ -57,10 +57,7 @@ export async function swapDraftPhotos(
 
   // 정책: 맞바꾼 두 슬롯의 ratio가 다를 수 있으므로, 옮겨간 슬롯의 ratio로 다시 자동 크롭한다.
   const ratioByLabel = new Map(
-    extractTemplatePhotoElements(draft.template.elements).map((element) => [
-      element.name,
-      element.ratio,
-    ]),
+    photoElements.map(({ id, ratio }) => [id, ratio]),
   );
 
   function swappedCrop(

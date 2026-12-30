@@ -1,3 +1,5 @@
+import type { AspectRatio, InputField } from "@haru/video-engine/types";
+
 export type TemplateSummary = {
   ko?: string;
   en?: string;
@@ -14,29 +16,22 @@ export type Template = {
   thumbnailUrl: string | null;
 };
 
-export type TemplateTextElementType = "기본정보" | "자막";
-
-export type TemplateTextElement = {
-  type: TemplateTextElementType;
-  name: string;
-  text: string;
-  // 자막만 있다. 템플릿 가져오기 때 저장한 최대 글자 수
-  maxLength?: number;
-};
-
-export type TemplatePhotoFit = "cover" | "contain" | "fill";
+// GET /templates/{templateId}/text-elements 응답 항목. info·date는 기본정보, caption은 자막이다.
+export type TemplateTextElement = Exclude<InputField, { kind: "photo" }>;
 
 // GET /templates/{templateId}/photo-elements 응답 항목
-export type TemplatePhotoElement = {
-  name: string;
-  // 가로÷세로 (예: 9:16 → 0.5625)
-  ratio: number;
-  fit: TemplatePhotoFit;
-};
+export type TemplatePhotoElement = Extract<InputField, { kind: "photo" }>;
 
 export type TemplateLang = "ko" | "en";
 
-// GET /templates/{templateId} 응답. summary는 요청 언어로 이미 골라서 내려준다.
-export type TemplateDetail = Omit<Template, "summary"> & {
+// GET /templates 응답 항목. summary는 요청 언어로 이미 골라서 내려준다.
+export type TemplateListItem = Omit<Template, "summary"> & {
   summary: string | null;
+};
+
+// GET /templates/{templateId} 응답
+export type TemplateDetail = TemplateListItem & {
+  aspectRatio: AspectRatio;
+  // 미리보기로 열 템플릿 HTML의 주소
+  previewUrl: string;
 };

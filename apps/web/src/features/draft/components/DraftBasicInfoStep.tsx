@@ -18,9 +18,6 @@ import { DraftStepSkeleton } from "@/features/draft/components/DraftStepSkeleton
 import { DraftTextInput } from "@/features/draft/components/DraftTextInput";
 import { useDraftTexts } from "@/features/draft/hooks/useDraftTexts";
 import { useCreateDraftOnEntry } from "@/features/draft/hooks/useCreateDraftOnEntry";
-import { isDateElementName } from "@/features/draft/lib/basic-info-date";
-import { elementKey } from "@/features/draft/lib/elementKey";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 
@@ -65,7 +62,7 @@ export function DraftBasicInfoStep({
   if (isLoading) return <DraftStepSkeleton />;
 
   const basicInfoElements = elements.filter(
-    (element) => element.type === "기본정보",
+    (element) => element.kind !== "caption",
   );
 
   function isEmpty(element: TemplateTextElement): boolean {
@@ -76,12 +73,12 @@ export function DraftBasicInfoStep({
     element: TemplateTextElement,
     node: HTMLElement | null,
   ) {
-    if (node) fieldNodesRef.current.set(elementKey(element), node);
-    else fieldNodesRef.current.delete(elementKey(element));
+    if (node) fieldNodesRef.current.set(element.id, node);
+    else fieldNodesRef.current.delete(element.id);
   }
 
   function markTouched(element: TemplateTextElement) {
-    setTouchedKeys((prev) => new Set(prev).add(elementKey(element)));
+    setTouchedKeys((prev) => new Set(prev).add(element.id));
   }
 
   async function handlePrimaryClick() {
@@ -91,7 +88,7 @@ export function DraftBasicInfoStep({
       setHasTriedNext(true);
       toast.error("기본정보를 모두 입력해 주세요.");
 
-      const node = fieldNodesRef.current.get(elementKey(firstEmpty));
+      const node = fieldNodesRef.current.get(firstEmpty.id);
       node?.scrollIntoView?.({ behavior: "smooth", block: "center" });
 
       return;
@@ -144,17 +141,16 @@ export function DraftBasicInfoStep({
         <section className="mt-4 flex flex-col gap-4">
           {basicInfoElements.map((element, index) => {
             const hasError =
-              isEmpty(element) &&
-              (hasTriedNext || touchedKeys.has(elementKey(element)));
+              isEmpty(element) && (hasTriedNext || touchedKeys.has(element.id));
             const inputId = `${fieldIdPrefix}-${index}`;
             const errorId = `${inputId}-error`;
 
             return (
-              <div key={elementKey(element)} className="flex flex-col gap-1.5">
+              <div key={element.id} className="flex flex-col gap-1.5">
                 {/* 에러 문구를 라벨 줄에 두어, 나타나거나 사라져도 아래 칸이 밀리지 않게 한다. */}
                 <div className="flex items-center justify-between gap-2">
                   <label htmlFor={inputId} className="text-base font-medium">
-                    {removeHyphens(element.name)}
+                    {element.label}
                   </label>
                   {hasError && (
                     <p
@@ -166,14 +162,14 @@ export function DraftBasicInfoStep({
                     </p>
                   )}
                 </div>
-                {isDateElementName(element.name) ? (
+                {element.kind === "date" ? (
                   <DraftDatePicker
                     id={inputId}
                     aria-describedby={hasError ? errorId : undefined}
                     ref={(node) => setFieldNode(element, node)}
                     aria-invalid={hasError}
                     value={getValue(element)}
-                    onChange={(text) => changeValue(elementKey(element), text)}
+                    onChange={(text) => changeValue(element.id, text)}
                     onClose={() => markTouched(element)}
                   />
                 ) : (
@@ -183,9 +179,15 @@ export function DraftBasicInfoStep({
                     ref={(node) => setFieldNode(element, node)}
                     aria-invalid={hasError}
                     value={getValue(element)}
-                    placeholder={element.text}
                     onChange={(event) =>
-                      changeValue(elementKey(element), event.target.value)
+                      changeValue(
+                        element.id,
+                        event.target.value,
+                        (event.nativeEvent as InputEvent).isComposing,
+                      )
+                    }
+                    onCompositionEnd={(event) =>
+                      changeValue(element.id, event.currentTarget.value)
                     }
                     onBlur={() => markTouched(element)}
                   />

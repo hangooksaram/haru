@@ -36,12 +36,9 @@ describe("DraftEditorShell", () => {
       isLoading: false,
       isBuffering: false,
       error: null,
+      aspectRatio: "16:9",
       activeElementName: null,
       segments: [],
-      replay: vi.fn(),
-      isPlayingAll: false,
-      toggleAll: vi.fn(),
-      playbackProgress: 0,
       isCollapsed: false,
       setIsCollapsed: vi.fn(),
     });

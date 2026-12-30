@@ -6,13 +6,17 @@ import { EyeOff, Play } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { DraftPreviewFrame } from "@/features/draft/components/DraftPreviewFrame";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
-import { removeMaxLengthMark } from "@/features/draft/lib/removeMaxLengthMark";
 import { cn } from "@/lib/utils";
 
+import type { AspectRatio } from "@haru/video-engine/types";
 import type { Ref } from "react";
 
-export type DraftPreviewSegment = { name: string; filled: boolean };
+export type DraftPreviewSegment = {
+  // 입력 항목 id
+  name: string;
+  label: string;
+  filled: boolean;
+};
 
 const ANIMATION_MS = 380;
 
@@ -23,6 +27,7 @@ type Props = {
   isLoading: boolean;
   isBuffering: boolean;
   error: string | null;
+  aspectRatio: AspectRatio;
   activeElementName: string | null;
   segments: DraftPreviewSegment[];
   onCollapsedChange?: (collapsed: boolean) => void;
@@ -35,6 +40,7 @@ export function DraftPreviewPanel({
   isLoading,
   isBuffering,
   error,
+  aspectRatio,
   activeElementName,
   segments,
   onCollapsedChange,
@@ -105,7 +111,7 @@ export function DraftPreviewPanel({
                 {activeIndex + 1} / {segments.length}
               </Badge>
               <span className="truncate text-base font-medium">
-                {removeHyphens(removeMaxLengthMark(activeSegment.name))}
+                {activeSegment.label}
               </span>
             </div>
           ) : (
@@ -129,6 +135,7 @@ export function DraftPreviewPanel({
             isLoading={isLoading}
             isBuffering={isBuffering}
             error={error}
+            aspectRatio={aspectRatio}
           />
         </div>
       </div>

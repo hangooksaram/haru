@@ -2,30 +2,32 @@ import { prisma } from "@haru/db";
 
 import { DraftNotFoundError } from "@/features/draft/errors";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
-import { isVideoRequestValid } from "@/features/video/lib/isVideoRequestValid";
-import { validateVideoRequest } from "@/features/video/service/validate-video-request";
+import { findVideoRequestErrors } from "@/features/video/lib/findVideoRequestErrors";
 
+import type { DraftSavedText } from "@/features/draft/types";
 import type { VideoRequestValidation } from "@/features/video/types";
-import type { SupabaseClient } from "@supabase/supabase-js";
 
 // 정책: /payment 입장 시 서버가 영상 요청 내용을 검증한다.
 export async function validateDraftVideo(
-  supabase: SupabaseClient,
   draftId: string,
   currentUserId: string | null,
 ): Promise<VideoRequestValidation> {
   const draft = await prisma.draft.findUnique({
     where: { id: draftId, ...ownedDraftWhere(currentUserId) },
-    include: { photos: true },
+    select: {
+      texts: true,
+      photos: { select: { name: true } },
+      template: { select: { elements: true } },
+    },
   });
 
   if (!draft) throw new DraftNotFoundError(draftId);
 
-  const result = await validateVideoRequest(supabase, {
-    templateId: draft.templateId,
-    texts: draft.texts as { name: string; text: string }[],
-    photos: draft.photos,
+  const errors = findVideoRequestErrors({
+    templateElements: draft.template.elements,
+    texts: draft.texts as DraftSavedText[],
+    photoNames: draft.photos.map(({ name }) => name),
   });
 
-  return { passed: isVideoRequestValid(result), errors: result.errors };
+  return { passed: errors.length === 0, errors };
 }

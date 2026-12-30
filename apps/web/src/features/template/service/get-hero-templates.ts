@@ -2,7 +2,10 @@ import { unstable_cache } from "next/cache";
 
 import { prisma } from "@haru/db";
 
-import { PUBLIC_TEMPLATES_REVALIDATE_SECONDS } from "@/features/template/constants";
+import {
+  PUBLIC_TEMPLATE_WHERE,
+  PUBLIC_TEMPLATES_REVALIDATE_SECONDS,
+} from "@/features/template/constants";
 import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
 
 import type { TemplateSummary } from "@/features/template/types";
@@ -19,7 +22,7 @@ export const getHeroTemplates = unstable_cache(
     }[]
   > => {
     const templates = await prisma.template.findMany({
-      where: { isActive: true },
+      where: PUBLIC_TEMPLATE_WHERE,
       orderBy: { sortOrder: "asc" },
       take: 4,
       select: {

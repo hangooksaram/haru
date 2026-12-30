@@ -7,7 +7,7 @@ import { getServerEnv } from "@/lib/serverEnv";
 
 import type { PhotoCrop } from "@/features/draft/types";
 
-// Creatomate(미리보기·렌더)는 사진을 URL로만 받고 크롭 영역을 지정하는 속성이 없다.
+// 미리보기와 영상 제작은 사진을 URL로만 받고 크롭 영역을 지정하는 속성이 없다.
 // 그래서 잘린 사진 파일을 따로 저장하지 않고, 요청할 때마다 서버가 원본을 잘라 응답하는 주소를 넘긴다.
 // 주소를 바꿔 다른 사진이나 다른 사이트 이미지를 받아오지 못하도록 서버만 아는 키로 서명한다.
 const CROPPED_PHOTO_PATH = "/api/photos/cropped";
@@ -26,20 +26,29 @@ function isAllowedSource(sourceUrl: string): boolean {
   );
 }
 
-export function buildCroppedPhotoUrl(
+// 화면에서 쓰는 주소. 접속한 도메인에서 바로 받도록 도메인을 붙이지 않는다.
+export function buildCroppedPhotoPath(
   sourceUrl: string,
   crop: PhotoCrop,
 ): string {
   const cropParams = CROP_KEYS.map((key) => String(crop[key]));
-  const url = new URL(CROPPED_PHOTO_PATH, getServerEnv("APP_URL"));
+  const searchParams = new URLSearchParams({ src: sourceUrl });
 
-  url.searchParams.set("src", sourceUrl);
-  CROP_KEYS.forEach((key, index) =>
-    url.searchParams.set(key, cropParams[index]),
-  );
-  url.searchParams.set("sig", sign(sourceUrl, cropParams));
+  CROP_KEYS.forEach((key, index) => searchParams.set(key, cropParams[index]));
+  searchParams.set("sig", sign(sourceUrl, cropParams));
 
-  return url.toString();
+  return `${CROPPED_PHOTO_PATH}?${searchParams}`;
+}
+
+// 영상 제작 서버처럼 외부에서 받아갈 때 쓰는 주소.
+export function buildCroppedPhotoUrl(
+  sourceUrl: string,
+  crop: PhotoCrop,
+): string {
+  return new URL(
+    buildCroppedPhotoPath(sourceUrl, crop),
+    getServerEnv("APP_URL"),
+  ).toString();
 }
 
 // 서명이 맞으면 원본 주소와 크롭 영역을, 아니면 null을 돌려준다.

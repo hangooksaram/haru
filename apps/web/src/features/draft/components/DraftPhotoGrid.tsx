@@ -14,12 +14,13 @@ import {
 import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import { type DraftPhotoSlotStatus } from "@/features/draft/components/DraftPhotoItem";
 import { DraftPhotoLabelCard } from "@/features/draft/components/DraftPhotoLabelCard";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
+import { getPhotoNumber } from "@/features/draft/lib/getPhotoNumber";
 
 import type { DraftPhoto } from "@/features/draft/types";
 import type { DragEvent } from "react";
 
 export type DraftPhotoGroup = {
+  id: string;
   label: string;
   slots: {
     name: string;
@@ -47,7 +48,7 @@ type Props = {
   onUpload: (label: string, files: File[]) => void;
   onReplace: (photoId: string, file: File) => void;
   onSlotDrop: (slotName: string, files: File[]) => void;
-  onLabelDrop: (label: string, files: File[]) => void;
+  onLabelDrop: (groupId: string, files: File[]) => void;
   onSelect: (label: string) => void;
   onAdjustCrop: (photoId: string) => void;
   replacingPhotoIds: ReadonlySet<string>;
@@ -80,34 +81,32 @@ export function DraftPhotoGrid({
     width: number;
     height: number;
   } | null>(null);
-  const [dragOverGroupLabel, setDragOverGroupLabel] = useState<string | null>(
-    null,
-  );
+  const [dragOverGroupId, setDragOverGroupId] = useState<string | null>(null);
   const allSlots = groups.flatMap((group) => group.slots);
   const activePhoto =
     allSlots.find((slot) => slot.name === activeLabel)?.photo ?? null;
   const nodesRef = useRef(new Map<string, HTMLElement>());
-  const pendingDragOverLabelRef = useRef<string | null>(null);
+  const pendingDragOverGroupRef = useRef<string | null>(null);
   const dragOverTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => () => clearTimeout(dragOverTimerRef.current), []);
 
   // 슬롯과 라벨 경계를 오가면 강조가 깜빡이므로, 같은 대상에 잠시 머문 뒤에만 반영한다.
   // dragover는 계속 오므로 대상이 바뀔 때만 타이머를 다시 건다.
-  function scheduleDragOverLabel(label: string | null) {
-    if (pendingDragOverLabelRef.current === label) return;
-    pendingDragOverLabelRef.current = label;
+  function scheduleDragOverGroup(groupId: string | null) {
+    if (pendingDragOverGroupRef.current === groupId) return;
+    pendingDragOverGroupRef.current = groupId;
     clearTimeout(dragOverTimerRef.current);
     dragOverTimerRef.current = setTimeout(
-      () => setDragOverGroupLabel(label),
+      () => setDragOverGroupId(groupId),
       DRAG_OVER_DEBOUNCE_MS,
     );
   }
 
-  function clearDragOverLabel() {
+  function clearDragOverGroup() {
     clearTimeout(dragOverTimerRef.current);
-    pendingDragOverLabelRef.current = null;
-    setDragOverGroupLabel(null);
+    pendingDragOverGroupRef.current = null;
+    setDragOverGroupId(null);
   }
 
   // 필수 항목이 남은 채로 다음 단계 버튼을 누르면 첫 빈 슬롯으로 스크롤해 잠깐 강조한다.
@@ -151,12 +150,12 @@ export function DraftPhotoGrid({
 
   // 슬롯 자체의 드롭(DraftPhotoItem·DraftPhotoUploader)이 이미 처리했으면 defaultPrevented가 true이므로 건너뛴다.
   function handleGroupDrop(group: DraftPhotoGroup, event: DragEvent) {
-    clearDragOverLabel();
+    clearDragOverGroup();
     if (event.defaultPrevented || uploadDisabled) return;
 
     event.preventDefault();
     const files = Array.from(event.dataTransfer.files);
-    if (files.length > 0) onLabelDrop(group.label, files);
+    if (files.length > 0) onLabelDrop(group.id, files);
   }
 
   return (
@@ -176,15 +175,15 @@ export function DraftPhotoGrid({
 
           return (
             <DraftPhotoLabelCard
-              key={group.label}
+              key={group.id}
               label={group.label}
               activeElementName={activeElementName}
               slots={group.slots.map((slot) => ({
                 name: slot.name,
                 caption:
                   group.slots.length === 1
-                    ? removeHyphens(group.label)
-                    : removeHyphens(slot.name.slice(group.label.length + 1)),
+                    ? group.label
+                    : String(getPhotoNumber(slot.name)),
                 photo: slot.photo,
                 status: slot.status,
                 isBlurry: slot.isBlurry,
@@ -194,7 +193,7 @@ export function DraftPhotoGrid({
               onSlotDrop={onSlotDrop}
               onSelect={onSelect}
               onAdjustCrop={onAdjustCrop}
-              onPickLabelFiles={(files) => onLabelDrop(group.label, files)}
+              onPickLabelFiles={(files) => onLabelDrop(group.id, files)}
               replacingPhotoIds={replacingPhotoIds}
               uploadDisabled={uploadDisabled}
               registerNode={registerNode}
@@ -203,17 +202,17 @@ export function DraftPhotoGrid({
                 canDrop
                   ? {
                       isHighlighted: isDraggingFile,
-                      isOver: dragOverGroupLabel === group.label,
+                      isOver: dragOverGroupId === group.id,
                       hint: getLabelDropHint(group),
                       handlers: {
                         onDragOver: (event) => {
                           // 슬롯 위에 있으면 슬롯에 놓는 것이므로 라벨 강조를 끈다.
                           if (event.defaultPrevented) {
-                            scheduleDragOverLabel(null);
+                            scheduleDragOverGroup(null);
                             return;
                           }
                           event.preventDefault();
-                          scheduleDragOverLabel(group.label);
+                          scheduleDragOverGroup(group.id);
                         },
                         // 안쪽 요소로 옮겨 갈 때도 dragleave가 오므로, 라벨 영역 밖으로 나갈 때만 강조를 끈다.
                         onDragLeave: (event) => {
@@ -223,7 +222,7 @@ export function DraftPhotoGrid({
                             event.currentTarget.contains(next)
                           )
                             return;
-                          scheduleDragOverLabel(null);
+                          scheduleDragOverGroup(null);
                         },
                         onDrop: (event) => handleGroupDrop(group, event),
                       },

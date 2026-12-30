@@ -7,11 +7,11 @@ import { draftSaveScope } from "@/features/draft/lib/draftSaveScope";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
 import { requestApi } from "@/lib/requestApi";
 
-import type { Draft, DraftStep, DraftTextInput } from "@/features/draft/types";
+import type { Draft, DraftSavedText, DraftStep } from "@/features/draft/types";
 
 type Variables = {
   draftId: string;
-  texts: DraftTextInput[];
+  texts: DraftSavedText[];
   // 다음 버튼으로 넘어갈 단계. 자동 저장에는 보내지 않는다.
   lastStep?: DraftStep;
 };

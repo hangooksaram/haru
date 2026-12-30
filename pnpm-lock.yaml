@@ -153,9 +153,6 @@ importers:
       '@aws-sdk/s3-request-presigner':
         specifier: ^3.1180.0
         version: 3.1180.0
-      '@creatomate/preview':
-        specifier: ^1.6.1
-        version: 1.6.1
       '@dnd-kit/core':
         specifier: ^6.3.1
         version: 6.3.1(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
@@ -320,6 +317,9 @@ importers:
 
   packages/video-engine:
     dependencies:
+      '@hyperframes/player':
+        specifier: 0.10.58
+        version: 0.10.58(@types/node@22.20.4)
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
@@ -569,9 +569,6 @@ packages:
 
   '@chenglou/pretext@0.0.5':
     resolution: {integrity: sha512-A8GZN10REdFGsyuiUgLV8jjPDDFMg5GmgxGWV0I3igxBOnzj+jgz2VMmVD7g+SFyoctfeqHFxbNatKSzVRWtRg==}
-
-  '@creatomate/preview@1.6.1':
-    resolution: {integrity: sha512-LGq0o+9YMMOEksjreQBw/w6p8yXUFCOeJsdQDWMX6uRdcx1BspzNz4XUqrlLW5t69z7NA/j1f1n+/1lzq0DUFQ==}
 
   '@csstools/color-helpers@6.1.2':
     resolution: {integrity: sha512-grhRy3OKmniaAEKXMjua5z/EODX0MSqBGjunw8+j/3HQjOnahs2AGhvEOIYVUWcU6ScApbhLhVrQTX8XqrMrow==}
@@ -6078,8 +6075,6 @@ snapshots:
       css-tree: 3.2.1
 
   '@chenglou/pretext@0.0.5': {}
-
-  '@creatomate/preview@1.6.1': {}
 
   '@csstools/color-helpers@6.1.2': {}
 

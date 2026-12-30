@@ -1,6 +1,11 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+
+import { getPreviewSizeClass } from "@/features/draft/lib/getPreviewSizeClass";
+import { cn } from "@/lib/utils";
+
+import type { AspectRatio } from "@haru/video-engine/types";
 import type { Ref } from "react";
 
 type Props = {
@@ -8,6 +13,7 @@ type Props = {
   isLoading: boolean;
   isBuffering: boolean;
   error: string | null;
+  aspectRatio: AspectRatio;
 };
 
 export function DraftPreviewFrame({
@@ -15,9 +21,15 @@ export function DraftPreviewFrame({
   isLoading,
   isBuffering,
   error,
+  aspectRatio,
 }: Props) {
   return (
-    <div className="relative aspect-video w-full overflow-hidden rounded-md">
+    <div
+      className={cn(
+        "relative overflow-hidden rounded-md",
+        getPreviewSizeClass(aspectRatio),
+      )}
+    >
       <div ref={containerRef} className="h-full w-full" />
 
       {isLoading && !error && (

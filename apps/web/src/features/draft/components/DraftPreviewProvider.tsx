@@ -11,30 +11,20 @@ import {
 
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { useDraft } from "@/features/draft/hooks/useDraft";
-import { useDraftPreviewControls } from "@/features/draft/hooks/useDraftPreviewControls";
-import { useDraftPreviewInstance } from "@/features/draft/hooks/useDraftPreviewInstance";
+import { useDraftPreview } from "@/features/draft/hooks/useDraftPreview";
 
 import type { DraftPreviewSegment } from "@/features/draft/components/DraftPreviewPanel";
-import type { DraftPhoto, DraftSavedText } from "@/features/draft/types";
+import type { DraftSavedText } from "@/features/draft/types";
 
-const EMPTY_PHOTOS: DraftPhoto[] = [];
-const EMPTY_TEXTS: DraftSavedText[] = [];
 const EMPTY_SEGMENTS: DraftPreviewSegment[] = [];
 
-type DraftPreviewContextValue = Pick<
-  ReturnType<typeof useDraftPreviewInstance>,
-  "containerRef" | "isLoading" | "isBuffering" | "error"
-> &
-  Pick<
-    ReturnType<typeof useDraftPreviewControls>,
-    "activeElementName" | "selectElement"
-  > & {
-    segments: DraftPreviewSegment[];
-    isCollapsed: boolean;
-    setIsCollapsed: (collapsed: boolean) => void;
-    setSegments: (segments: DraftPreviewSegment[]) => void;
-    setTextsOverride: (texts: DraftSavedText[] | null) => void;
-  };
+type DraftPreviewContextValue = ReturnType<typeof useDraftPreview> & {
+  segments: DraftPreviewSegment[];
+  isCollapsed: boolean;
+  setIsCollapsed: (collapsed: boolean) => void;
+  setSegments: (segments: DraftPreviewSegment[]) => void;
+  setTextsOverride: (texts: DraftSavedText[] | null) => void;
+};
 
 const DraftPreviewContext = createContext<DraftPreviewContextValue | null>(
   null,
@@ -45,7 +35,9 @@ function isSameSegments(a: DraftPreviewSegment[], b: DraftPreviewSegment[]) {
     a.length === b.length &&
     a.every(
       (segment, index) =>
-        segment.name === b[index].name && segment.filled === b[index].filled,
+        segment.name === b[index].name &&
+        segment.label === b[index].label &&
+        segment.filled === b[index].filled,
     )
   );
 }
@@ -55,11 +47,11 @@ type ProviderProps = {
   children: React.ReactNode;
 };
 
-// 에디터 스텝 사이에서 Preview 인스턴스를 유지한다.
-// 스텝을 이동해도 이 Provider는 언마운트되지 않으므로 Preview가 재생성되지 않는다.
+// 에디터 스텝 사이에서 미리보기를 유지한다.
+// 스텝을 이동해도 이 Provider는 언마운트되지 않으므로 미리보기를 다시 열지 않는다.
 export function DraftPreviewProvider({ templateId, children }: ProviderProps) {
   const { draftId } = useDraftId();
-  const { data: draft } = useDraft(draftId ?? null);
+  const { data: draft, refetch: refetchDraft } = useDraft(draftId ?? null);
   const [textsOverride, setTextsOverride] = useState<DraftSavedText[] | null>(
     null,
   );
@@ -70,19 +62,26 @@ export function DraftPreviewProvider({ templateId, children }: ProviderProps) {
     setSegmentsState((prev) => (isSameSegments(prev, next) ? prev : next));
   }, []);
 
-  const instance = useDraftPreviewInstance({
+  const {
+    containerRef,
+    aspectRatio,
+    isLoading,
+    isBuffering,
+    error,
+    activeElementName,
+    selectElement,
+  } = useDraftPreview({
     templateId,
-    photos: draft?.photos ?? EMPTY_PHOTOS,
-    texts: textsOverride ?? draft?.texts ?? EMPTY_TEXTS,
+    photos: draft?.photos,
+    texts: textsOverride ?? draft?.texts,
+    refetchDraft,
   });
-  const { activeElementName, selectElement } =
-    useDraftPreviewControls(instance);
-  const { containerRef, isLoading, isBuffering, error } = instance;
 
-  // 재생 중에는 진행률이 계속 바뀐다. 쓰는 값이 그대로면 같은 객체를 넘겨 스텝 전체가 다시 그려지지 않게 한다.
+  // 쓰는 값이 그대로면 같은 객체를 넘겨 스텝 전체가 다시 그려지지 않게 한다.
   const value = useMemo<DraftPreviewContextValue>(
     () => ({
       containerRef,
+      aspectRatio,
       isLoading,
       isBuffering,
       error,
@@ -96,6 +95,7 @@ export function DraftPreviewProvider({ templateId, children }: ProviderProps) {
     }),
     [
       containerRef,
+      aspectRatio,
       isLoading,
       isBuffering,
       error,
