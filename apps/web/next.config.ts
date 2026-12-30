@@ -5,6 +5,20 @@ const nextConfig: NextConfig = {
   agentRules: false,
   // 컴포넌트와 훅의 메모이제이션을 자동으로 처리한다.
   reactCompiler: true,
+  // 템플릿 파일은 R2에 있지만 haru 주소로 제공한다.
+  // 미리보기 플레이어가 iframe 안의 요소를 읽고 바꾸려면 화면과 같은 도메인이어야 한다.
+  async rewrites() {
+    const templateBaseUrl = process.env.R2_TEMPLATE_BASE_URL;
+    // CI에서는 환경변수 없이 빌드한다.
+    if (!templateBaseUrl) return [];
+
+    return [
+      {
+        source: "/template-files/:path*",
+        destination: `${templateBaseUrl}/:path*`,
+      },
+    ];
+  },
 };
 
 export default nextConfig;
