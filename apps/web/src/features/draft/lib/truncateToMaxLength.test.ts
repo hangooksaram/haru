@@ -7,8 +7,8 @@ describe("truncateToMaxLength", () => {
     expect(truncateToMaxLength("안녕하세요", 3)).toBe("안녕하");
   });
 
-  it("공백은 글자 수에 세지 않는다", () => {
-    expect(truncateToMaxLength("안 녕 하세요", 3)).toBe("안 녕 하");
+  it("공백도 글자 수에 센다", () => {
+    expect(truncateToMaxLength("안 녕 하세요", 3)).toBe("안 녕");
   });
 
   it("이모지·결합 문자를 중간에서 자르지 않고 1자로 센다", () => {

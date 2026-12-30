@@ -8,6 +8,7 @@ export type PhotoCrop = {
 
 export type DraftPhoto = {
   id: string;
+  // 템플릿 사진 항목의 id
   name: string;
   position: number;
   // 원본 사진. 위치 조정 화면과 썸네일에 쓴다.
@@ -18,6 +19,7 @@ export type DraftPhoto = {
 };
 
 export type DraftSavedText = {
+  // 템플릿 입력 항목의 id
   name: string;
   text: string;
 };
@@ -48,10 +50,4 @@ export type CurrentDraft = {
 export type DraftConflict = {
   current: { id: string; updatedAt: string };
   replaced: { id: string; updatedAt: string };
-};
-
-export type DraftTextInput = {
-  type: string;
-  name: string;
-  text: string;
 };

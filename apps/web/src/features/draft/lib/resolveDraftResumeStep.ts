@@ -1,7 +1,7 @@
 import { isBasicInfoComplete } from "@/features/draft/lib/isBasicInfoComplete";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
-import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
-import { extractSortedTextElements } from "@/features/template/lib/extractSortedTextElements";
+import { extractPhotoElements } from "@/features/template/lib/extractPhotoElements";
+import { extractTextElements } from "@/features/template/lib/extractTextElements";
 
 import type { DraftSavedText, DraftStep } from "@/features/draft/types";
 
@@ -22,14 +22,14 @@ export function resolveDraftResumeStep({
 }: Params): DraftStep {
   if (
     isLaterDraftStep(lastStep, "basic_info") &&
-    !isBasicInfoComplete(extractSortedTextElements(templateElements), texts)
+    !isBasicInfoComplete(extractTextElements(templateElements), texts)
   ) {
     return "basic_info";
   }
 
   const uploaded = new Set(photoNames);
-  const isPhotosComplete = extractSortedPhotoElements(templateElements).every(
-    (name) => uploaded.has(name),
+  const isPhotosComplete = extractPhotoElements(templateElements).every(
+    ({ id }) => uploaded.has(id),
   );
   if (isLaterDraftStep(lastStep, "photos") && !isPhotosComplete) {
     return "photos";

@@ -59,9 +59,8 @@ export function DraftPhotosStep({
   const { data: template } = useTemplate(templateId);
   const { data: photoElements, isLoading: isLabelsLoading } =
     useTemplatePhotoElements(templateId);
-  const labels = photoElements?.map((element) => element.name);
   const ratioByName = new Map(
-    photoElements?.map((element) => [element.name, element.ratio]),
+    photoElements?.map((element) => [element.id, element.ratio]),
   );
   const [cropPhotoId, setCropPhotoId] = useState<string | null>(null);
   const [highlightSlotName, setHighlightSlotName] = useState<string | null>(
@@ -86,11 +85,11 @@ export function DraftPhotosStep({
   } = useDraftPhotoActions({
     draftId: draftId ?? "",
     photos: draft?.photos ?? [],
-    labels: labels ?? [],
+    photoElements: photoElements ?? [],
     ratioByName,
   });
 
-  const labelGroups = groupPhotoLabels(labels ?? []);
+  const labelGroups = groupPhotoLabels(photoElements ?? []);
   const groups = buildDraftPhotoGroups(labelGroups, draft?.photos ?? [], {
     uploadingLabels,
     failedLabels,
@@ -117,7 +116,7 @@ export function DraftPhotosStep({
   // 정책: 이 단계의 요소가 선택돼 있지 않으면 첫 슬롯을 자동으로 선택한다.
   const firstSlotName = labelGroups[0]?.slotNames[0];
   const isOwnElementSelected =
-    activeElementName !== null && !!labels?.includes(activeElementName);
+    activeElementName !== null && ratioByName.has(activeElementName);
 
   useEffect(() => {
     if (firstSlotName && !isOwnElementSelected) selectElement(firstSlotName);
@@ -127,7 +126,13 @@ export function DraftPhotosStep({
   // 파일을 끄는 동안에는 배경을 어둡게 해 놓을 수 있는 곳이 드러나게 한다.
   const isDraggingFileOverWindow = useWindowFileDrag();
 
-  if (!draftId || isDraftLoading || isLabelsLoading || !draft || !labels) {
+  if (
+    !draftId ||
+    isDraftLoading ||
+    isLabelsLoading ||
+    !draft ||
+    !photoElements
+  ) {
     return (
       <DraftEditorBody>
         <Skeleton className="h-7 w-32" />
@@ -142,7 +147,7 @@ export function DraftPhotosStep({
   }
 
   const photoCount = draft.photos.length;
-  const labelCount = labels.length;
+  const labelCount = photoElements.length;
 
   function handleCropConfirm(crop: PhotoCrop) {
     if (!cropPhotoId) return;
@@ -193,6 +198,7 @@ export function DraftPhotosStep({
   const segments = groups.flatMap((group) =>
     group.slots.map((slot) => ({
       name: slot.name,
+      label: group.label,
       filled: slot.photo !== null,
     })),
   );

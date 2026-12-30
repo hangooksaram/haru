@@ -18,7 +18,6 @@ const BODY_SCHEMA = z.object({
   // text에는 줄바꿈을 넣을 수 없다.
   texts: z.array(
     z.object({
-      type: z.string(),
       name: z.string(),
       text: z.string().regex(/^[^\r\n]*$/),
     }),

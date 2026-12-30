@@ -6,18 +6,18 @@ import {
   InvalidDraftTextError,
 } from "@/features/draft/errors";
 import { collapseBlankText } from "@/features/draft/lib/collapseBlankText";
-import { countNonBlankChars } from "@/features/draft/lib/countNonBlankChars";
+import { countChars } from "@/features/draft/lib/countChars";
+import { getTextMaxLength } from "@/features/draft/lib/getTextMaxLength";
 import { isLaterDraftStep } from "@/features/draft/lib/isLaterDraftStep";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
-import { resolveDraftTextElement } from "@/features/draft/lib/resolveDraftTextElement";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
-import { extractSortedTextElements } from "@/features/template/lib/extractSortedTextElements";
+import { extractTextElements } from "@/features/template/lib/extractTextElements";
 
-import type { DraftStep, DraftTextInput } from "@/features/draft/types";
+import type { DraftSavedText, DraftStep } from "@/features/draft/types";
 
 export async function updateDraftTexts(
   draftId: string,
-  texts: DraftTextInput[],
+  texts: DraftSavedText[],
   currentUserId: string | null,
   lastStep?: DraftStep,
 ): Promise<void> {
@@ -29,39 +29,36 @@ export async function updateDraftTexts(
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const templateTextElements = extractSortedTextElements(
-    draft.template.elements,
+  const elementById = new Map(
+    extractTextElements(draft.template.elements).map((element) => [
+      element.id,
+      element,
+    ]),
   );
 
   const resolved = texts.map((item) => {
-    const matched = resolveDraftTextElement(
-      item.type,
-      item.name,
-      templateTextElements,
-    );
+    const element = elementById.get(item.name);
 
-    if (!matched) {
+    if (!element) {
       throw new InvalidDraftTextError("시안 템플릿에 없는 텍스트 요소입니다.");
     }
 
-    if (
-      matched.maxLength !== undefined &&
-      countNonBlankChars(item.text) > matched.maxLength
-    ) {
+    const maxLength = getTextMaxLength(element);
+    if (countChars(item.text) > maxLength) {
       throw new InvalidDraftTextError(
-        `자막은 최대 ${matched.maxLength}자까지 입력할 수 있습니다.`,
+        `${element.label}은(는) 최대 ${maxLength}자까지 입력할 수 있습니다.`,
       );
     }
 
     const trimmed = trimBlankText(item.text);
 
-    if (matched.type === "기본정보" && trimmed === "") {
+    if (element.kind !== "caption" && trimmed === "") {
       throw new InvalidDraftTextError(
         "기본정보는 빈 값으로 저장할 수 없습니다.",
       );
     }
 
-    return { name: matched.name, text: collapseBlankText(trimmed) };
+    return { name: element.id, text: collapseBlankText(trimmed) };
   });
 
   await prisma.draft.update({

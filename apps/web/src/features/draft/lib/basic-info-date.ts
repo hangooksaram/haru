@@ -1,8 +1,5 @@
 import { format, isValid, parse } from "date-fns";
 
-// 기본정보 중 이름에 이 단어가 들어간 요소는 달력으로 입력받는다.
-const DATE_ELEMENT_KEYWORD = "날짜";
-
 // 유저가 고를 수 있는 날짜 표시 형식. 첫 번째가 기본값이다. (date-fns 형식 문자열)
 export const DATE_TEXT_FORMATS = [
   "yyyy.MM.dd",
@@ -14,10 +11,6 @@ export const DATE_TEXT_FORMATS = [
 export type DateTextFormat = (typeof DATE_TEXT_FORMATS)[number];
 
 export const DEFAULT_DATE_TEXT_FORMAT: DateTextFormat = DATE_TEXT_FORMATS[0];
-
-export function isDateElementName(name: string): boolean {
-  return name.normalize("NFC").includes(DATE_ELEMENT_KEYWORD);
-}
 
 export function formatDateText(date: Date, dateFormat: DateTextFormat): string {
   return format(date, dateFormat);

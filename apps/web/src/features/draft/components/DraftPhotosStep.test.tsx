@@ -80,7 +80,12 @@ vi.mock("@/features/draft/components/DraftPreviewProvider", () => ({
   DraftPreviewBinding: () => null,
 }));
 
-function setup(draft: Draft, labels: string[]) {
+const LABEL_BY_GROUP: Record<string, string> = {
+  couple: "커플 사진",
+  newspaper: "신문 사진",
+};
+
+function setup(draft: Draft, photoIds: string[]) {
   const push = vi.fn();
   const selectElement = vi.fn();
   const uploadMutate = vi.fn();
@@ -104,7 +109,17 @@ function setup(draft: Draft, labels: string[]) {
     data: { id: "template-1", name: "하루 템플릿" },
   });
   useTemplatePhotoElements.mockReturnValue({
-    data: labels.map((name) => ({ name, ratio: 1, fit: "cover" })),
+    data: photoIds.map((id) => {
+      const group = id.split("_")[0];
+      return {
+        id,
+        kind: "photo",
+        group,
+        label: LABEL_BY_GROUP[group] ?? group,
+        defaultValue: "",
+        ratio: 1,
+      };
+    }),
     isLoading: false,
   });
   useUploadDraftPhotos.mockReturnValue({
@@ -124,10 +139,6 @@ function setup(draft: Draft, labels: string[]) {
     error: null,
     activeElementName: null,
     selectElement,
-    replay: vi.fn(),
-    isPlayingAll: false,
-    toggleAll: vi.fn(),
-    playbackProgress: 0,
   });
 
   return {
@@ -373,8 +384,8 @@ describe("DraftPhotosStep", () => {
 
   it("여러 장을 교체하다 일부만 실패하면 헤더에 저장 실패를 표시하고, 다시 교체에 성공하면 저장됨으로 바꾼다", async () => {
     const { replaceMutateAsync } = setup(
-      createDraft(["커플-사진_1", "커플-사진_2"]),
-      ["커플-사진_1", "커플-사진_2"],
+      createDraft(["couple_1", "couple_2"]),
+      ["couple_1", "couple_2"],
     );
     // useMutation은 마지막 요청의 상태만 알려 주므로, 앞 요청이 실패해도 성공으로 보인다.
     useReplaceDraftPhoto.mockReturnValue({
@@ -454,11 +465,11 @@ describe("DraftPhotosStep", () => {
   });
 
   it("라벨 영역에 놓아 빈 슬롯만 채우면 확인 없이 그 라벨의 빈 슬롯에 올린다", () => {
-    const { uploadMutate } = setup(createDraft(["커플-사진_1"]), [
-      "커플-사진_1",
-      "다른-사진",
-      "커플-사진_2",
-      "커플-사진_3",
+    const { uploadMutate } = setup(createDraft(["couple_1"]), [
+      "couple_1",
+      "other_1",
+      "couple_2",
+      "couple_3",
     ]);
 
     render(
@@ -481,14 +492,14 @@ describe("DraftPhotosStep", () => {
     ).not.toBeInTheDocument();
     expect(uploadMutate).toHaveBeenCalledTimes(1);
     const call = uploadMutate.mock.calls[0][0];
-    expect(call.label).toBe("커플-사진_2");
+    expect(call.label).toBe("couple_2");
     expect(call.files).toEqual(files);
   });
 
   it("라벨 영역에 놓아 기존 사진이 교체되면 확인 후 빈 슬롯은 올리고 기존 사진은 교체한다", async () => {
     const { uploadMutate, replaceMutateAsync } = setup(
-      createDraft(["커플-사진_1"]),
-      ["커플-사진_1", "커플-사진_2"],
+      createDraft(["couple_1"]),
+      ["couple_1", "couple_2"],
     );
     const user = userEvent.setup();
 
@@ -514,7 +525,7 @@ describe("DraftPhotosStep", () => {
     await user.click(screen.getByRole("button", { name: "교체하기" }));
 
     expect(uploadMutate.mock.calls[0][0]).toMatchObject({
-      label: "커플-사진_2",
+      label: "couple_2",
       files: [files[0]],
     });
     expect(replaceMutateAsync).toHaveBeenCalledWith({
@@ -526,8 +537,8 @@ describe("DraftPhotosStep", () => {
 
   it("라벨 영역을 누르면 여러 장 파일 창을 열고, 고른 사진은 라벨 영역 규칙대로 채운다", async () => {
     const { uploadMutate, replaceMutateAsync } = setup(
-      createDraft(["커플-사진_1"]),
-      ["커플-사진_1", "커플-사진_2"],
+      createDraft(["couple_1"]),
+      ["couple_1", "couple_2"],
     );
     const user = userEvent.setup();
 
@@ -558,7 +569,7 @@ describe("DraftPhotosStep", () => {
     await user.click(screen.getByRole("button", { name: "교체하기" }));
 
     expect(uploadMutate.mock.calls[0][0]).toMatchObject({
-      label: "커플-사진_2",
+      label: "couple_2",
       files: [files[0]],
     });
     expect(replaceMutateAsync).toHaveBeenCalledWith({
@@ -569,7 +580,7 @@ describe("DraftPhotosStep", () => {
   });
 
   it("라벨 박스 안의 슬롯을 누르면 라벨 영역 파일 창을 열지 않는다", async () => {
-    setup(createDraft([]), ["커플-사진_1", "커플-사진_2"]);
+    setup(createDraft([]), ["couple_1", "couple_2"]);
     const user = userEvent.setup();
 
     render(
@@ -591,9 +602,9 @@ describe("DraftPhotosStep", () => {
 
   it("슬롯이 1개인 라벨은 라벨 영역이 아니어서 눌러 고르거나 놓아 올릴 수 없다", () => {
     const { uploadMutate } = setup(createDraft([]), [
-      "신문-사진",
-      "커플-사진_1",
-      "커플-사진_2",
+      "newspaper_1",
+      "couple_1",
+      "couple_2",
     ]);
 
     render(
@@ -618,10 +629,7 @@ describe("DraftPhotosStep", () => {
   });
 
   it("교체 확인 창이 뜨면 남은 자리가 없어 못 올리는 사진 안내를 확인 창 안에 함께 보여준다", async () => {
-    setup(createDraft(["커플-사진_1", "커플-사진_2"]), [
-      "커플-사진_1",
-      "커플-사진_2",
-    ]);
+    setup(createDraft(["couple_1", "couple_2"]), ["couple_1", "couple_2"]);
 
     render(
       <DraftPhotosStep

@@ -12,7 +12,6 @@ import {
 } from "@/components/ui/tooltip";
 import { CroppedPhotoImage } from "@/features/draft/components/CroppedPhotoImage";
 import { DraftPhotoUploader } from "@/features/draft/components/DraftPhotoUploader";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { cn } from "@/lib/utils";
 
 import type { DraftPhoto } from "@/features/draft/types";
@@ -57,7 +56,7 @@ export function DraftPhotoItem({
   const [isFileDragOver, setIsFileDragOver] = useState(false);
   const draggable = useDraggable({ id: label, disabled: !photo });
   const droppable = useDroppable({ id: label });
-  const displayCaption = caption ?? removeHyphens(label);
+  const displayCaption = caption ?? label;
 
   function setNodeRef(node: HTMLElement | null) {
     draggable.setNodeRef(node);

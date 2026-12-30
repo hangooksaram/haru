@@ -7,27 +7,33 @@ import {
   useDraftPreviewContext,
 } from "./DraftPreviewProvider";
 
-const { PreviewMock, instances } = vi.hoisted(() => {
-  const instances: InstanceType<typeof PreviewMockClass>[] = [];
-
-  class PreviewMockClass {
-    onReady?: () => void;
-    loadTemplate = vi.fn().mockResolvedValue(undefined);
-    setModifications = vi.fn().mockResolvedValue(undefined);
-    dispose = vi.fn();
-    state = { duration: 2000 };
-
-    constructor() {
-      instances.push(this);
-    }
-  }
-
-  return { PreviewMock: PreviewMockClass, instances };
+const { createTemplatePreview, dispose } = vi.hoisted(() => {
+  const dispose = vi.fn();
+  return {
+    dispose,
+    createTemplatePreview: vi.fn(() => ({
+      setValues: vi.fn(),
+      showField: vi.fn(),
+      play: vi.fn(),
+      dispose,
+    })),
+  };
 });
 const { useDraftId } = vi.hoisted(() => ({ useDraftId: vi.fn() }));
 const { useDraft } = vi.hoisted(() => ({ useDraft: vi.fn() }));
 
-vi.mock("@creatomate/preview", () => ({ Preview: PreviewMock }));
+vi.mock("@haru/video-engine/browser", () => ({ createTemplatePreview }));
+vi.mock("@/features/template/hooks/useTemplate", () => ({
+  useTemplate: () => ({
+    data: { previewUrl: "/template-files/index.html", aspectRatio: "16:9" },
+  }),
+}));
+vi.mock("@/features/template/hooks/useTemplateTextElements", () => ({
+  useTemplateTextElements: () => ({ data: [] }),
+}));
+vi.mock("@/features/template/hooks/useTemplatePhotoElements", () => ({
+  useTemplatePhotoElements: () => ({ data: [] }),
+}));
 vi.mock("@/features/draft/components/DraftIdProvider", () => ({ useDraftId }));
 vi.mock("@/features/draft/hooks/useDraft", () => ({ useDraft }));
 
@@ -47,12 +53,14 @@ function Harness({ step }: { step: "photos" | "text" }) {
       <PlayerContainer />
       <SegmentCount />
       {step === "photos" ? (
-        <DraftPreviewBinding segments={[{ name: "1", filled: true }]} />
+        <DraftPreviewBinding
+          segments={[{ name: "1", label: "사진", filled: true }]}
+        />
       ) : (
         <DraftPreviewBinding
           segments={[
-            { name: "a", filled: true },
-            { name: "b", filled: false },
+            { name: "a", label: "자막 1", filled: true },
+            { name: "b", label: "자막 2", filled: false },
           ]}
         />
       )}
@@ -62,21 +70,21 @@ function Harness({ step }: { step: "photos" | "text" }) {
 
 describe("DraftPreviewProvider", () => {
   beforeEach(() => {
-    instances.length = 0;
+    vi.clearAllMocks();
     useDraftId.mockReturnValue({ draftId: "draft-1" });
     useDraft.mockReturnValue({ data: { photos: [], texts: [] } });
   });
 
-  it("스텝을 이동해도 Preview를 새로 만들거나 해제하지 않는다", () => {
+  it("스텝을 이동해도 미리보기를 새로 만들거나 해제하지 않는다", () => {
     const { rerender } = render(<Harness step="photos" />);
 
-    expect(instances).toHaveLength(1);
+    expect(createTemplatePreview).toHaveBeenCalledTimes(1);
 
     rerender(<Harness step="text" />);
     rerender(<Harness step="photos" />);
 
-    expect(instances).toHaveLength(1);
-    expect(instances[0].dispose).not.toHaveBeenCalled();
+    expect(createTemplatePreview).toHaveBeenCalledTimes(1);
+    expect(dispose).not.toHaveBeenCalled();
   });
 
   it("스텝이 바뀌면 해당 스텝의 요소 목록으로 갱신한다", () => {

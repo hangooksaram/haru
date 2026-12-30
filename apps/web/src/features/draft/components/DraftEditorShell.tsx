@@ -51,6 +51,7 @@ export function DraftEditorShell({ children }: Props) {
     isLoading,
     isBuffering,
     error,
+    aspectRatio,
     activeElementName,
     segments,
     isCollapsed,
@@ -91,6 +92,7 @@ export function DraftEditorShell({ children }: Props) {
             isLoading={isLoading}
             isBuffering={isBuffering}
             error={error}
+            aspectRatio={aspectRatio}
             activeElementName={activeElementName}
             segments={segments}
             onCollapsedChange={setIsCollapsed}

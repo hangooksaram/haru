@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { TemplateSwitcher } from "@/features/draft/components/TemplateSwitcher";
 
-import type { TemplateDetail } from "@/features/template/types";
+import type { TemplateListItem } from "@/features/template/types";
 
 const { push, acknowledge, useTemplates } = vi.hoisted(() => ({
   push: vi.fn(),
@@ -18,7 +18,9 @@ vi.mock("@/features/draft/components/DraftAcknowledgedProvider", () => ({
   useDraftAcknowledged: () => ({ acknowledge }),
 }));
 
-function createTemplate(overrides: Partial<TemplateDetail>): TemplateDetail {
+function createTemplate(
+  overrides: Partial<TemplateListItem>,
+): TemplateListItem {
   return {
     id: "template-a",
     name: "템플릿 A",

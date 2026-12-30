@@ -8,7 +8,6 @@ import {
   DraftPhotoItem,
   type DraftPhotoSlotStatus,
 } from "@/features/draft/components/DraftPhotoItem";
-import { removeHyphens } from "@/features/draft/lib/removeHyphens";
 import { cn } from "@/lib/utils";
 
 import type { DraftPhoto } from "@/features/draft/types";
@@ -201,9 +200,7 @@ export function DraftPhotoLabelCard({
           )}
         >
           <FileDropHint fileDrop={fileDrop} />
-          <span className="text-base font-semibold break-words">
-            {removeHyphens(label)}
-          </span>
+          <span className="text-base font-semibold break-words">{label}</span>
           <span className={cn("text-sm", statusClassName)}>{status.text}</span>
           <span className="flex flex-1 flex-wrap justify-end gap-1.5">
             {slots.map((slot) => (
@@ -219,9 +216,7 @@ export function DraftPhotoLabelCard({
       {/* 정책: 펼친 라벨은 이름과 현황을 라벨 박스 위에 두어, 업로드 영역(라벨 박스)에 포함돼 보이지 않게 한다. */}
       <div className={cn("flex flex-col gap-2", !isSelected && "md:hidden")}>
         <div className="flex items-baseline gap-2.5 px-1">
-          <span className="text-lg font-semibold break-words">
-            {removeHyphens(label)}
-          </span>
+          <span className="text-lg font-semibold break-words">{label}</span>
           <span className={cn("text-base", statusClassName)}>
             {status.text}
           </span>
@@ -230,9 +225,7 @@ export function DraftPhotoLabelCard({
             포인터가 슬롯 위에 있으면 슬롯 강조만 보이도록 라벨 영역 강조를 끈다. */}
         <div
           role={isLabelArea ? "group" : undefined}
-          aria-label={
-            isLabelArea ? `${removeHyphens(label)} 라벨 영역` : undefined
-          }
+          aria-label={isLabelArea ? `${label} 라벨 영역` : undefined}
           onPointerOver={(event) =>
             scheduleLabelAreaHover(
               isLabelArea &&
@@ -327,7 +320,7 @@ export function DraftPhotoLabelCard({
             type="file"
             multiple
             accept="image/jpeg,image/png,image/webp"
-            aria-label={`${removeHyphens(label)} 사진 여러 장 선택`}
+            aria-label={`${label} 사진 여러 장 선택`}
             className="hidden"
             onChange={(event) => {
               const files = Array.from(event.target.files ?? []);

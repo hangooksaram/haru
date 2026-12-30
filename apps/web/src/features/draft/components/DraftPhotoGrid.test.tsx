@@ -9,13 +9,14 @@ function createFile(name: string) {
 
 const GROUPS: DraftPhotoGroup[] = [
   {
+    id: "baby",
     label: "아기돌사진",
     slots: [
       {
-        name: "아기돌사진_01",
+        name: "baby_1",
         photo: {
           id: "p1",
-          name: "아기돌사진_01",
+          name: "baby_1",
           position: 0,
           url: "/a.jpg",
           crop: { x: 0, y: 0, width: 1, height: 1 },
@@ -23,7 +24,7 @@ const GROUPS: DraftPhotoGroup[] = [
         },
         status: "empty",
       },
-      { name: "아기돌사진_02", photo: null, status: "empty" },
+      { name: "baby_2", photo: null, status: "empty" },
     ],
   },
 ];
@@ -35,7 +36,7 @@ function renderGrid() {
   render(
     <DraftPhotoGrid
       groups={GROUPS}
-      activeElementName="아기돌사진_01"
+      activeElementName="baby_1"
       onSwap={vi.fn()}
       onUpload={vi.fn()}
       onReplace={vi.fn()}
@@ -64,7 +65,7 @@ describe("DraftPhotoGrid", () => {
       },
     );
 
-    expect(onLabelDrop).toHaveBeenCalledWith("아기돌사진", files);
+    expect(onLabelDrop).toHaveBeenCalledWith("baby", files);
     expect(onSlotDrop).not.toHaveBeenCalled();
   });
 
@@ -72,9 +73,9 @@ describe("DraftPhotoGrid", () => {
     const { onSlotDrop, onLabelDrop } = renderGrid();
 
     const files = [createFile("a.jpg")];
-    fireEvent.drop(screen.getByAltText("01"), { dataTransfer: { files } });
+    fireEvent.drop(screen.getByAltText("1"), { dataTransfer: { files } });
 
-    expect(onSlotDrop).toHaveBeenCalledWith("아기돌사진_01", files);
+    expect(onSlotDrop).toHaveBeenCalledWith("baby_1", files);
     expect(onLabelDrop).not.toHaveBeenCalled();
   });
 
@@ -86,7 +87,7 @@ describe("DraftPhotoGrid", () => {
       dataTransfer: { files },
     });
 
-    expect(onSlotDrop).toHaveBeenCalledWith("아기돌사진_02", files);
+    expect(onSlotDrop).toHaveBeenCalledWith("baby_2", files);
     expect(onLabelDrop).not.toHaveBeenCalled();
   });
 });

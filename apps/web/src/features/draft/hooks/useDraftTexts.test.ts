@@ -31,7 +31,9 @@ function setup(mutateAsync: ReturnType<typeof vi.fn>) {
   useDraftId.mockReturnValue({ draftId: "draft-1" });
   useDraft.mockReturnValue({ data: { texts: [] }, isLoading: false });
   useTemplateTextElements.mockReturnValue({
-    data: [{ type: "기본정보", name: "상호명", text: "" }],
+    data: [
+      { id: "info_shop", kind: "info", label: "상호명", defaultValue: "" },
+    ],
     isLoading: false,
   });
   useUpdateDraftTexts.mockReturnValue({ mutateAsync });
@@ -50,7 +52,7 @@ async function typeAndWaitForSave(
   result: ReturnType<typeof setup>["result"],
   text: string,
 ) {
-  act(() => result.current.changeValue("상호명", text));
+  act(() => result.current.changeValue("info_shop", text));
   await act(async () => {
     await vi.advanceTimersByTimeAsync(AUTOSAVE_DEBOUNCE_MS);
   });
@@ -68,7 +70,7 @@ describe("useDraftTexts", () => {
   it("저장 중에 브라우저를 닫거나 새로고침하면 경고를 띄운다", () => {
     const { result } = setup(vi.fn(() => new Promise(() => {})));
 
-    act(() => result.current.changeValue("상호명", "하루"));
+    act(() => result.current.changeValue("info_shop", "하루"));
 
     expect(result.current.saveStatus).toBe("saving");
     expect(isLeaveWarned()).toBe(true);
@@ -110,7 +112,7 @@ describe("useDraftTexts", () => {
     expect(mutateAsync).toHaveBeenCalledTimes(2);
     expect(mutateAsync).toHaveBeenLastCalledWith(
       expect.objectContaining({
-        texts: [{ type: "기본정보", name: "상호명", text: "하루" }],
+        texts: [{ name: "info_shop", text: "하루" }],
       }),
     );
     expect(result.current.saveStatus).toBe("saved");

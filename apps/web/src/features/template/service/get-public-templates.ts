@@ -2,9 +2,12 @@ import { unstable_cache } from "next/cache";
 
 import { prisma } from "@haru/db";
 
-import { PUBLIC_TEMPLATES_REVALIDATE_SECONDS } from "@/features/template/constants";
+import {
+  PUBLIC_TEMPLATE_WHERE,
+  PUBLIC_TEMPLATES_REVALIDATE_SECONDS,
+} from "@/features/template/constants";
 import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
-import { countPhotoElements } from "@/features/template/lib/countPhotoElements";
+import { extractPhotoElements } from "@/features/template/lib/extractPhotoElements";
 
 import type { Template, TemplateSummary } from "@/features/template/types";
 
@@ -12,7 +15,7 @@ import type { Template, TemplateSummary } from "@/features/template/types";
 export const getPublicTemplates = unstable_cache(
   async (): Promise<Template[]> => {
     const templates = await prisma.template.findMany({
-      where: { isActive: true },
+      where: PUBLIC_TEMPLATE_WHERE,
       orderBy: { sortOrder: "asc" },
       select: {
         id: true,
@@ -33,7 +36,7 @@ export const getPublicTemplates = unstable_cache(
       price: template.price,
       tags: template.tags,
       duration: template.duration,
-      photoCount: countPhotoElements(template.elements),
+      photoCount: extractPhotoElements(template.elements).length,
       summary: template.summary as TemplateSummary | null,
       thumbnailUrl: buildTemplateThumbnailUrl(template),
     }));

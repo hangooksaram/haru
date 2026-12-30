@@ -90,8 +90,8 @@ export function useDraftPhotoDrop({
     );
   }
 
-  function handleLabelDrop(label: string, files: File[]) {
-    const group = groups.find((item) => item.label === label);
+  function handleLabelDrop(groupId: string, files: File[]) {
+    const group = groups.find((item) => item.id === groupId);
     if (!group) return;
 
     const { assignments, rejectedCount } = assignLabelDropSlots(

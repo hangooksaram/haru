@@ -12,13 +12,13 @@ import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
 
 import type { DraftTextSaveStatus } from "@/features/draft/hooks/useDraftTexts";
 import type { DraftPhoto, PhotoCrop } from "@/features/draft/types";
+import type { TemplatePhotoElement } from "@/features/template/types";
 
 type Params = {
   draftId: string;
   photos: DraftPhoto[];
-  // 템플릿의 사진 요소 name
-  labels: string[];
-  // 사진 요소 name → ratio
+  photoElements: TemplatePhotoElement[];
+  // 사진 항목 id → ratio
   ratioByName: ReadonlyMap<string, number>;
 };
 
@@ -27,7 +27,7 @@ type Params = {
 export function useDraftPhotoActions({
   draftId,
   photos,
-  labels,
+  photoElements,
   ratioByName,
 }: Params) {
   const [message, setMessage] = useState<string | null>(null);
@@ -97,7 +97,7 @@ export function useDraftPhotoActions({
     // 서버 배정은 사진 처리가 끝난 뒤에 오므로, 같은 규칙으로 미리 계산한 슬롯에 바로 로딩을 표시한다.
     // 배정 결과가 오면 실제 슬롯으로 바꾼다.
     const predicted = resolveEmptyPhotoLabels(
-      labels,
+      photoElements,
       photos.map((photo) => photo.name),
       label,
     ).slice(0, files.length);

@@ -36,7 +36,9 @@ function setup({
     isFetchedAfterMount,
   });
   useTemplateTextElements.mockReturnValue({
-    data: [{ type: "기본정보", name: "상호명", text: "하루" }],
+    data: [
+      { id: "info_shop", kind: "info", label: "상호명", defaultValue: "하루" },
+    ],
   });
 
   return { replace };
@@ -60,7 +62,9 @@ describe("useRequireBasicInfo", () => {
   });
 
   it("기본정보가 모두 채워졌으면 그대로 둔다", () => {
-    const { replace } = setup({ texts: [{ name: "상호명", text: "철수네" }] });
+    const { replace } = setup({
+      texts: [{ name: "info_shop", text: "철수네" }],
+    });
 
     renderHook(() => useRequireBasicInfo("template-1"));
 

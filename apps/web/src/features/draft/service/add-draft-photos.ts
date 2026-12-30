@@ -13,7 +13,7 @@ import { getPhotoFileExtension } from "@/features/draft/lib/getPhotoFileExtensio
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { resolveEmptyPhotoLabels } from "@/features/draft/lib/resolveEmptyPhotoLabels";
 import { selectAcceptablePhotos } from "@/features/draft/lib/selectAcceptablePhotos";
-import { extractSortedPhotoElements } from "@/features/template/lib/extractSortedPhotoElements";
+import { extractPhotoElements } from "@/features/template/lib/extractPhotoElements";
 
 import { createDraftPhotoUploadUrl } from "./draft-photo-storage";
 import { toDraftPhoto } from "./to-draft-photo";
@@ -52,15 +52,15 @@ export async function createDraftPhotoUploadUrls(
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const labels = extractSortedPhotoElements(draft.template.elements);
+  const photoElements = extractPhotoElements(draft.template.elements);
   const emptyLabels = resolveEmptyPhotoLabels(
-    labels,
+    photoElements,
     draft.photos.map((photo) => photo.name),
     targetLabel,
   );
   const { accepted, rejectedCount } = selectAcceptablePhotos(
     files,
-    labels.length,
+    photoElements.length,
     draft.photos.length,
   );
 
@@ -92,7 +92,9 @@ export async function confirmDraftPhotos(
   if (!draft) throw new DraftNotFoundError(draftId);
   if (draft.status !== "editing") throw new DraftNotEditableError(draftId);
 
-  const labels = extractSortedPhotoElements(draft.template.elements);
+  const labels = extractPhotoElements(draft.template.elements).map(
+    ({ id }) => id,
+  );
 
   // 일부만 저장되지 않도록 저장을 시작하기 전에 모두 확인한다.
   for (const { path, label } of items) {

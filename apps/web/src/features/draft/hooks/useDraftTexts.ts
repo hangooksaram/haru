@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { useDraft } from "@/features/draft/hooks/useDraft";
 import { useUpdateDraftTexts } from "@/features/draft/hooks/useUpdateDraftTexts";
-import { elementKey } from "@/features/draft/lib/elementKey";
+import { getTextMaxLength } from "@/features/draft/lib/getTextMaxLength";
 import { removeLineBreaks } from "@/features/draft/lib/removeLineBreaks";
 import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
@@ -15,20 +15,20 @@ import { useTemplateTextElements } from "@/features/template/hooks/useTemplateTe
 import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
 import { useDebouncedCallback } from "@/hooks/useDebouncedCallback";
 
-import type { DraftStep, DraftTextInput } from "@/features/draft/types";
+import type { DraftSavedText, DraftStep } from "@/features/draft/types";
 import type { TemplateTextElement } from "@/features/template/types";
 
 const AUTOSAVE_DEBOUNCE_MS = 500;
-const EMPTY_BASIC_INFO_PREVIEW_TEXT = " ";
 const EMPTY_TEXT_ELEMENTS: TemplateTextElement[] = [];
 
 export type DraftTextSaveStatus = "idle" | "saving" | "saved" | "error";
 
 function findMaxLength(
   elements: TemplateTextElement[],
-  key: string,
+  id: string,
 ): number | undefined {
-  return elements.find((element) => elementKey(element) === key)?.maxLength;
+  const element = elements.find((item) => item.id === id);
+  return element && getTextMaxLength(element);
 }
 
 // 입력값 검증: 줄바꿈은 공백으로 바꾸고, 최대 글자 수를 넘는 부분은 잘라낸다.
@@ -84,12 +84,12 @@ export function useDraftTexts(templateId: string) {
     nextValues: Record<string, string>,
     lastStep?: DraftStep,
   ) {
-    const payload: DraftTextInput[] = textElements.flatMap((element) => {
-      const text = nextValues[elementKey(element)] ?? "";
-      if (element.type === "기본정보" && trimBlankText(text) === "") {
+    const payload: DraftSavedText[] = textElements.flatMap((element) => {
+      const text = nextValues[element.id] ?? "";
+      if (element.kind !== "caption" && trimBlankText(text) === "") {
         return [];
       }
-      return [{ type: element.type, name: element.name, text }];
+      return [{ name: element.id, text }];
     });
     setDebouncedValues(nextValues);
 
@@ -113,20 +113,13 @@ export function useDraftTexts(templateId: string) {
   );
 
   // 타이핑마다 리렌더되어도 debouncedValues(디바운스된 값)가 그대로면
-  // 레퍼런스를 유지해 미리보기 쪽 setModifications가 불필요하게 재호출되지 않게 한다.
+  // 레퍼런스를 유지해 미리보기 값을 불필요하게 다시 만들지 않게 한다.
   const previewTexts = useMemo(
     () =>
-      textElements.map((element) => {
-        const text = debouncedValues[elementKey(element)] ?? "";
-        const isEmptyBasicInfo =
-          element.type === "기본정보" && trimBlankText(text) === "";
-
-        return {
-          name: elementKey(element),
-          // 빈 값을 보내면 {{placeholder}}가 그대로 노출되므로 임의 값을 보낸다.
-          text: isEmptyBasicInfo ? EMPTY_BASIC_INFO_PREVIEW_TEXT : text,
-        };
-      }),
+      textElements.map(({ id }) => ({
+        name: id,
+        text: debouncedValues[id] ?? "",
+      })),
     [textElements, debouncedValues],
   );
 
@@ -136,7 +129,7 @@ export function useDraftTexts(templateId: string) {
     !draftId || isElementsLoading || isDraftLoading || !elements;
 
   function getValue(element: TemplateTextElement): string {
-    return values[elementKey(element)] ?? "";
+    return values[element.id] ?? "";
   }
 
   function changeValue(key: string, raw: string, isComposing = false) {

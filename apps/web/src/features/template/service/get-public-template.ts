@@ -1,8 +1,12 @@
 import { prisma } from "@haru/db";
 
+import {
+  PUBLIC_TEMPLATE_WHERE,
+  TEMPLATE_FILES_PATH,
+} from "@/features/template/constants";
 import { TemplateNotFoundError } from "@/features/template/errors";
 import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
-import { countPhotoElements } from "@/features/template/lib/countPhotoElements";
+import { extractPhotoElements } from "@/features/template/lib/extractPhotoElements";
 import { resolveTemplateSummary } from "@/features/template/lib/resolveTemplateSummary";
 
 import type {
@@ -10,6 +14,7 @@ import type {
   TemplateLang,
   TemplateSummary,
 } from "@/features/template/types";
+import type { AspectRatio } from "@haru/video-engine/types";
 
 // 공개 처리된 템플릿 1건을 조회한다. 없거나 공개하지 않은 템플릿이면 TemplateNotFoundError.
 export async function getPublicTemplate(
@@ -17,7 +22,7 @@ export async function getPublicTemplate(
   lang: TemplateLang,
 ): Promise<TemplateDetail> {
   const template = await prisma.template.findFirst({
-    where: { id: templateId, isActive: true },
+    where: { id: templateId, ...PUBLIC_TEMPLATE_WHERE },
     select: {
       id: true,
       name: true,
@@ -28,6 +33,8 @@ export async function getPublicTemplate(
       summary: true,
       thumbnailStoragePath: true,
       thumbnailUpdatedAt: true,
+      storagePath: true,
+      aspectRatio: true,
     },
   });
 
@@ -39,11 +46,14 @@ export async function getPublicTemplate(
     price: template.price,
     tags: template.tags,
     duration: template.duration,
-    photoCount: countPhotoElements(template.elements),
+    photoCount: extractPhotoElements(template.elements).length,
     summary: resolveTemplateSummary(
       template.summary as TemplateSummary | null,
       lang,
     ),
     thumbnailUrl: buildTemplateThumbnailUrl(template),
+    // 등록할 때 16:9, 9:16, 1:1만 저장한다.
+    aspectRatio: template.aspectRatio as AspectRatio,
+    previewUrl: `${TEMPLATE_FILES_PATH}/${template.storagePath}/files/index.html`,
   };
 }

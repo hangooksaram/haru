@@ -16,12 +16,13 @@ import { useDraftId } from "@/features/draft/components/DraftIdProvider";
 import { DraftVideoPreview } from "@/features/draft/components/DraftVideoPreview";
 import { useDraft } from "@/features/draft/hooks/useDraft";
 import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo";
-import { elementKey } from "@/features/draft/lib/elementKey";
+import { getPreviewSizeClass } from "@/features/draft/lib/getPreviewSizeClass";
 import { trimBlankText } from "@/features/draft/lib/trimBlankText";
 import { useCreateOrderWithGuestResume } from "@/features/order/hooks/useCreateOrderWithGuestResume";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
 import { useTemplateTextElements } from "@/features/template/hooks/useTemplateTextElements";
 import { useVideoRequestValidation } from "@/features/video/hooks/useVideoRequestValidation";
+import { cn } from "@/lib/utils";
 
 import { PaymentSummaryCard } from "./PaymentSummaryCard";
 import { PaymentWidget } from "./PaymentWidget";
@@ -29,6 +30,7 @@ import { PaymentWidget } from "./PaymentWidget";
 import type { PaymentSummaryItem } from "./PaymentSummaryCard";
 import type { Draft } from "@/features/draft/types";
 import type { TemplateTextElement } from "@/features/template/types";
+import type { AspectRatio } from "@haru/video-engine/types";
 
 type Props = {
   templateId: string;
@@ -37,12 +39,24 @@ type Props = {
 type PreviewProps = {
   templateId: string;
   draft: Draft | undefined;
+  refetchDraft: ReturnType<typeof useDraft>["refetch"];
   isValidating: boolean;
+  aspectRatio: AspectRatio;
 };
 
-function PaymentPreview({ templateId, draft, isValidating }: PreviewProps) {
+function PaymentPreview({
+  templateId,
+  draft,
+  refetchDraft,
+  isValidating,
+  aspectRatio,
+}: PreviewProps) {
   if (isValidating || !draft) {
-    return <Skeleton className="aspect-video w-full rounded-xl" />;
+    return (
+      <Skeleton
+        className={cn("rounded-xl", getPreviewSizeClass(aspectRatio))}
+      />
+    );
   }
 
   return (
@@ -50,6 +64,7 @@ function PaymentPreview({ templateId, draft, isValidating }: PreviewProps) {
       templateId={templateId}
       photos={draft.photos}
       texts={draft.texts}
+      refetchDraft={refetchDraft}
     />
   );
 }
@@ -60,14 +75,19 @@ function buildSummaryItems(
   draft: Draft | undefined,
   textElements: TemplateTextElement[],
 ): PaymentSummaryItem[] {
-  const textByKey = new Map(
+  const textByName = new Map(
     (draft?.texts ?? []).map(({ name, text }) => [name, trimBlankText(text)]),
   );
-  const filledTexts = (type: TemplateTextElement["type"]) =>
-    textElements
-      .filter((element) => element.type === type)
-      .map((element) => textByKey.get(elementKey(element)) ?? "")
+  const toFilledTexts = (elements: TemplateTextElement[]) =>
+    elements
+      .map((element) => textByName.get(element.id) ?? "")
       .filter((text) => text !== "");
+  const basicInfoTexts = toFilledTexts(
+    textElements.filter((element) => element.kind !== "caption"),
+  );
+  const captionTexts = toFilledTexts(
+    textElements.filter((element) => element.kind === "caption"),
+  );
 
   return [
     {
@@ -79,7 +99,7 @@ function buildSummaryItems(
     },
     {
       label: "기본정보",
-      value: filledTexts("기본정보").join(" · "),
+      value: basicInfoTexts.join(" · "),
       href: `/draft/${templateId}/basic-info?return=payment`,
       actionLabel: "수정",
     },
@@ -91,7 +111,7 @@ function buildSummaryItems(
     },
     {
       label: "자막",
-      value: `${filledTexts("자막").length}개 입력`,
+      value: `${captionTexts.length}개 입력`,
       href: `/draft/${templateId}/subtitle`,
       actionLabel: "수정",
     },
@@ -100,7 +120,7 @@ function buildSummaryItems(
 
 export function PaymentStep({ templateId }: Props) {
   const { draftId } = useDraftId();
-  const { data: draft } = useDraft(draftId ?? null);
+  const { data: draft, refetch: refetchDraft } = useDraft(draftId ?? null);
   const { data: template } = useTemplate(templateId);
   useRequireBasicInfo(templateId);
   const { data: textElements } = useTemplateTextElements(templateId);
@@ -139,7 +159,9 @@ export function PaymentStep({ templateId }: Props) {
           <PaymentPreview
             templateId={templateId}
             draft={draft}
+            refetchDraft={refetchDraft}
             isValidating={validation.isPending}
+            aspectRatio={template?.aspectRatio ?? "16:9"}
           />
         </section>
 

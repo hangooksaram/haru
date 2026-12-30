@@ -18,6 +18,7 @@ export function buildDraftPhotoGroups(
   const photoByLabel = new Map(photos.map((photo) => [photo.name, photo]));
 
   return labelGroups.map((group) => ({
+    id: group.id,
     label: group.label,
     slots: group.slotNames.map((name) => {
       const photo = photoByLabel.get(name) ?? null;

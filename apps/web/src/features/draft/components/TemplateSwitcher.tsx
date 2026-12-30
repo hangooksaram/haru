@@ -21,7 +21,7 @@ import { useTemplates } from "@/features/template/hooks/useTemplates";
 import { extractUniqueTags } from "@/features/template/lib/extractUniqueTags";
 import { filterTemplates } from "@/features/template/lib/filterTemplates";
 
-import type { TemplateDetail } from "@/features/template/types";
+import type { TemplateListItem } from "@/features/template/types";
 
 type Props = {
   templateId: string;
@@ -35,15 +35,14 @@ export function TemplateSwitcher({ templateId, templateName }: Props) {
   const { acknowledge } = useDraftAcknowledged();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
-  const [pendingTemplate, setPendingTemplate] = useState<TemplateDetail | null>(
-    null,
-  );
+  const [pendingTemplate, setPendingTemplate] =
+    useState<TemplateListItem | null>(null);
   const [isSwitching, setIsSwitching] = useState(false);
 
   const tagOptions = extractUniqueTags(templates.map(({ tags }) => tags));
   const visibleTemplates = filterTemplates(templates, selectedTag, "");
 
-  function handleSelect(template: TemplateDetail) {
+  function handleSelect(template: TemplateListItem) {
     setIsOpen(false);
     if (template.id === templateId) return;
 

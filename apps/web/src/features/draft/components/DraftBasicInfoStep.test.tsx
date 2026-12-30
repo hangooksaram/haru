@@ -74,8 +74,19 @@ function setup({
   });
   useTemplateTextElements.mockReturnValue({
     data: [
-      { type: "기본정보", name: "상호명", text: "하루" },
-      { type: "자막", name: "1", text: "첫 장면" },
+      {
+        id: "info_shop",
+        kind: "info",
+        label: "상호명",
+        defaultValue: "하루",
+      },
+      {
+        id: "caption_1",
+        kind: "caption",
+        label: "첫 자막",
+        defaultValue: "첫 장면",
+        maxLength: 10,
+      },
     ],
     isLoading: false,
   });
@@ -97,7 +108,7 @@ describe("DraftBasicInfoStep", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
-    await user.type(screen.getByPlaceholderText("하루"), "철수네 사진관");
+    await user.type(screen.getByLabelText("상호명"), "철수네 사진관");
 
     expect(mutate).not.toHaveBeenCalled();
 
@@ -107,42 +118,63 @@ describe("DraftBasicInfoStep", () => {
     expect(mutate).toHaveBeenCalledWith({
       draftId: "draft-1",
       texts: [
-        { type: "기본정보", name: "상호명", text: "철수네 사진관" },
-        { type: "자막", name: "1", text: "" },
+        { name: "info_shop", text: "철수네 사진관" },
+        { name: "caption_1", text: "" },
       ],
     });
   });
 
   it("같은 시안에 다시 들어오면 서버에 자동 저장된 값을 입력창에 채운다", () => {
-    setup({ draftTexts: [{ name: "상호명", text: "철수네 사진관" }] });
+    setup({ draftTexts: [{ name: "info_shop", text: "철수네 사진관" }] });
 
     render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
 
-    expect(screen.getByPlaceholderText("하루")).toHaveValue("철수네 사진관");
+    expect(screen.getByLabelText("상호명")).toHaveValue("철수네 사진관");
   });
 
   it("복원한 값도 입력 검증(줄바꿈 제거)을 거친다", () => {
-    setup({ draftTexts: [{ name: "상호명", text: "철수네\n사진관" }] });
+    setup({ draftTexts: [{ name: "info_shop", text: "철수네\n사진관" }] });
 
     render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
 
-    expect(screen.getByPlaceholderText("하루")).toHaveValue("철수네 사진관");
+    expect(screen.getByLabelText("상호명")).toHaveValue("철수네 사진관");
   });
 
   it("기본정보가 비어 있으면 그 항목만 제외하고 자동 저장한다", async () => {
     const { mutate } = setup({
-      draftTexts: [{ name: "상호명", text: "철수네 사진관" }],
+      draftTexts: [{ name: "info_shop", text: "철수네 사진관" }],
     });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
-    await user.clear(screen.getByPlaceholderText("하루"));
+    await user.clear(screen.getByLabelText("상호명"));
     await vi.advanceTimersByTimeAsync(500);
 
     expect(mutate).toHaveBeenCalledWith({
       draftId: "draft-1",
-      texts: [{ type: "자막", name: "1", text: "" }],
+      texts: [{ name: "caption_1", text: "" }],
     });
+  });
+
+  it("공백을 포함해 20자까지만 입력할 수 있다", async () => {
+    setup();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
+    await user.click(screen.getByLabelText("상호명"));
+    await user.paste("가나다라 가나다라 가나다라 가나다라 가나다라");
+
+    expect(screen.getByLabelText("상호명")).toHaveValue(
+      "가나다라 가나다라 가나다라 가나다라 ",
+    );
+  });
+
+  it("입력칸을 비워 두고 템플릿의 기본값을 보여주지 않는다", () => {
+    setup();
+
+    render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
+
+    expect(screen.queryByPlaceholderText("하루")).not.toBeInTheDocument();
   });
 
   it("기본정보를 모두 입력하지 않으면 다음으로 이동하지 않는다", async () => {
@@ -162,7 +194,7 @@ describe("DraftBasicInfoStep", () => {
 
   it("기본정보를 모두 입력하면 저장한 뒤 다음으로 이동하고, 다음 단계를 last_step으로 함께 보낸다", async () => {
     const { push, mutate } = setup({
-      draftTexts: [{ name: "상호명", text: "철수네 사진관" }],
+      draftTexts: [{ name: "info_shop", text: "철수네 사진관" }],
     });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
@@ -173,8 +205,8 @@ describe("DraftBasicInfoStep", () => {
     expect(mutate).toHaveBeenCalledWith({
       draftId: "draft-1",
       texts: [
-        { type: "기본정보", name: "상호명", text: "철수네 사진관" },
-        { type: "자막", name: "1", text: "" },
+        { name: "info_shop", text: "철수네 사진관" },
+        { name: "caption_1", text: "" },
       ],
       lastStep: "photos",
     });
@@ -185,7 +217,7 @@ describe("DraftBasicInfoStep", () => {
 
     render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
 
-    expect(screen.getByPlaceholderText("하루")).toBeInTheDocument();
+    expect(screen.getByLabelText("상호명")).toBeInTheDocument();
     expect(screen.queryByPlaceholderText("첫 장면")).not.toBeInTheDocument();
   });
 
@@ -200,7 +232,7 @@ describe("DraftBasicInfoStep", () => {
     expect(createDraft).toHaveBeenCalledTimes(1);
     expect(createDraft.mock.calls[0][0]).toBe("template-1");
     expect(setDraftId).toHaveBeenCalledWith("new-draft");
-    expect(screen.queryByPlaceholderText("하루")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("상호명")).not.toBeInTheDocument();
   });
 
   it("시안이 이미 있으면 시안을 만들지 않는다", () => {
@@ -213,7 +245,7 @@ describe("DraftBasicInfoStep", () => {
 
   it("결제 화면에서 수정하러 온 경우 저장한 뒤 결제로 돌아간다", async () => {
     const { push } = setup({
-      draftTexts: [{ name: "상호명", text: "철수네 사진관" }],
+      draftTexts: [{ name: "info_shop", text: "철수네 사진관" }],
     });
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
