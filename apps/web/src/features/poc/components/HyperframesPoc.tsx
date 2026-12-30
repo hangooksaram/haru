@@ -5,6 +5,8 @@ import Link from "next/link";
 
 import { Button, buttonVariants } from "@/components/ui/button";
 
+import { useRenderStatus } from "../hooks/useRenderStatus";
+import { useStartRender } from "../hooks/useStartRender";
 import { applyTemplateValue } from "../lib/applyTemplateValue";
 import { downloadBlob } from "../lib/downloadBlob";
 import { findVariableTime } from "../lib/findVariableTime";
@@ -28,8 +30,21 @@ export function HyperframesPoc({ templateId }: Props) {
   const [values, setValues] = useState<TemplateValues>({});
   // 미리보기의 blob URL은 렌더할 때 열 수 없어, 고른 사진 파일을 따로 보관한다.
   const [imageFiles, setImageFiles] = useState<Record<string, File>>({});
-  const [isRendering, setIsRendering] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const {
+    mutate: startRender,
+    data: jobId,
+    isPending: isStarting,
+    isError: isStartFailed,
+  } = useStartRender();
+  const { data: renderStatus } = useRenderStatus(jobId);
+
+  const isRenderFailed = isStartFailed || renderStatus === "failed";
+  const isRendering =
+    isStarting ||
+    (jobId !== undefined &&
+      renderStatus !== "completed" &&
+      renderStatus !== "failed");
 
   useEffect(() => {
     const player = playerRef.current;
@@ -59,6 +74,13 @@ export function HyperframesPoc({ templateId }: Props) {
       player.removeEventListener("error", handleError);
     };
   }, []);
+
+  useEffect(() => {
+    if (!jobId || renderStatus !== "completed") return;
+    // 첨부 파일 응답이라 화면은 이동하지 않고 다운로드만 시작된다.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 페이지 이동이 아니라 파일 다운로드다
+    window.location.assign(`/api/poc/render/${jobId}/video`);
+  }, [jobId, renderStatus]);
 
   const changeValue = (variableId: string, value: string) => {
     const templateDocument = playerRef.current?.iframeElement.contentDocument;
@@ -96,30 +118,13 @@ export function HyperframesPoc({ templateId }: Props) {
     downloadBlob("values.json", new Blob([json], { type: "application/json" }));
   };
 
-  const renderVideo = async () => {
-    setErrorMessage(null);
-    setIsRendering(true);
+  const renderVideo = () => {
+    const formData = new FormData();
+    formData.set("templateId", templateId);
+    formData.set("values", JSON.stringify(values));
+    Object.entries(imageFiles).forEach(([id, file]) => formData.set(id, file));
 
-    try {
-      const formData = new FormData();
-      formData.set("templateId", templateId);
-      formData.set("values", JSON.stringify(values));
-      Object.entries(imageFiles).forEach(([id, file]) =>
-        formData.set(id, file),
-      );
-
-      const response = await fetch("/api/poc/render", {
-        method: "POST",
-        body: formData,
-      });
-      if (!response.ok) throw new Error(`렌더 실패 (${response.status})`);
-
-      downloadBlob(`haru-${templateId}.mp4`, await response.blob());
-    } catch {
-      setErrorMessage("영상을 만들지 못했습니다. 다시 시도해 주세요.");
-    } finally {
-      setIsRendering(false);
-    }
+    startRender(formData);
   };
 
   return (
@@ -143,6 +148,11 @@ export function HyperframesPoc({ templateId }: Props) {
         </nav>
         {errorMessage && (
           <p className="text-destructive text-sm">{errorMessage}</p>
+        )}
+        {isRenderFailed && (
+          <p className="text-destructive text-sm">
+            영상을 만들지 못했습니다. 다시 시도해 주세요.
+          </p>
         )}
         {variables.map((variable) => (
           <TemplateVariableField

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { isPocTemplateId } from "@/features/poc/lib/pocTemplates";
-import { renderTemplate } from "@/features/poc/service/render-template";
+import { startRenderJob } from "@/features/poc/service/render-jobs";
 
 import type { TemplateValues } from "@/features/poc/types";
 
@@ -22,7 +22,12 @@ function parseJson(text: string): unknown {
   }
 }
 
-/** 폼 값과 사진으로 템플릿을 렌더해 MP4로 돌려준다. PoC용이라 개발 환경에서만 동작한다. */
+async function toDataUrl(file: File) {
+  const base64 = Buffer.from(await file.arrayBuffer()).toString("base64");
+  return `data:${file.type};base64,${base64}`;
+}
+
+/** 폼 값과 사진으로 템플릿 렌더를 시작하고 작업 번호를 바로 돌려준다. PoC용이라 개발 환경에서만 동작한다. */
 export async function POST(request: Request) {
   if (process.env.NODE_ENV !== "development") {
     return NextResponse.json({ error: "Not Found" }, { status: 404 });
@@ -48,27 +53,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const images = new Map<string, File>();
+  const photoUrls: Record<string, string> = {};
   for (const [variableId, field] of formData) {
-    if (field instanceof File) images.set(variableId, field);
+    if (field instanceof File) photoUrls[variableId] = await toDataUrl(field);
   }
 
-  try {
-    const video = await renderTemplate(
-      templateId,
-      values,
-      images,
-      request.signal,
-    );
-
-    return new Response(new Uint8Array(video), {
-      headers: { "Content-Type": "video/mp4" },
-    });
-  } catch (error) {
-    console.error("PoC 렌더 실패", error);
-    return NextResponse.json(
-      { error: "영상을 만들지 못했습니다." },
-      { status: 500 },
-    );
-  }
+  const jobId = startRenderJob(templateId, values, photoUrls);
+  return NextResponse.json({ jobId }, { status: 202 });
 }

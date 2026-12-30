@@ -3,24 +3,21 @@
 import { useState } from "react";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { TableCell, TableRow } from "@/components/ui/table";
-import { ImportActionButton } from "@/features/template/components/ImportActionButton";
 import { TemplateActiveToggle } from "@/features/template/components/TemplateActiveToggle";
 import { TemplatePriceInput } from "@/features/template/components/TemplatePriceInput";
 import { TemplateSummaryInput } from "@/features/template/components/TemplateSummaryInput";
+import { TemplateUploadForm } from "@/features/template/components/TemplateUploadForm";
 import { ThumbnailRefreshButton } from "@/features/template/components/ThumbnailRefreshButton";
 import type { Template } from "@/features/template/types";
 
-const STATUS_LABEL: Record<Template["status"], string> = {
-  not_imported: "가져오지 않음",
-  imported: "최신",
-  changed: "외부 변경됨",
-};
+type Props = { template: Template };
 
-export function TemplateRow({ template }: { template: Template }) {
+export function TemplateRow({ template }: Props) {
   const [expanded, setExpanded] = useState(false);
-  const canExpand = template.status !== "not_imported";
+  const [isUpdating, setIsUpdating] = useState(false);
+  const ExpandIcon = expanded ? ChevronDownIcon : ChevronRightIcon;
 
   return (
     <>
@@ -28,19 +25,10 @@ export function TemplateRow({ template }: { template: Template }) {
         <TableCell>
           <button
             type="button"
-            onClick={() => canExpand && setExpanded((prev) => !prev)}
-            disabled={!canExpand}
-            className="flex items-center gap-1 text-left disabled:opacity-60"
+            onClick={() => setExpanded((prev) => !prev)}
+            className="flex items-center gap-1 text-left"
           >
-            {canExpand ? (
-              expanded ? (
-                <ChevronDownIcon className="text-muted-foreground size-4 shrink-0" />
-              ) : (
-                <ChevronRightIcon className="text-muted-foreground size-4 shrink-0" />
-              )
-            ) : (
-              <span className="size-4 shrink-0" />
-            )}
+            <ExpandIcon className="text-muted-foreground size-4 shrink-0" />
             {template.name}
           </button>
         </TableCell>
@@ -48,69 +36,39 @@ export function TemplateRow({ template }: { template: Template }) {
           {new Date(template.createdAt).toLocaleDateString("ko-KR")}
         </TableCell>
         <TableCell>
-          {canExpand ? (
-            <TemplatePriceInput
-              templateId={template.id}
-              price={template.price}
-            />
-          ) : (
-            <span className="text-muted-foreground text-xs">
-              가져온 뒤 설정 가능
-            </span>
-          )}
+          <TemplatePriceInput templateId={template.id} price={template.price} />
         </TableCell>
         <TableCell>
-          {canExpand ? (
-            <div className="flex flex-col gap-1">
-              <TemplateSummaryInput
-                templateId={template.id}
-                lang="ko"
-                value={template.summary?.ko ?? ""}
-              />
-              <TemplateSummaryInput
-                templateId={template.id}
-                lang="en"
-                value={template.summary?.en ?? ""}
-              />
-            </div>
-          ) : (
-            <span className="text-muted-foreground text-xs">
-              가져온 뒤 설정 가능
-            </span>
-          )}
+          <div className="flex flex-col gap-1">
+            <TemplateSummaryInput
+              templateId={template.id}
+              lang="ko"
+              value={template.summary?.ko ?? ""}
+            />
+            <TemplateSummaryInput
+              templateId={template.id}
+              lang="en"
+              value={template.summary?.en ?? ""}
+            />
+          </div>
         </TableCell>
         <TableCell>
-          {canExpand ? (
-            <TemplateActiveToggle
-              templateId={template.id}
-              isActive={template.isActive}
-            />
-          ) : (
-            <span className="text-muted-foreground text-xs">
-              가져온 뒤 설정 가능
-            </span>
-          )}
+          <TemplateActiveToggle
+            templateId={template.id}
+            isActive={template.isActive}
+          />
         </TableCell>
         <TableCell>
           <div className="flex items-center justify-end gap-2">
-            <Badge
-              variant={
-                template.status === "not_imported"
-                  ? "outline"
-                  : template.status === "changed"
-                    ? "secondary"
-                    : "default"
-              }
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setIsUpdating((prev) => !prev)}
             >
-              {STATUS_LABEL[template.status]}
-            </Badge>
-            {template.status !== "imported" ? (
-              <ImportActionButton
-                templateId={template.id}
-                mode={template.status === "not_imported" ? "import" : "update"}
-              />
-            ) : null}
-            {canExpand ? (
+              {isUpdating ? "닫기" : "업데이트"}
+            </Button>
+            {/* 썸네일 갱신은 아직 Creatomate로 만들어 예전 템플릿에서만 동작한다. */}
+            {template.storagePath === null ? (
               <ThumbnailRefreshButton
                 templateId={template.id}
                 snapshotTime={template.snapshotTime}
@@ -119,7 +77,14 @@ export function TemplateRow({ template }: { template: Template }) {
           </div>
         </TableCell>
       </TableRow>
-      {expanded && canExpand ? (
+      {isUpdating ? (
+        <TableRow>
+          <TableCell colSpan={6} className="whitespace-normal">
+            <TemplateUploadForm templateId={template.id} />
+          </TableCell>
+        </TableRow>
+      ) : null}
+      {expanded ? (
         <TableRow>
           <TableCell colSpan={6}>
             <pre className="bg-muted max-h-96 overflow-auto rounded-md p-3 text-xs">
@@ -130,6 +95,8 @@ export function TemplateRow({ template }: { template: Template }) {
                   elements: template.elements,
                   duration: template.duration,
                   snapshotTime: template.snapshotTime,
+                  aspectRatio: template.aspectRatio,
+                  storagePath: template.storagePath,
                   summary: template.summary,
                 },
                 null,
