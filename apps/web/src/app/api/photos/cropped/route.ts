@@ -6,7 +6,7 @@ import { verifyCroppedPhotoUrl } from "@/features/draft/service/cropped-photo-ur
 // 원본 서명 URL의 유효 시간(1시간)과 맞춘다. 그 뒤에는 원본을 받아올 수 없다.
 const CACHE_MAX_AGE_SECONDS = 60 * 60;
 
-// Creatomate 미리보기(다른 도메인의 iframe)와 렌더 서버가 로그인 없이 받아가므로,
+// 미리보기 iframe과 영상 제작 서버가 로그인 없이 받아가므로,
 // 세션 대신 서명으로 요청을 확인하고 다른 도메인의 요청도 허용한다.
 export async function GET(request: Request) {
   const verified = verifyCroppedPhotoUrl(new URL(request.url).searchParams);
