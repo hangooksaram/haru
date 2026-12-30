@@ -20,13 +20,19 @@ model Template {
   updatedAt DateTime @map("updated_at") @db.Timestamptz(6)
   elements  Json
   duration  Float
-  // 외부 값 그대로 (source.snapshot_time). 영상 길이를 넘어도 보정하지 않는다
+  // 썸네일로 쓸 영상 시점(초). 템플릿 파일에 적힌 값
   snapshotTime Float? @map("snapshot_time")
   // 썸네일 갱신으로 채운다. R2 썸네일(공개) 버킷의 경로와 갱신 성공 시각(썸네일 URL의 ?v= 값)
   thumbnailStoragePath String?   @map("thumbnail_storage_path")
   thumbnailUpdatedAt   DateTime? @map("thumbnail_updated_at") @db.Timestamptz(6)
+  // R2 템플릿(공개) 버킷의 폴더 경로. template.zip(제작용)과 files/(미리보기용)가 있다. 업데이트할 때마다 새 폴더로 바꾼다
+  storagePath          String?   @map("storage_path")
+  // 화면 비율. 16:9 | 9:16 | 1:1
+  aspectRatio          String?   @map("aspect_ratio")
+  // 시험 제작에 성공한 시각. 업데이트하면 비운다
+  renderVerifiedAt     DateTime? @map("render_verified_at") @db.Timestamptz(6)
 
-  // 가져오기 기능은 이 4개 필드를 채우지 않는다 (별도 "템플릿 공개 관리" / "템플릿 소개 관리" 기능 담당).
+  // 등록 기능은 이 4개 필드를 채우지 않는다 (별도 "템플릿 공개 관리" / "템플릿 소개 관리" 기능 담당).
   price     Int?
   isActive  Boolean @default(false) @map("is_active")
   sortOrder Int?    @map("sort_order")

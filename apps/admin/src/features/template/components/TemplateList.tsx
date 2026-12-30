@@ -1,11 +1,3 @@
-"use client";
-
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { RefreshCwIcon } from "lucide-react";
-
-import { Button } from "@/components/ui/button";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Table,
   TableBody,
@@ -14,53 +6,21 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { TemplateRow } from "@/features/template/components/TemplateRow";
-import { refreshTemplateList } from "@/app/templates/actions";
 import type { Template } from "@/features/template/types";
 
-type Filter = "all" | "imported" | "not_imported";
+type Props = { templates: Template[] };
 
-export function TemplateList({ templates }: { templates: Template[] }) {
-  const [filter, setFilter] = useState<Filter>("all");
-  const [isRefreshing, startRefresh] = useTransition();
-  const router = useRouter();
-
-  const filtered = templates.filter((template) => {
-    if (filter === "all") return true;
-    if (filter === "imported") return template.status !== "not_imported";
-    return template.status === "not_imported";
-  });
-
-  function handleRefresh() {
-    startRefresh(async () => {
-      await refreshTemplateList();
-      router.refresh();
-    });
+export function TemplateList({ templates }: Props) {
+  if (templates.length === 0) {
+    return (
+      <p className="text-muted-foreground mt-6 text-sm">
+        등록한 템플릿이 없습니다.
+      </p>
+    );
   }
 
   return (
-    <div className="mt-6 space-y-4">
-      <div className="flex items-center justify-between">
-        <Tabs
-          value={filter}
-          onValueChange={(value) => setFilter(value as Filter)}
-        >
-          <TabsList>
-            <TabsTrigger value="all">전체</TabsTrigger>
-            <TabsTrigger value="imported">가져옴</TabsTrigger>
-            <TabsTrigger value="not_imported">미가져옴</TabsTrigger>
-          </TabsList>
-        </Tabs>
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={handleRefresh}
-          disabled={isRefreshing}
-        >
-          <RefreshCwIcon className={isRefreshing ? "animate-spin" : ""} />
-          새로고침
-        </Button>
-      </div>
-
+    <div className="mt-6">
       <Table>
         <TableHeader>
           <TableRow>
@@ -69,11 +29,11 @@ export function TemplateList({ templates }: { templates: Template[] }) {
             <TableHead>가격</TableHead>
             <TableHead>소개 문구</TableHead>
             <TableHead>공개 설정</TableHead>
-            <TableHead className="text-right">상태</TableHead>
+            <TableHead />
           </TableRow>
         </TableHeader>
         <TableBody>
-          {filtered.map((template) => (
+          {templates.map((template) => (
             <TemplateRow key={template.id} template={template} />
           ))}
         </TableBody>

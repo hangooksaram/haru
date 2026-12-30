@@ -43,14 +43,9 @@ export type CreatomateTemplateDetail = CreatomateTemplate & {
   };
 };
 
-// Next.js의 fetch 캐싱 확장(getTemplates에서 사용). Next 의존성 없이 여기서만 타입을 정의한다.
-type CreatomateFetchInit = RequestInit & {
-  next?: { revalidate?: number | false; tags?: string[] };
-};
-
 async function requestCreatomate(
   path: string,
-  init: CreatomateFetchInit,
+  init: RequestInit,
 ): Promise<Response> {
   const apiKey = process.env.CREATOMATE_API_KEY;
   if (!apiKey) {
@@ -63,24 +58,7 @@ async function requestCreatomate(
       Authorization: `Bearer ${apiKey}`,
       "Content-Type": "application/json",
     },
-  } as RequestInit);
-}
-
-// 어드민 템플릿 목록은 1시간 캐싱하고, "새로고침"에서 이 태그로 무효화한다.
-export const CREATOMATE_TEMPLATES_CACHE_TAG = "creatomate-templates";
-
-export async function getCreatomateTemplates(): Promise<CreatomateTemplate[]> {
-  const response = await requestCreatomate("/v1/templates", {
-    next: { revalidate: 3600, tags: [CREATOMATE_TEMPLATES_CACHE_TAG] },
   });
-
-  if (!response.ok) {
-    throw new Error(
-      `Creatomate 템플릿 조회 실패: ${response.status} ${await response.text()}`,
-    );
-  }
-
-  return (await response.json()) as CreatomateTemplate[];
 }
 
 export async function getCreatomateTemplate(

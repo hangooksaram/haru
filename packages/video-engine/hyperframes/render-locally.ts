@@ -1,17 +1,11 @@
-import { execFile } from "node:child_process";
 import { cp, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { promisify } from "node:util";
 
+import { runHyperframes } from "./cli";
 import { isTemplateFile } from "./isTemplateFile";
 
 import type { TemplateInput } from "../types";
-
-const execFileAsync = promisify(execFile);
-
-// @hyperframes/player와 같은 버전을 쓴다.
-const HYPERFRAMES_CLI = "hyperframes@0.10.58";
 
 /** 이 컴퓨터에서 MP4로 렌더한다. 과금 없이 결과를 확인하는 개발용이다. */
 export async function renderLocally(
@@ -31,11 +25,8 @@ export async function renderLocally(
     });
     await writeFile(valuesPath, JSON.stringify({ ...texts, ...photoUrls }));
 
-    await execFileAsync(
-      "npx",
+    await runHyperframes(
       [
-        "--yes",
-        HYPERFRAMES_CLI,
         "render",
         projectDir,
         "--variables-file",
@@ -45,11 +36,7 @@ export async function renderLocally(
         "--output",
         outputPath,
       ],
-      {
-        signal,
-        maxBuffer: 50 * 1024 * 1024,
-        env: { ...process.env, HYPERFRAMES_SKIP_SKILLS: "1" },
-      },
+      signal,
     );
 
     return await readFile(outputPath);

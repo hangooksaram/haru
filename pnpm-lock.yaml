@@ -80,6 +80,9 @@ importers:
       '@haru/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@haru/video-engine':
+        specifier: workspace:^
+        version: link:../../packages/video-engine
       class-variance-authority:
         specifier: 'catalog:'
         version: 0.7.1
@@ -320,6 +323,9 @@ importers:
       fflate:
         specifier: ^0.8.4
         version: 0.8.4
+      linkedom:
+        specifier: ^0.18.15
+        version: 0.18.15
     devDependencies:
       '@types/node':
         specifier: 'catalog:'
@@ -327,6 +333,9 @@ importers:
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
+      vitest:
+        specifier: ^5.0.4
+        version: 5.0.4(@types/node@22.20.4)(jsdom@30.1.2)(vite@8.3.4(@types/node@22.20.4)(esbuild@0.28.2)(jiti@2.7.0))
 
 packages:
 
