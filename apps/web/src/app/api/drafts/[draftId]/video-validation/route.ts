@@ -15,11 +15,7 @@ export async function GET(_request: Request, { params }: Params) {
     const supabase = await createServerClient();
     const { data } = await supabase.auth.getUser();
 
-    const result = await validateDraftVideo(
-      supabase,
-      draftId,
-      data.user?.id ?? null,
-    );
+    const result = await validateDraftVideo(draftId, data.user?.id ?? null);
 
     return NextResponse.json(result);
   } catch (error) {
