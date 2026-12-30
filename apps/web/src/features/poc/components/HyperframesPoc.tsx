@@ -78,6 +78,7 @@ export function HyperframesPoc({ templateId }: Props) {
   useEffect(() => {
     if (!jobId || renderStatus !== "completed") return;
     // 첨부 파일 응답이라 화면은 이동하지 않고 다운로드만 시작된다.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- 페이지 이동이 아니라 파일 다운로드다
     window.location.assign(`/api/poc/render/${jobId}/video`);
   }, [jobId, renderStatus]);
 
