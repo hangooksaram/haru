@@ -5,7 +5,9 @@ import {
 } from "./findFieldTime";
 import { readDeclaredFields } from "./readInputFields";
 
-import type { TemplateViolation } from "../types";
+import type { InputFieldKind, TemplateViolation } from "../types";
+
+const PREVIEWED_KINDS = new Set<InputFieldKind>(["photo", "caption", "clip"]);
 
 function findReason(document: Document, fieldId: string, duration: number) {
   const declaredTime = readDeclaredTime(document, fieldId);
@@ -25,7 +27,7 @@ function findReason(document: Document, fieldId: string, duration: number) {
 }
 
 /**
- * 유저가 선택하면 미리보기가 이동하는 사진과 자막의 등장 시점을 알 수 있는지 확인한다.
+ * 유저가 선택하면 미리보기가 이동하는 사진, 자막, 클립의 등장 시점을 알 수 있는지 확인한다.
  * 기본정보와 날짜는 영상 여러 곳에 들어가 대표 위치가 없고, 입력할 때 미리보기를 보여주지 않으므로 제외한다.
  */
 export function findFieldTimeViolations(
@@ -34,7 +36,7 @@ export function findFieldTimeViolations(
 ): TemplateViolation[] {
   const ids = new Set(
     readDeclaredFields(document)
-      .filter(({ kind }) => kind === "photo" || kind === "caption")
+      .filter(({ kind }) => kind !== null && PREVIEWED_KINDS.has(kind))
       .map(({ id }) => id),
   );
 

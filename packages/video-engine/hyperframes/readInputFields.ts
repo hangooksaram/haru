@@ -1,3 +1,4 @@
+import { readClipSlot } from "./readClipSlot";
 import {
   collapseBlanks,
   countChars,
@@ -19,9 +20,10 @@ type InputFieldsResult = {
 
 export const DECLARATION = "data-composition-variables";
 const ID_CHARS = /^[a-z0-9_-]+$/;
-const TEXT_ID = /^(caption|info|date)_/;
+const STRING_ID = /^(caption|info|date|clip)_/;
 const CAPTION_ID = /^caption_[1-9]\d*$/;
 const INFO_OR_DATE_ID = /^(info|date)_[a-z0-9-]+$/;
+const CLIP_ID = /^clip_[1-9]\d*$/;
 const PHOTO_ID = /^([a-z0-9-]+)_[1-9]\d*$/;
 
 function isFilledString(value: unknown): value is string {
@@ -49,6 +51,7 @@ export function parseDeclaration(document: Document): unknown[] | string {
 
 /** 선언 하나를 입력 항목으로 바꾼다. 규칙을 어기면 이유를 모두 돌려준다. */
 function toInputField(
+  document: Document,
   variable: Record<string, unknown>,
   id: string,
 ): InputField | string[] {
@@ -70,8 +73,8 @@ function toInputField(
 
   if (type === "image") {
     const group = PHOTO_ID.exec(id)?.[1];
-    if (TEXT_ID.test(id)) {
-      reasons.push("caption_, info_, date_는 사진에 쓸 수 없습니다.");
+    if (STRING_ID.test(id)) {
+      reasons.push("caption_, info_, date_, clip_은 사진에 쓸 수 없습니다.");
     } else if (!group) {
       reasons.push("사진 id는 종류_번호 형식이어야 합니다.");
     }
@@ -96,7 +99,19 @@ function toInputField(
     } else {
       field = { ...base, defaultValue: text, kind: "caption", maxLength };
     }
-  } else if (TEXT_ID.test(id)) {
+  } else if (id.startsWith("clip_")) {
+    const { duration, reasons: slotReasons } = readClipSlot(document, id);
+    if (!CLIP_ID.test(id)) {
+      reasons.push("클립 id는 clip_번호 형식이어야 합니다.");
+    }
+    if (!isPositive(ratio)) {
+      reasons.push("ratio(가로÷세로)가 없거나 0보다 큰 숫자가 아닙니다.");
+    }
+    reasons.push(...slotReasons);
+    if (isPositive(ratio) && duration !== null) {
+      field = { ...base, kind: "clip", ratio, duration };
+    }
+  } else if (STRING_ID.test(id)) {
     const kind = id.startsWith("date_") ? "date" : "info";
     if (!INFO_OR_DATE_ID.test(id)) {
       reasons.push(`${kind}_ 뒤에는 영문 소문자, 숫자, -만 쓸 수 있습니다.`);
@@ -115,7 +130,9 @@ function toInputField(
     }
     field = { ...base, defaultValue: collapseBlanks(base.defaultValue), kind };
   } else {
-    reasons.push("텍스트 id는 caption_, info_, date_ 중 하나로 시작합니다.");
+    reasons.push(
+      "string 항목의 id는 caption_, info_, date_, clip_ 중 하나로 시작합니다.",
+    );
   }
 
   return field && reasons.length === 0 ? field : reasons;
@@ -152,7 +169,7 @@ function findBindingViolations(
   const boundIds = new Set(
     elements.map((element) => element.getAttribute(attribute)?.trim() ?? ""),
   );
-  const kind = attribute === "data-var-text" ? "텍스트" : "사진";
+  const kind = attribute === "data-var-text" ? "텍스트로" : "사진이나 클립으로";
 
   return [
     ...declaredIds
@@ -165,19 +182,27 @@ function findBindingViolations(
       .filter((id) => !declaredIds.includes(id))
       .map((id) => ({
         target: id || undefined,
-        reason: `${attribute}로 연결했지만 ${kind}으로 선언하지 않았습니다.`,
-      })),
-    ...elements
-      .filter(
-        (element) =>
-          attribute === "data-var-src" &&
-          element.tagName.toLowerCase() !== "img",
-      )
-      .map((element) => ({
-        target: element.getAttribute(attribute) ?? undefined,
-        reason: "data-var-src는 <img>에만 넣을 수 있습니다.",
+        reason: `${attribute}로 연결했지만 ${kind} 선언하지 않았습니다.`,
       })),
   ];
+}
+
+/** 사진은 <img>에, 클립은 <video>에 연결했는지 확인한다. */
+function findSourceTagViolations(document: Document): TemplateViolation[] {
+  return [...document.querySelectorAll("[data-var-src]")].flatMap((element) => {
+    const id = element.getAttribute("data-var-src")?.trim() ?? "";
+    const isClip = id.startsWith("clip_");
+    if (element.tagName.toLowerCase() === (isClip ? "video" : "img")) return [];
+
+    return [
+      {
+        target: id || undefined,
+        reason: isClip
+          ? "클립은 <video>에만 연결할 수 있습니다."
+          : "사진은 <img>에만 연결할 수 있습니다.",
+      },
+    ];
+  });
 }
 
 /** <html>의 선언에서 입력 항목을 읽고, 표기 규칙 위반을 모두 찾는다. */
@@ -190,7 +215,8 @@ export function readInputFields(document: Document): InputFieldsResult {
   const inputFields: InputField[] = [];
   const violations: TemplateViolation[] = [];
   const textIds: string[] = [];
-  const photoIds: string[] = [];
+  // data-var-src로 연결하는 사진과 클립
+  const sourceIds: string[] = [];
 
   variables.forEach((variable: unknown, index) => {
     const isObject = typeof variable === "object" && variable !== null;
@@ -201,9 +227,10 @@ export function readInputFields(document: Document): InputFieldsResult {
     }
 
     const declared = variable as Record<string, unknown>;
-    (declared.type === "image" ? photoIds : textIds).push(id);
+    const isSource = declared.type === "image" || id.startsWith("clip_");
+    (isSource ? sourceIds : textIds).push(id);
 
-    const result = toInputField(declared, id);
+    const result = toInputField(document, declared, id);
     if (Array.isArray(result)) {
       violations.push(...result.map((reason) => ({ target: id, reason })));
     } else {
@@ -211,21 +238,22 @@ export function readInputFields(document: Document): InputFieldsResult {
     }
   });
 
-  for (const id of findDuplicates([...textIds, ...photoIds])) {
+  for (const id of findDuplicates([...textIds, ...sourceIds])) {
     violations.push({ target: id, reason: "id가 겹칩니다." });
   }
 
   violations.push(
     ...findLabelViolations(inputFields),
     ...findBindingViolations(document, "data-var-text", textIds),
-    ...findBindingViolations(document, "data-var-src", photoIds),
+    ...findBindingViolations(document, "data-var-src", sourceIds),
+    ...findSourceTagViolations(document),
   );
   return { inputFields, violations };
 }
 
 function readKind({ id, type }: Record<string, unknown>) {
   if (type === "image") return "photo";
-  const prefix = typeof id === "string" ? TEXT_ID.exec(id)?.[1] : undefined;
+  const prefix = typeof id === "string" ? STRING_ID.exec(id)?.[1] : undefined;
   return (prefix as InputFieldKind | undefined) ?? null;
 }
 

@@ -46,4 +46,22 @@ describe("입력 항목의 등장 시점", () => {
     expect(violationsOf(-1)).toHaveLength(1);
     expect(violationsOf(DURATION)).toHaveLength(1);
   });
+
+  it("클립은 나오는 구간의 중간을 등장 시점으로 보고, 영상 길이를 벗어나면 거부한다", () => {
+    function clipViolations(start: number) {
+      const { document } = parseHTML(
+        `<!doctype html><html><body><main data-composition-id="main" data-duration="${DURATION}">
+          <video data-var-src="clip_1" data-start="${start}" data-duration="4"></video>
+        </main></body></html>`,
+      );
+      document.documentElement.setAttribute(
+        "data-composition-variables",
+        JSON.stringify([{ id: "clip_1", type: "string" }]),
+      );
+      return findFieldTimeViolations(document, DURATION);
+    }
+
+    expect(clipViolations(20)).toEqual([]);
+    expect(clipViolations(DURATION)).toHaveLength(1);
+  });
 });

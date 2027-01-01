@@ -27,6 +27,14 @@ describe("extractTextElements", () => {
         group: "couple",
         ratio: 1,
       },
+      {
+        id: "clip_1",
+        kind: "clip",
+        label: "프러포즈 영상",
+        defaultValue: "",
+        ratio: 1.5,
+        duration: 5,
+      },
     ];
 
     expect(extractTextElements(elements).map((element) => element.id)).toEqual([

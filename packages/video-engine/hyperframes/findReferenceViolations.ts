@@ -76,10 +76,10 @@ export function findReferenceViolations(
   document: Document,
   files: string[],
   cssFiles: { path: string; css: string }[],
-  photoDefaults: string[],
+  fileDefaults: string[],
 ): TemplateViolation[] {
   const references: Reference[] = [
-    ...[...findHtmlUrls(document), ...photoDefaults].map((url) => ({
+    ...[...findHtmlUrls(document), ...fileDefaults].map((url) => ({
       url,
       baseDir: "",
     })),

@@ -14,7 +14,7 @@ export function extractTextElements(elements: unknown): TemplateTextElement[] {
 
   const textElements = elements
     .filter(isInputField)
-    .filter((field) => field.kind !== "photo");
+    .filter((field) => field.kind !== "photo" && field.kind !== "clip");
 
   return [
     ...textElements.filter((field) => field.kind !== "caption"),

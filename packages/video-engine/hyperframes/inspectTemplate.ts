@@ -94,15 +94,15 @@ export async function inspectTemplate(
     snapshotTime,
     violations: timingViolations,
   } = readTiming(document);
-  const photoDefaults = inputFields
-    .filter(({ kind }) => kind === "photo")
+  const fileDefaults = inputFields
+    .filter(({ kind }) => kind === "photo" || kind === "clip")
     .map(({ defaultValue }) => defaultValue);
 
   const checks = [
     toCheck("folder", folderViolations),
     toCheck(
       "references",
-      findReferenceViolations(document, files, cssFiles, photoDefaults),
+      findReferenceViolations(document, files, cssFiles, fileDefaults),
     ),
     toCheck(
       "aspectRatio",

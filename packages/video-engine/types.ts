@@ -13,6 +13,8 @@ export type InputField = InputFieldBase &
     | { kind: "date" }
     // group: 사진의 종류. ratio: 사진 비율, 가로 ÷ 세로
     | { kind: "photo"; group: string; ratio: number }
+    // ratio: 클립 자리의 비율, 가로 ÷ 세로. duration: 자리의 길이(초)
+    | { kind: "clip"; ratio: number; duration: number }
   );
 
 export type InputFieldKind = InputField["kind"];

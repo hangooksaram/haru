@@ -40,8 +40,8 @@ function editVariable(
   { label, defaultValue, maxLength }: FieldEdit,
 ) {
   const edited: Record<string, unknown> = { ...variable, label };
-  // 사진의 기본값은 파일 경로라 여기서 바꾸지 않는다.
-  if (kind !== "photo") edited.default = defaultValue;
+  // 사진과 클립의 기본값은 파일 경로라 여기서 바꾸지 않는다.
+  if (kind !== "photo" && kind !== "clip") edited.default = defaultValue;
 
   // 최대 글자 수는 자막에만 적는다. 종류를 알 수 없는 항목은 건드리지 않는다.
   if (kind === "caption" && maxLength !== null) edited.maxLength = maxLength;
