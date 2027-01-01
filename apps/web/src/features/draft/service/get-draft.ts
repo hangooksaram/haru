@@ -1,5 +1,6 @@
 import { prisma } from "@haru/db";
 
+import { findFilledClipNames } from "@/features/draft/lib/findFilledClipNames";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { resolveDraftResumeStep } from "@/features/draft/lib/resolveDraftResumeStep";
 
@@ -44,6 +45,7 @@ export async function getDraft(
       templateElements: draft.template.elements,
       texts: draft.texts as DraftSavedText[],
       photoNames: draft.photos.map(({ name }) => name),
+      clipNames: findFilledClipNames(draft.clips, new Date()),
     }),
   };
 }

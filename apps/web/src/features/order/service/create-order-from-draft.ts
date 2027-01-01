@@ -4,6 +4,7 @@ import { Prisma, prisma } from "@haru/db";
 
 import { DraftNotFoundError } from "@/features/draft/errors";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
+import { resolveClipTrimStatus } from "@/features/draft/lib/resolveClipTrimStatus";
 import { VideoRequestInvalidError } from "@/features/video/errors";
 import { findVideoRequestErrors } from "@/features/video/lib/findVideoRequestErrors";
 
@@ -193,6 +194,7 @@ export async function createOrderFromDraft(
     where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: {
       photos: true,
+      clips: true,
       template: { select: { price: true, elements: true } },
     },
   });
@@ -204,10 +206,14 @@ export async function createOrderFromDraft(
   }
 
   // 정책: 서버는 영상 요청 검증을 통과하지 못하면 주문 생성을 거부한다.
-  const videoErrors = findVideoRequestErrors({
+  const { errors: videoErrors } = findVideoRequestErrors({
     templateElements: draft.template.elements,
     texts: draft.texts as DraftSavedText[],
     photoNames: draft.photos.map(({ name }) => name),
+    clips: draft.clips.map((clip) => ({
+      name: clip.name,
+      trimStatus: resolveClipTrimStatus(clip, new Date()),
+    })),
   });
   if (videoErrors.length > 0) {
     throw new VideoRequestInvalidError(videoErrors.join("; "));

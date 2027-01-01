@@ -24,6 +24,8 @@ type Props = {
   showLoginNotice: boolean;
   message: string | null;
   validationErrors: string[] | null;
+  // 자르는 중인 클립만 남아 기다리는 중인지
+  isWaitingForClips: boolean;
   isValidationError: boolean;
 };
 
@@ -38,6 +40,7 @@ export function PaymentSummaryCard({
   showLoginNotice,
   message,
   validationErrors,
+  isWaitingForClips,
   isValidationError,
 }: Props) {
   return (
@@ -79,7 +82,20 @@ export function PaymentSummaryCard({
         ))}
       </ul>
 
-      {validationErrors && (
+      {isWaitingForClips && (
+        <p
+          role="status"
+          className="bg-muted flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm"
+        >
+          <Loader2
+            aria-hidden="true"
+            className="text-muted-foreground size-3.5 shrink-0 animate-spin"
+          />
+          클립을 준비하고 있어요. 잠시만 기다려 주세요.
+        </p>
+      )}
+
+      {validationErrors && !isWaitingForClips && (
         <div className="bg-destructive/10 text-destructive flex flex-col gap-1.5 rounded-lg px-3 py-2.5 text-sm">
           <p className="font-semibold">
             고쳐야 할 내용이 있어요. 위 항목에서 수정한 뒤 결제할 수 있어요.

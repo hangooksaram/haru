@@ -70,6 +70,12 @@ function PaymentPreview({
   );
 }
 
+function toMediaSummary({ photos, clips }: Draft): string {
+  return clips.length > 0
+    ? `사진 ${photos.length}장 · 클립 ${clips.length}개`
+    : `${photos.length}장`;
+}
+
 function buildSummaryItems(
   templateId: string,
   templateName: string,
@@ -105,8 +111,8 @@ function buildSummaryItems(
       actionLabel: "수정",
     },
     {
-      label: "사진",
-      value: draft ? `${draft.photos.length}장` : "",
+      label: "사진·클립",
+      value: draft ? toMediaSummary(draft) : "",
       href: `/draft/${templateId}/photos?return=payment`,
       actionLabel: "수정",
     },
@@ -188,6 +194,7 @@ export function PaymentStep({ templateId }: Props) {
           showLoginNotice={isAnonymous === true}
           message={message}
           validationErrors={validationErrors}
+          isWaitingForClips={validation.data?.isWaitingForClips === true}
           isValidationError={validation.isError}
         />
       </div>

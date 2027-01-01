@@ -8,6 +8,7 @@ const TEMPLATE_ELEMENTS = [
   { id: "caption_1", kind: "caption" },
   { id: "couple_1", kind: "photo" },
   { id: "couple_2", kind: "photo" },
+  { id: "clip_1", kind: "clip" },
 ];
 
 const COMPLETE_TEXTS = [
@@ -23,6 +24,7 @@ describe("resolveDraftResumeStep", () => {
         templateElements: TEMPLATE_ELEMENTS,
         texts: COMPLETE_TEXTS,
         photoNames: ["couple_1", "couple_2"],
+        clipNames: ["clip_1"],
       }),
     ).toBe("payment");
   });
@@ -34,6 +36,7 @@ describe("resolveDraftResumeStep", () => {
         templateElements: TEMPLATE_ELEMENTS,
         texts: [{ name: "info_groom", text: "길동" }],
         photoNames: [],
+        clipNames: ["clip_1"],
       }),
     ).toBe("basic_info");
   });
@@ -45,6 +48,19 @@ describe("resolveDraftResumeStep", () => {
         templateElements: TEMPLATE_ELEMENTS,
         texts: COMPLETE_TEXTS,
         photoNames: ["couple_1"],
+        clipNames: ["clip_1"],
+      }),
+    ).toBe("photos");
+  });
+
+  it("last_step 이전 단계에 클립이 비어 있으면 사진·클립 단계로 이동한다", () => {
+    expect(
+      resolveDraftResumeStep({
+        lastStep: "payment",
+        templateElements: TEMPLATE_ELEMENTS,
+        texts: COMPLETE_TEXTS,
+        photoNames: ["couple_1", "couple_2"],
+        clipNames: [],
       }),
     ).toBe("photos");
   });
@@ -56,6 +72,7 @@ describe("resolveDraftResumeStep", () => {
         templateElements: TEMPLATE_ELEMENTS,
         texts: COMPLETE_TEXTS,
         photoNames: [],
+        clipNames: ["clip_1"],
       }),
     ).toBe("photos");
     expect(
@@ -64,6 +81,7 @@ describe("resolveDraftResumeStep", () => {
         templateElements: TEMPLATE_ELEMENTS,
         texts: [],
         photoNames: [],
+        clipNames: ["clip_1"],
       }),
     ).toBe("basic_info");
   });

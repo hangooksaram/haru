@@ -38,6 +38,7 @@ describe("findCurrentDraft", () => {
       texts: [],
       template: { elements: [] },
       photos: [],
+      clips: [],
     });
 
     const result = await findCurrentDraft("user-1", "template-1");
