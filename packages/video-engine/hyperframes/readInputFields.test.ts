@@ -146,6 +146,12 @@ describe("표기 규칙 위반", () => {
     expect(reasonsOf([{ ...text, maxLength: 4 }])).toHaveLength(1);
   });
 
+  it("기본값이 공백을 포함해 20자를 넘는 기본정보를 거부한다", () => {
+    const text = `${"가".repeat(18)} 나`;
+    expect(reasonsOf([{ ...INFO, default: text }])).toEqual([]);
+    expect(reasonsOf([{ ...INFO, default: `${text}다` }])).toHaveLength(1);
+  });
+
   it("기본정보와 날짜에 최대 글자 수를 적으면 거부한다", () => {
     expect(reasonsOf([{ ...INFO, maxLength: 6 }])).toHaveLength(1);
     expect(reasonsOf([{ ...DATE, maxLength: 20 }])).toHaveLength(1);

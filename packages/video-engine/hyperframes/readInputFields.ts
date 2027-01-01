@@ -6,6 +6,8 @@ import {
   suggestDateText,
 } from "./text";
 
+import { BASIC_INFO_MAX_LENGTH } from "../types";
+
 import type {
   DeclaredField,
   InputField,
@@ -113,6 +115,7 @@ function toInputField(
     }
   } else if (STRING_ID.test(id)) {
     const kind = id.startsWith("date_") ? "date" : "info";
+    const text = collapseBlanks(base.defaultValue);
     if (!INFO_OR_DATE_ID.test(id)) {
       reasons.push(`${kind}_ 뒤에는 영문 소문자, 숫자, -만 쓸 수 있습니다.`);
     }
@@ -128,7 +131,12 @@ function toInputField(
         "default가 유저가 고를 수 있는 날짜 형식이 아닙니다. (예: 2026년 5월 3일)",
       );
     }
-    field = { ...base, defaultValue: collapseBlanks(base.defaultValue), kind };
+    if (kind === "info" && countChars(text) > BASIC_INFO_MAX_LENGTH) {
+      reasons.push(
+        `기본값이 ${countChars(text)}자로, 기본정보의 최대 글자 수 ${BASIC_INFO_MAX_LENGTH}자를 넘습니다.`,
+      );
+    }
+    field = { ...base, defaultValue: text, kind };
   } else {
     reasons.push(
       "string 항목의 id는 caption_, info_, date_, clip_ 중 하나로 시작합니다.",

@@ -1,4 +1,4 @@
-import { BASIC_INFO_MAX_LENGTH } from "@/features/draft/constants";
+import { BASIC_INFO_MAX_LENGTH } from "@haru/video-engine/types";
 
 import type { TemplateTextElement } from "@/features/template/types";
 

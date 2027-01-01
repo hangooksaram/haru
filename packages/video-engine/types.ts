@@ -1,3 +1,6 @@
+/** 기본정보에 공통으로 적용하는 최대 글자 수. 공백을 포함해 센다. */
+export const BASIC_INFO_MAX_LENGTH = 20;
+
 type InputFieldBase = {
   id: string;
   /** 유저 화면에 그대로 보이는 이름 */
