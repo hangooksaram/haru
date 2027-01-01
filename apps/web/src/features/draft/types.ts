@@ -18,6 +18,19 @@ export type DraftPhoto = {
   croppedUrl: string;
 };
 
+// 제작용 파일로 자르는 작업의 상태. DB draft_clips.trim_status 값
+export type ClipTrimStatus = "trimming" | "ready" | "failed";
+
+export type DraftClip = {
+  // 템플릿 클립 항목의 id
+  name: string;
+  // 원본 클립. 구간 선택 화면과 미리보기에 쓴다.
+  url: string;
+  // 구간 시작 시각(초). 구간 길이는 템플릿 클립 항목의 duration이다.
+  startTime: number;
+  trimStatus: ClipTrimStatus;
+};
+
 export type DraftSavedText = {
   // 템플릿 입력 항목의 id
   name: string;
@@ -33,6 +46,7 @@ export type Draft = {
   templateName: string;
   status: "editing" | "converting";
   photos: DraftPhoto[];
+  clips: DraftClip[];
   texts: DraftSavedText[];
   lastStep: DraftStep;
   // 이어서 작성할 때 이동할 단계. last_step 이전에 필수 항목이 빈 단계가 있으면 그 첫 단계다.

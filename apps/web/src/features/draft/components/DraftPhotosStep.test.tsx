@@ -164,6 +164,7 @@ function createDraft(photoNames: string[]): Draft {
       crop: { x: 0, y: 0, width: 1, height: 1 },
       croppedUrl: `/photo-${index}-cropped.jpg`,
     })),
+    clips: [],
     texts: [],
     lastStep: "photos",
     resumeStep: "photos",

@@ -3,6 +3,7 @@ import { prisma } from "@haru/db";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
 import { resolveDraftResumeStep } from "@/features/draft/lib/resolveDraftResumeStep";
 
+import { toDraftClip } from "./to-draft-clip";
 import { toDraftPhoto } from "./to-draft-photo";
 
 import type { Draft, DraftSavedText } from "@/features/draft/types";
@@ -17,6 +18,7 @@ export async function getDraft(
     where: { id: draftId, ...ownedDraftWhere(currentUserId) },
     include: {
       photos: { orderBy: { position: "asc" } },
+      clips: true,
       template: { select: { name: true, elements: true } },
     },
   });
@@ -26,6 +28,7 @@ export async function getDraft(
   const photos = await Promise.all(
     draft.photos.map((photo) => toDraftPhoto(supabase, photo)),
   );
+  const clips = await Promise.all(draft.clips.map(toDraftClip));
 
   return {
     id: draft.id,
@@ -33,6 +36,7 @@ export async function getDraft(
     templateName: draft.template.name,
     status: draft.status,
     photos,
+    clips,
     texts: draft.texts as DraftSavedText[],
     lastStep: draft.lastStep,
     resumeStep: resolveDraftResumeStep({
