@@ -117,6 +117,9 @@ export function DraftBasicInfoStep({
           primaryVariant={returnToPayment ? "brand" : "default"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isSubmitting}
+          remainingText={
+            missingCount > 0 ? `기본정보 ${missingCount}개 남음` : undefined
+          }
           saveStatus={
             <DraftSaveStatus status={saveStatus} onRetry={retrySave} />
           }

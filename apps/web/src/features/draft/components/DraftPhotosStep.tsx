@@ -59,6 +59,18 @@ function getMissingMessage(
   return "사진과 클립을 모두 업로드해 주세요.";
 }
 
+function getRemainingText(
+  missingPhotoCount: number,
+  missingClipCount: number,
+): string | undefined {
+  const parts = [
+    missingPhotoCount > 0 && `사진 ${missingPhotoCount}장`,
+    missingClipCount > 0 && `클립 ${missingClipCount}개`,
+  ].filter(Boolean);
+
+  return parts.length > 0 ? `${parts.join(", ")} 남음` : undefined;
+}
+
 export function DraftPhotosStep({
   templateId,
   prevHref,
@@ -180,6 +192,8 @@ export function DraftPhotosStep({
     };
   });
   const filledClipCount = clipSegments.filter(({ filled }) => filled).length;
+  const missingPhotoCount = labelCount - photoCount;
+  const missingClipCount = clipSegments.length - filledClipCount;
 
   function handleCropConfirm(crop: PhotoCrop) {
     if (!cropPhotoId) return;
@@ -189,9 +203,6 @@ export function DraftPhotosStep({
   }
 
   function validateRequiredMedia(): boolean {
-    const missingPhotoCount = labelCount - photoCount;
-    const missingClipCount = clipSegments.length - filledClipCount;
-
     if (missingPhotoCount > 0 || missingClipCount > 0) {
       toast.error(getMissingMessage(missingPhotoCount, missingClipCount));
 
@@ -254,6 +265,7 @@ export function DraftPhotosStep({
           primaryVariant={returnToPayment ? "brand" : "default"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isNavigating}
+          remainingText={getRemainingText(missingPhotoCount, missingClipCount)}
           saveStatus={
             <DraftSaveStatus status={isClipSaving ? "saving" : saveStatus} />
           }

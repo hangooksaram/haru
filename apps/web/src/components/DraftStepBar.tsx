@@ -23,7 +23,8 @@ type Props = {
   primaryPending?: boolean;
   // 결제로 이어지는 버튼만 브랜드색을 쓴다.
   primaryVariant?: "default" | "brand";
-  guidanceText?: string;
+  // 이 단계에서 아직 채우지 않은 필수 항목 수 (예: "사진 2장 남음")
+  remainingText?: string;
   saveStatus?: ReactNode;
 };
 
@@ -52,7 +53,7 @@ export function DraftStepBar({
   onPrimaryClick,
   primaryPending,
   primaryVariant = "default",
-  guidanceText,
+  remainingText,
   saveStatus,
 }: Props) {
   const reachedIndex = Math.max(
@@ -137,12 +138,10 @@ export function DraftStepBar({
             <Link href={prevHref}>← 이전</Link>
           </Button>
         )}
-        {guidanceText && (
-          <p
-            title={guidanceText}
-            className="text-muted-foreground hidden max-w-48 min-w-0 truncate text-xs lg:block"
-          >
-            {guidanceText}
+        {remainingText && (
+          // lg에서는 스테퍼와 버튼만으로 줄이 꽉 차서 숨긴다.
+          <p className="text-muted-foreground hidden min-w-0 text-right text-sm leading-tight text-balance break-keep sm:block lg:hidden xl:block">
+            {remainingText}
           </p>
         )}
         {primaryLabel && onPrimaryClick && (

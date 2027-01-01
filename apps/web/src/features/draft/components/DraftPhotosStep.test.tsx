@@ -260,6 +260,20 @@ describe("DraftPhotosStep", () => {
     }
   });
 
+  it("채우지 않은 사진과 클립이 있으면 주 버튼 옆에 남은 수를 보여준다", () => {
+    setup(createDraft(["1"]), ["1", "2", "3"], ["clip_1"]);
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+
+    expect(screen.getByText("사진 2장, 클립 1개 남음")).toBeInTheDocument();
+  });
+
   it("클립을 자르는 중에도 다음 단계로 이동할 수 있다", async () => {
     const draft: Draft = {
       ...createDraft(["1"]),
