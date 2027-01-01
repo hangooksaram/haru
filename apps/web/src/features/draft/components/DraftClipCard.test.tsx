@@ -1,4 +1,8 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useQuery,
+} from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -129,7 +133,21 @@ describe("클립 올리기", () => {
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
-        "영상이 너무 짧아요. 3초 이상인 영상을 올려 주세요.",
+        "영상 길이가 부족해요. 3초 이상의 영상을 올려 주세요.",
+      ),
+    );
+    expect(requestApiJson).not.toHaveBeenCalled();
+  });
+
+  it("50초를 넘는 영상은 올리지 않고 이유를 안내한다", async () => {
+    readClipDuration.mockResolvedValue(51);
+    renderCard();
+
+    selectFile();
+
+    await waitFor(() =>
+      expect(toast.error).toHaveBeenCalledWith(
+        "영상이 너무 길어요. 50초 이하의 영상을 올려 주세요.",
       ),
     );
     expect(requestApiJson).not.toHaveBeenCalled();
@@ -292,6 +310,60 @@ describe("클립 구간 선택", () => {
 
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(requestApiJson).not.toHaveBeenCalled();
+  });
+
+  it("영상을 재생하지 못하면 새 주소로 한 번 다시 열고, 그래도 안 되면 다시 시도 버튼을 노출한다", async () => {
+    const fetchDraft = vi.fn(async () => ({
+      clips: [
+        {
+          ...SAVED_CLIP,
+          url: `https://r2.example/${fetchDraft.mock.calls.length}`,
+        },
+      ],
+    }));
+    function Harness() {
+      const { data } = useQuery({
+        queryKey: draftQueryKey("draft-1"),
+        queryFn: fetchDraft,
+      });
+
+      return (
+        <DraftClipCard
+          draftId="draft-1"
+          element={ELEMENT}
+          clip={data?.clips[0] ?? null}
+          isSelected
+          onSelect={() => {}}
+          highlightToken={null}
+        />
+      );
+    }
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <Harness />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(
+      await screen.findByRole("button", { name: "구간 조정" }),
+    );
+    await loadSegmentVideo();
+    fireEvent.keyDown(screen.getByRole("slider"), { key: "ArrowLeft" });
+
+    fireEvent.error(screen.getByLabelText("선택한 구간"));
+    await waitFor(() =>
+      expect(screen.getByLabelText("선택한 구간")).toHaveAttribute(
+        "src",
+        "https://r2.example/2",
+      ),
+    );
+
+    fireEvent.error(screen.getByLabelText("선택한 구간"));
+    expect(screen.getByText("영상을 불러오지 못했습니다.")).toBeInTheDocument();
+    expect(fetchDraft).toHaveBeenCalledTimes(2);
+
+    await userEvent.click(screen.getByRole("button", { name: "다시 시도" }));
+    await loadSegmentVideo();
+    expect(screen.getByText("0:03.9 ~ 0:06.9")).toBeInTheDocument();
   });
 
   it("구간 조정에서 완료를 누르면 원본은 다시 올리지 않고 구간만 저장한다", async () => {

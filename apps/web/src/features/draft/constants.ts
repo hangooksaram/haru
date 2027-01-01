@@ -17,6 +17,8 @@ export const ALLOWED_CLIP_MIME_TYPES = [
 
 export const MAX_CLIP_FILE_SIZE_BYTES = 200 * 1024 * 1024;
 
+export const MAX_CLIP_DURATION_SECONDS = 50;
+
 export const MAX_PHOTO_LONG_EDGE_PX = 1920;
 
 export const MIN_PHOTO_SHORT_EDGE_PX = 720;

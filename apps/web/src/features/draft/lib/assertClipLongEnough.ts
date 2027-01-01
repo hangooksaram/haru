@@ -1,3 +1,4 @@
+import { MAX_CLIP_DURATION_SECONDS } from "@/features/draft/constants";
 import { InvalidClipFileError } from "@/features/draft/errors";
 
 // 프레임 간격 때문에 생기는 오차는 같은 길이로 본다. 서버도 같은 만큼 허용한다. (trim-clip-file)
@@ -10,7 +11,16 @@ export function assertClipLongEnough(
 ): void {
   if (duration < slotDuration - DURATION_TOLERANCE_SECONDS) {
     throw new InvalidClipFileError(
-      `영상이 너무 짧아요. ${slotDuration}초 이상인 영상을 올려 주세요.`,
+      `영상 길이가 부족해요. ${slotDuration}초 이상의 영상을 올려 주세요.`,
+    );
+  }
+}
+
+// 정책: 50초를 넘는 영상은 거부한다.
+export function assertClipNotTooLong(duration: number): void {
+  if (duration > MAX_CLIP_DURATION_SECONDS + DURATION_TOLERANCE_SECONDS) {
+    throw new InvalidClipFileError(
+      `영상이 너무 길어요. ${MAX_CLIP_DURATION_SECONDS}초 이하의 영상을 올려 주세요.`,
     );
   }
 }

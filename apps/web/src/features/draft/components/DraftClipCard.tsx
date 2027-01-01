@@ -79,6 +79,7 @@ export function DraftClipCard({
     retry,
     openSegmentDialog,
     segmentSource,
+    refreshSegmentUrl,
     closeSegmentDialog,
   } = useDraftClipSlot({ draftId, element, clip });
 
@@ -206,6 +207,7 @@ export function DraftClipCard({
       <ClipSegmentDialog
         source={segmentSource}
         element={element}
+        onRefreshUrl={refreshSegmentUrl}
         onConfirm={closeSegmentDialog}
         onClose={() => closeSegmentDialog(null)}
       />

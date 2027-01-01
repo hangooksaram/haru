@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import {
@@ -10,9 +11,11 @@ import {
 } from "@/features/draft/hooks/useSaveDraftClip";
 import {
   assertClipLongEnough,
+  assertClipNotTooLong,
   isClipLongerThanSlot,
 } from "@/features/draft/lib/assertClipLongEnough";
 import { assertValidClipFile } from "@/features/draft/lib/assertValidClipFile";
+import { draftQueryKey } from "@/features/draft/lib/draftQueryKey";
 import { readClipDuration } from "@/features/draft/lib/readClipDuration";
 import { showAutosaveIntroOnce } from "@/features/draft/lib/showAutosaveIntroOnce";
 import { useBeforeUnloadWarning } from "@/hooks/useBeforeUnloadWarning";
@@ -38,7 +41,6 @@ function resolveStatus(
   isUploading: boolean,
   isUploadFailed: boolean,
 ): DraftClipSlotStatus {
-  console.log("resolveStatus", { clip, isUploading, isUploadFailed });
   if (isUploading) return "uploading";
   if (clip) return clip.trimStatus;
 
@@ -47,6 +49,7 @@ function resolveStatus(
 
 // 클립 자리 하나의 업로드·교체·구간 선택·다시 시도를 관리한다.
 export function useDraftClipSlot({ draftId, element, clip }: Params) {
+  const queryClient = useQueryClient();
   const save = useSaveDraftClip(draftId, element.id);
   const updateStartTime = useUpdateDraftClipStartTime(draftId, element.id);
   const [progress, setProgress] = useState(0);
@@ -93,6 +96,7 @@ export function useDraftClipSlot({ draftId, element, clip }: Params) {
       assertValidClipFile({ contentType: file.type, size: file.size });
       const duration = await readClipDuration(file);
       assertClipLongEnough(duration, element.duration);
+      assertClipNotTooLong(duration);
 
       showAutosaveIntroOnce();
       // 정책: 자리와 길이가 같은 영상이면 구간 선택 창을 열지 않는다.
@@ -128,6 +132,13 @@ export function useDraftClipSlot({ draftId, element, clip }: Params) {
     updateStartTime.mutate(startTime);
   }
 
+  // 저장한 클립의 주소는 1시간 뒤 만료되므로 시안을 다시 조회해 새 주소를 받는다.
+  async function refreshSegmentUrl() {
+    if (newClipUrl !== null) return;
+
+    await queryClient.refetchQueries({ queryKey: draftQueryKey(draftId) });
+  }
+
   function getSegmentSource() {
     if (newClipUrl !== null) {
       return { url: newClipUrl, startTime: DEFAULT_START_TIME, isNew: true };
@@ -147,6 +158,7 @@ export function useDraftClipSlot({ draftId, element, clip }: Params) {
     retry,
     openSegmentDialog: () => setIsAdjusting(true),
     segmentSource: getSegmentSource(),
+    refreshSegmentUrl,
     closeSegmentDialog,
   };
 }
