@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import type { DraftStep } from "@/features/draft/types";
 import type { ReactNode } from "react";
 
-const STEPS = ["기본정보", "사진", "자막", "확인·결제"];
+const STEPS = ["기본정보", "사진·클립", "자막", "확인·결제"];
 
 type Props = {
   current: 0 | 1 | 2 | 3;

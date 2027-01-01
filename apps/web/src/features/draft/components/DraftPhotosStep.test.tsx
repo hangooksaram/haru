@@ -22,6 +22,9 @@ const { useTemplate } = vi.hoisted(() => ({ useTemplate: vi.fn() }));
 const { useTemplatePhotoElements } = vi.hoisted(() => ({
   useTemplatePhotoElements: vi.fn(),
 }));
+const { useTemplateClipElements } = vi.hoisted(() => ({
+  useTemplateClipElements: vi.fn(),
+}));
 const { useUploadDraftPhotos } = vi.hoisted(() => ({
   useUploadDraftPhotos: vi.fn(),
 }));
@@ -60,6 +63,19 @@ vi.mock("@/features/template/hooks/useTemplate", () => ({ useTemplate }));
 vi.mock("@/features/template/hooks/useTemplatePhotoElements", () => ({
   useTemplatePhotoElements,
 }));
+vi.mock("@/features/template/hooks/useTemplateClipElements", () => ({
+  useTemplateClipElements,
+}));
+vi.mock("@/features/draft/hooks/useClipTrimStatus", () => ({
+  useClipTrimStatus: () => {},
+}));
+vi.mock("@/features/draft/hooks/useIsDraftClipSaving", () => ({
+  useIsDraftClipSaving: () => false,
+}));
+// 클립 자리의 동작은 DraftClipCard.test.tsx에서 검증한다.
+vi.mock("@/features/draft/components/DraftClipCard", () => ({
+  DraftClipCard: () => null,
+}));
 vi.mock("@/features/draft/hooks/useUploadDraftPhotos", () => ({
   useUploadDraftPhotos,
 }));
@@ -85,7 +101,7 @@ const LABEL_BY_GROUP: Record<string, string> = {
   newspaper: "신문 사진",
 };
 
-function setup(draft: Draft, photoIds: string[]) {
+function setup(draft: Draft, photoIds: string[], clipIds: string[] = []) {
   const push = vi.fn();
   const selectElement = vi.fn();
   const uploadMutate = vi.fn();
@@ -121,6 +137,16 @@ function setup(draft: Draft, photoIds: string[]) {
       };
     }),
     isLoading: false,
+  });
+  useTemplateClipElements.mockReturnValue({
+    data: clipIds.map((id) => ({
+      id,
+      kind: "clip",
+      label: "아기 영상",
+      defaultValue: "",
+      ratio: 1,
+      duration: 3,
+    })),
   });
   useUploadDraftPhotos.mockReturnValue({
     mutate: uploadMutate,
@@ -191,6 +217,57 @@ describe("DraftPhotosStep", () => {
 
   it("템플릿의 사진 개수만큼 올리면 다음으로 이동한다", async () => {
     const { push } = setup(createDraft(["1", "2"]), ["1", "2"]);
+    const user = userEvent.setup();
+
+    render(
+      <DraftPhotosStep
+        templateId="template-1"
+        prevHref="/prev"
+        nextHref="/next"
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: "다음: 자막 입력" }));
+
+    expect(push).toHaveBeenCalledWith("/next");
+  });
+
+  it("클립 자리가 비었거나 실패했으면 다음으로 이동하지 않고 그 자리를 안내한다", async () => {
+    const failedDraft: Draft = {
+      ...createDraft(["1"]),
+      clips: [
+        { name: "clip_1", url: "/a.mp4", startTime: 0, trimStatus: "failed" },
+      ],
+    };
+
+    for (const draft of [createDraft(["1"]), failedDraft]) {
+      const { push, selectElement } = setup(draft, ["1"], ["clip_1"]);
+      const user = userEvent.setup();
+      const { unmount } = render(
+        <DraftPhotosStep
+          templateId="template-1"
+          prevHref="/prev"
+          nextHref="/next"
+        />,
+      );
+      await user.click(screen.getByRole("button", { name: "다음: 자막 입력" }));
+
+      expect(push).not.toHaveBeenCalled();
+      expect(toast.error).toHaveBeenLastCalledWith(
+        "클립을 모두 업로드해 주세요.",
+      );
+      expect(selectElement).toHaveBeenLastCalledWith("clip_1");
+      unmount();
+    }
+  });
+
+  it("클립을 자르는 중에도 다음 단계로 이동할 수 있다", async () => {
+    const draft: Draft = {
+      ...createDraft(["1"]),
+      clips: [
+        { name: "clip_1", url: "/a.mp4", startTime: 0, trimStatus: "trimming" },
+      ],
+    };
+    const { push } = setup(draft, ["1"], ["clip_1"]);
     const user = userEvent.setup();
 
     render(
@@ -666,7 +743,7 @@ describe("DraftPhotosStep", () => {
       />,
     );
 
-    fireEvent.drop(screen.getByRole("heading", { name: "사진" }), {
+    fireEvent.drop(screen.getByRole("heading", { name: "사진·클립" }), {
       dataTransfer: {
         files: [new File(["x"], "a.jpg", { type: "image/jpeg" })],
         types: ["Files"],
@@ -724,7 +801,7 @@ describe("DraftPhotosStep", () => {
       />,
     );
 
-    const heading = screen.getByRole("heading", { name: "사진" });
+    const heading = screen.getByRole("heading", { name: "사진·클립" });
     expect(heading.nextElementSibling).toHaveTextContent("1 / 3");
   });
 });
