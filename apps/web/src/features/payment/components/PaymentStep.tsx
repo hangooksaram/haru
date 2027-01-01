@@ -63,6 +63,7 @@ function PaymentPreview({
     <DraftVideoPreview
       templateId={templateId}
       photos={draft.photos}
+      clips={draft.clips}
       texts={draft.texts}
       refetchDraft={refetchDraft}
     />

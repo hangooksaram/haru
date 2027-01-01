@@ -27,35 +27,69 @@ const LOWER_IMAGE_SMOOTHING_SCRIPT = `{
   }
 }`;
 
-// 템플릿 안의 사진이 실패하면 iframe 요소에 알린다.
-// 여는 도중에 실패한 사진도 놓치지 않도록 템플릿의 다른 스크립트보다 먼저 실행한다.
-const PHOTO_ERROR_EVENT = "haru:photoerror";
-const REPORT_PHOTO_ERROR_SCRIPT = `document.addEventListener("error", (event) => {
-  if (event.target instanceof HTMLImageElement && event.target.hasAttribute("data-var-src")) {
-    window.frameElement?.dispatchEvent(new Event("${PHOTO_ERROR_EVENT}"));
+// 템플릿 안의 사진·클립이 실패하면 iframe 요소에 알린다.
+// 여는 도중에 실패한 파일도 놓치지 않도록 템플릿의 다른 스크립트보다 먼저 실행한다.
+const MEDIA_ERROR_EVENT = "haru:mediaerror";
+const REPORT_MEDIA_ERROR_SCRIPT = `document.addEventListener("error", (event) => {
+  if (event.target instanceof Element && event.target.hasAttribute("data-var-src")) {
+    window.frameElement?.dispatchEvent(new Event("${MEDIA_ERROR_EVENT}"));
   }
 }, true);`;
+
+/** 자르지 않은 클립의 주소와 구간 시작 시각(초). 구간 길이는 템플릿이 정한다. */
+export type PreviewClip = { url: string; startTime: number };
+
+/** 입력 항목 id → 글자, 사진 주소, 클립 */
+export type PreviewValues = Record<string, string | PreviewClip>;
 
 type Options = {
   /** 템플릿 index.html의 주소. 안의 요소를 읽고 바꾸므로 화면과 같은 도메인이어야 한다. */
   templateUrl: string;
-  /** 입력 항목 id → 글자 또는 사진 주소. 항상 모든 항목을 넣는다. */
-  values: Record<string, string>;
+  /** 항상 모든 항목을 넣는다. */
+  values: PreviewValues;
   onLoadingChange: (isLoading: boolean) => void;
   onError: () => void;
-  /** 입력 항목의 사진을 받지 못했을 때. 한 번 여는 동안 여러 장이 실패해도 한 번만 부른다. */
-  onPhotoError: () => void;
+  /** 입력 항목의 사진·클립을 받지 못했을 때. 한 번 여는 동안 여러 개가 실패해도 한 번만 부른다. */
+  onMediaError: () => void;
 };
 
 export type TemplatePreview = {
-  setValues: (values: Record<string, string>) => void;
+  setValues: (values: PreviewValues) => void;
   /** 항목이 나오는 장면으로 이동해 멈춘다. 준비 전이면 준비된 뒤 이동한다. */
   showField: (fieldId: string) => void;
   play: () => void;
   /** 새 값으로 처음부터 다시 연다. 보던 시점은 유지한다. */
-  reopen: (values: Record<string, string>) => void;
+  reopen: (values: PreviewValues) => void;
   dispose: () => void;
 };
+
+function toRawValue(value: string | PreviewClip): string {
+  return typeof value === "string" ? value : value.url;
+}
+
+function isSameValue(
+  a: string | PreviewClip | undefined,
+  b: string | PreviewClip | undefined,
+): boolean {
+  if (typeof a !== "object" || typeof b !== "object") return a === b;
+
+  return a.url === b.url && a.startTime === b.startTime;
+}
+
+/** 클립이 고른 구간부터, 자리를 꽉 채워 가운데만 보이게 한다. 완성 영상에는 이렇게 자른 파일을 넣는다. */
+function setClipSegments(document: Document, values: PreviewValues) {
+  for (const [fieldId, value] of Object.entries(values)) {
+    if (typeof value === "string") continue;
+
+    for (const element of findFieldElements(document, fieldId)) {
+      // 실행 코드는 data-playback-start가 있으면 data-media-start를 읽지 않는다.
+      element.removeAttribute("data-playback-start");
+      element.setAttribute("data-media-start", String(value.startTime));
+      (element as HTMLElement).style.objectFit = "cover";
+      (element as HTMLElement).style.objectPosition = "center";
+    }
+  }
+}
 
 /**
  * 값을 넣은 상태로 열리는 템플릿 HTML을 만든다.
@@ -64,17 +98,21 @@ export type TemplatePreview = {
 function buildPreviewHtml(
   templateHtml: string,
   templateUrl: string,
-  values: Record<string, string>,
+  values: PreviewValues,
 ) {
   const document = new DOMParser().parseFromString(templateHtml, "text/html");
+  setClipSegments(document, values);
+  const rawValues = Object.fromEntries(
+    Object.entries(values).map(([id, value]) => [id, toRawValue(value)]),
+  );
   // 템플릿이 상대 경로로 적은 파일(assets/…)을 원래 위치에서 찾게 한다.
   const base = document.createElement("base");
   base.href = templateUrl;
   const script = document.createElement("script");
   // 값에 </script>가 있어도 스크립트가 끊기지 않게 한다.
-  script.textContent = `window.__hfVariables = ${JSON.stringify(values).replace(/</g, "\\u003c")};
+  script.textContent = `window.__hfVariables = ${JSON.stringify(rawValues).replace(/</g, "\\u003c")};
 ${LOWER_IMAGE_SMOOTHING_SCRIPT}
-${REPORT_PHOTO_ERROR_SCRIPT}`;
+${REPORT_MEDIA_ERROR_SCRIPT}`;
   document.head.prepend(base, script);
 
   return `<!doctype html>\n${document.documentElement.outerHTML}`;
@@ -94,7 +132,7 @@ function replaceFieldValue(document: Document, fieldId: string, value: string) {
 /** container 안에 템플릿 미리보기를 연다. */
 export function createTemplatePreview(
   container: HTMLElement,
-  { templateUrl, values, onLoadingChange, onError, onPhotoError }: Options,
+  { templateUrl, values, onLoadingChange, onError, onMediaError }: Options,
 ): TemplatePreview {
   const absoluteUrl = new URL(templateUrl, window.location.href).href;
   let player: HyperframesPlayer | null = null;
@@ -104,13 +142,13 @@ export function createTemplatePreview(
   let shownFieldId: string | null = null;
   let resumeTime = 0;
   let isReady = false;
-  let hasPhotoError = false;
+  let hasMediaError = false;
   let shouldPlay = false;
   let isDisposed = false;
 
   function load(target: HyperframesPlayer) {
     isReady = false;
-    hasPhotoError = false;
+    hasMediaError = false;
     onLoadingChange(true);
     appliedValues = latestValues;
     target.setAttribute(
@@ -124,13 +162,17 @@ export function createTemplatePreview(
     if (!document) return;
 
     const changedIds = Object.keys(latestValues).filter(
-      (id) => latestValues[id] !== appliedValues[id],
+      (id) => !isSameValue(latestValues[id], appliedValues[id]),
     );
     // 장면에 놓이지 않은 항목은 템플릿이 값을 읽어 직접 그린 것이라, 요소를 바꿔도 화면이 바뀌지 않는다.
-    // 사진이 실패한 화면도 그려지지 않은 상태일 수 있으므로, 이때는 새 값으로 다시 연다.
+    // 클립은 실행 코드가 여는 시점에 구간을 읽으므로 다시 연다.
+    // 사진·클립이 실패한 화면도 그려지지 않은 상태일 수 있으므로, 이때는 새 값으로 다시 연다.
     if (
       changedIds.some(
-        (id) => hasPhotoError || findFieldScene(document, id) === null,
+        (id) =>
+          hasMediaError ||
+          typeof latestValues[id] !== "string" ||
+          findFieldScene(document, id) === null,
       )
     ) {
       resumeTime = target.currentTime;
@@ -139,7 +181,7 @@ export function createTemplatePreview(
     }
 
     changedIds.forEach((id) =>
-      replaceFieldValue(document, id, latestValues[id]),
+      replaceFieldValue(document, id, toRawValue(latestValues[id]!)),
     );
     appliedValues = latestValues;
   }
@@ -184,15 +226,15 @@ export function createTemplatePreview(
     player.style.cssText = "display:block;width:100%;height:100%";
     player.addEventListener("ready", handleReady);
     player.addEventListener("assetsready", () => {
-      if (isReady && !hasPhotoError && !isDisposed) onLoadingChange(false);
+      if (isReady && !hasMediaError && !isDisposed) onLoadingChange(false);
     });
     player.addEventListener("error", () => {
       if (!isDisposed) onError();
     });
-    player.iframeElement.addEventListener(PHOTO_ERROR_EVENT, () => {
-      if (hasPhotoError || isDisposed) return;
-      hasPhotoError = true;
-      onPhotoError();
+    player.iframeElement.addEventListener(MEDIA_ERROR_EVENT, () => {
+      if (hasMediaError || isDisposed) return;
+      hasMediaError = true;
+      onMediaError();
     });
     load(player);
     container.append(player);

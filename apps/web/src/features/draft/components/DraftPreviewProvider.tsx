@@ -73,6 +73,7 @@ export function DraftPreviewProvider({ templateId, children }: ProviderProps) {
   } = useDraftPreview({
     templateId,
     photos: draft?.photos,
+    clips: draft?.clips,
     texts: textsOverride ?? draft?.texts,
     refetchDraft,
   });
