@@ -23,6 +23,7 @@ const KIND_LABEL: Record<InputFieldKind, string> = {
   info: "기본정보",
   date: "날짜",
   photo: "사진",
+  clip: "클립",
 };
 
 export function DeclaredFieldEditor({ row, draft, disabled, onChange }: Props) {
@@ -60,7 +61,7 @@ export function DeclaredFieldEditor({ row, draft, disabled, onChange }: Props) {
             onChange={(event) => onChange({ label: event.target.value })}
           />
         </label>
-        {kind === "photo" ? null : (
+        {kind === "photo" || kind === "clip" ? null : (
           <label className="w-80 space-y-1 text-xs">
             <span>기본 문구 (default)</span>
             <Input

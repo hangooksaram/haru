@@ -4,6 +4,9 @@ import { Prisma, prisma } from "@haru/db";
 
 import { DraftNotFoundError } from "@/features/draft/errors";
 import { ownedDraftWhere } from "@/features/draft/lib/ownedDraftWhere";
+import { resolveClipTrimStatus } from "@/features/draft/lib/resolveClipTrimStatus";
+import { deleteDraftClipFilesSafely } from "@/features/draft/service/draft-clip-storage";
+import { extractClipElements } from "@/features/template/lib/extractClipElements";
 import { VideoRequestInvalidError } from "@/features/video/errors";
 import { findVideoRequestErrors } from "@/features/video/lib/findVideoRequestErrors";
 
@@ -13,6 +16,7 @@ import {
   OrderCreationConflictError,
   TemplatePriceNotSetError,
 } from "../errors";
+import { copyDraftClipToOrderClip } from "./order-clip-storage";
 import {
   copyDraftPhotoToOrderPhoto,
   removeOrderPhotoFiles,
@@ -28,6 +32,12 @@ type DraftPhotoInput = {
   crop: Prisma.JsonValue;
 };
 type OrderPhotoCopyPaths = DraftPhotoInput & { sourcePath: string };
+type DraftClipInput = { name: string; trimmedStoragePath: string };
+type OrderClipCopyPaths = {
+  name: string;
+  storagePath: string;
+  sourcePath: string;
+};
 
 // 복사 전에 목적지 경로를 미리 계산한다. order_photos 행을 실제 복사보다 먼저
 // 만들어야 하므로(아래 createOrderFromDraft 참고), 경로 계산과 복사를 분리한다.
@@ -49,6 +59,22 @@ function computeOrderPhotoCopyPaths(
   });
 }
 
+// 원본은 시안에만 두고, 구간만 자른 파일을 주문으로 복사한다.
+function computeOrderClipCopyPaths(
+  orderId: string,
+  clips: DraftClipInput[],
+): OrderClipCopyPaths[] {
+  return clips.map(({ name, trimmedStoragePath }) => ({
+    name,
+    storagePath: `${orderId}/${randomUUID()}.mp4`,
+    sourcePath: trimmedStoragePath,
+  }));
+}
+
+function toOrderClipCreateInput({ name, storagePath }: OrderClipCopyPaths) {
+  return { name, storagePath };
+}
+
 // 정책: 주문 전환 시 draft_photos의 crop을 order_photos로 그대로 복사한다.
 // crop은 NOT NULL이고 draft_photos에서 읽은 객체 그대로라 InputJsonValue로 넘긴다.
 function toOrderPhotoCreateInput({
@@ -65,15 +91,23 @@ function toOrderPhotoCreateInput({
   };
 }
 
-async function copyOrderPhotosToStorage(
+// 하나가 실패해도 나머지 복사가 끝날 때까지 기다린다. 먼저 끝내면 정리한 뒤에 복사된 파일이 남는다.
+async function copyOrderFilesToStorage(
   supabase: SupabaseClient,
   photos: OrderPhotoCopyPaths[],
+  clips: OrderClipCopyPaths[],
 ): Promise<void> {
-  await Promise.all(
-    photos.map((photo) =>
+  const results = await Promise.allSettled([
+    ...photos.map((photo) =>
       copyDraftPhotoToOrderPhoto(supabase, photo.sourcePath, photo.storagePath),
     ),
-  );
+    ...clips.map((clip) =>
+      copyDraftClipToOrderClip(clip.sourcePath, clip.storagePath),
+    ),
+  ]);
+
+  const failure = results.find(({ status }) => status === "rejected");
+  if (failure?.status === "rejected") throw failure.reason;
 }
 
 // draft를 "converting"으로 잠근다. 잠그기 성공하면 true, 이미 누가 선점했거나 삭제된 시안이면 false.
@@ -100,6 +134,7 @@ type OrderSource = {
   price: number;
   texts: Prisma.InputJsonValue;
   photos: DraftPhotoInput[];
+  clips: DraftClipInput[];
 };
 
 async function createNewOrder(
@@ -108,6 +143,7 @@ async function createNewOrder(
 ): Promise<{ id: string }> {
   const orderId = randomUUID();
   const photoCopyPaths = computeOrderPhotoCopyPaths(orderId, source.photos);
+  const clipCopyPaths = computeOrderClipCopyPaths(orderId, source.clips);
 
   await prisma.order.create({
     data: {
@@ -121,45 +157,63 @@ async function createNewOrder(
       photos: {
         create: photoCopyPaths.map(toOrderPhotoCreateInput),
       },
+      clips: {
+        create: clipCopyPaths.map(toOrderClipCreateInput),
+      },
     },
   });
 
   try {
     // order_photos 복사를 허용하는 스토리지 RLS 정책은 orders 행의 존재를 기준으로
     // 소유권을 확인하므로, 주문 행을 먼저 만든 뒤에 실제 파일을 복사해야 한다.
-    await copyOrderPhotosToStorage(supabase, photoCopyPaths);
+    await copyOrderFilesToStorage(supabase, photoCopyPaths, clipCopyPaths);
   } catch (error) {
     await prisma.order.delete({ where: { id: orderId } });
+    await deleteDraftClipFilesSafely(
+      clipCopyPaths.map((clip) => clip.storagePath),
+    );
     throw error;
   }
 
   return { id: orderId };
 }
 
-// 기존 대기 주문의 사진·텍스트 복사본과 금액을 현재 시안 기준으로 덮어쓴다.
+// 기존 대기 주문의 사진·클립·텍스트 복사본과 금액을 현재 시안 기준으로 덮어쓴다.
 async function overwriteExistingOrder(
   supabase: SupabaseClient,
-  existingOrder: { id: string; photos: { storagePath: string }[] },
+  existingOrder: {
+    id: string;
+    photos: { storagePath: string }[];
+    clips: { storagePath: string }[];
+  },
   source: OrderSource,
 ): Promise<{ id: string }> {
   const photoCopyPaths = computeOrderPhotoCopyPaths(
     existingOrder.id,
     source.photos,
   );
+  const clipCopyPaths = computeOrderClipCopyPaths(
+    existingOrder.id,
+    source.clips,
+  );
 
   try {
-    await copyOrderPhotosToStorage(supabase, photoCopyPaths);
+    await copyOrderFilesToStorage(supabase, photoCopyPaths, clipCopyPaths);
   } catch (error) {
     // 새로 복사하다 만 파일만 정리하고, 기존 주문은 그대로 둔다.
     await removeOrderPhotoFiles(
       supabase,
       photoCopyPaths.map((photo) => photo.storagePath),
     ).catch(() => undefined);
+    await deleteDraftClipFilesSafely(
+      clipCopyPaths.map((clip) => clip.storagePath),
+    );
     throw error;
   }
 
   await prisma.$transaction([
     prisma.orderPhoto.deleteMany({ where: { orderId: existingOrder.id } }),
+    prisma.orderClip.deleteMany({ where: { orderId: existingOrder.id } }),
     prisma.order.update({
       where: { id: existingOrder.id },
       data: {
@@ -168,6 +222,9 @@ async function overwriteExistingOrder(
         texts: source.texts,
         photos: {
           create: photoCopyPaths.map(toOrderPhotoCreateInput),
+        },
+        clips: {
+          create: clipCopyPaths.map(toOrderClipCreateInput),
         },
       },
     }),
@@ -180,6 +237,9 @@ async function overwriteExistingOrder(
   ).catch((error) => {
     console.error("[createOrderFromDraft] 이전 주문 사진 삭제 실패", error);
   });
+  await deleteDraftClipFilesSafely(
+    existingOrder.clips.map((clip) => clip.storagePath),
+  );
 
   return { id: existingOrder.id };
 }
@@ -189,44 +249,56 @@ export async function createOrderFromDraft(
   draftId: string,
   currentUserId: string | null,
 ): Promise<{ id: string }> {
-  const draft = await prisma.draft.findUnique({
+  const ownedDraft = await prisma.draft.findUnique({
     where: { id: draftId, ...ownedDraftWhere(currentUserId) },
-    include: {
-      photos: true,
-      template: { select: { price: true, elements: true } },
-    },
+    select: { id: true },
   });
 
-  if (!draft) throw new DraftNotFoundError(draftId);
+  if (!ownedDraft) throw new DraftNotFoundError(draftId);
 
-  if (draft.status === "converting") {
-    throw new OrderCreationConflictError(draftId);
-  }
-
-  // 정책: 서버는 영상 요청 검증을 통과하지 못하면 주문 생성을 거부한다.
-  const videoErrors = findVideoRequestErrors({
-    templateElements: draft.template.elements,
-    texts: draft.texts as DraftSavedText[],
-    photoNames: draft.photos.map(({ name }) => name),
-  });
-  if (videoErrors.length > 0) {
-    throw new VideoRequestInvalidError(videoErrors.join("; "));
-  }
-
-  const templatePrice = draft.template.price;
-  if (templatePrice == null) {
-    throw new TemplatePriceNotSetError(draft.templateId);
-  }
-
+  // 검증한 뒤 복사하기 전에 다른 탭에서 클립을 바꾸면 복사할 파일이 사라지므로, 시안을 잠근 뒤에 읽는다.
   const isLocked = await lockDraft(draftId);
   if (!isLocked) {
     throw new OrderCreationConflictError(draftId);
   }
 
   try {
+    const draft = await prisma.draft.findUniqueOrThrow({
+      where: { id: draftId },
+      include: {
+        photos: true,
+        clips: true,
+        template: { select: { price: true, elements: true } },
+      },
+    });
+
+    // 정책: 서버는 영상 요청 검증을 통과하지 못하면 주문 생성을 거부한다.
+    const { errors: videoErrors } = findVideoRequestErrors({
+      templateElements: draft.template.elements,
+      texts: draft.texts as DraftSavedText[],
+      photoNames: draft.photos.map(({ name }) => name),
+      clips: draft.clips.map((clip) => ({
+        name: clip.name,
+        trimStatus: resolveClipTrimStatus(clip, new Date()),
+      })),
+    });
+    if (videoErrors.length > 0) {
+      throw new VideoRequestInvalidError(videoErrors.join("; "));
+    }
+
+    const templatePrice = draft.template.price;
+    if (templatePrice == null) {
+      throw new TemplatePriceNotSetError(draft.templateId);
+    }
+
+    // 템플릿에서 없어진 자리의 클립은 검증하지 않아 자른 파일이 없을 수 있으므로 복사하지 않는다.
+    const clipNames = new Set(
+      extractClipElements(draft.template.elements).map(({ id }) => id),
+    );
+
     const existingOrder = await prisma.order.findFirst({
       where: { draftId, status: "pending_payment" },
-      include: { photos: true },
+      include: { photos: true, clips: true },
     });
 
     const source: OrderSource = {
@@ -237,6 +309,7 @@ export async function createOrderFromDraft(
       // drafts.texts는 스키마상 NOT NULL(default "[]")이라 null일 수 없다.
       texts: draft.texts as Prisma.InputJsonValue,
       photos: draft.photos,
+      clips: draft.clips.filter(({ name }) => clipNames.has(name)),
     };
 
     if (

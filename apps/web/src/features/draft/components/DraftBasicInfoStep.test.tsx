@@ -177,12 +177,22 @@ describe("DraftBasicInfoStep", () => {
     expect(screen.queryByPlaceholderText("하루")).not.toBeInTheDocument();
   });
 
+  it("입력하지 않은 기본정보가 있으면 주 버튼 옆에 남은 수를 보여준다", () => {
+    setup();
+
+    render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
+
+    expect(screen.getByText("기본정보 1개 남음")).toBeInTheDocument();
+  });
+
   it("기본정보를 모두 입력하지 않으면 다음으로 이동하지 않는다", async () => {
     const { push } = setup();
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
-    await user.click(screen.getByRole("button", { name: "다음: 사진 올리기" }));
+    await user.click(
+      screen.getByRole("button", { name: "다음: 사진·클립 올리기" }),
+    );
 
     await waitFor(() =>
       expect(toast.error).toHaveBeenCalledWith(
@@ -199,7 +209,9 @@ describe("DraftBasicInfoStep", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     render(<DraftBasicInfoStep templateId="template-1" nextHref="/next" />);
-    await user.click(screen.getByRole("button", { name: "다음: 사진 올리기" }));
+    await user.click(
+      screen.getByRole("button", { name: "다음: 사진·클립 올리기" }),
+    );
 
     await waitFor(() => expect(push).toHaveBeenCalledWith("/next"));
     expect(mutate).toHaveBeenCalledWith({

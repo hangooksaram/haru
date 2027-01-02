@@ -47,6 +47,7 @@ function saveDraftOwnedBy(ownerId: string | null) {
     lastStep: "basic_info",
     texts: [],
     photos: [],
+    clips: [],
     template: { name: "템플릿", elements: [] },
   };
 

@@ -1,6 +1,7 @@
 import { prisma } from "@haru/db";
 
 import { buildTemplateThumbnailUrl } from "@/features/template/lib/buildTemplateThumbnailUrl";
+import { findFilledClipNames } from "@/features/draft/lib/findFilledClipNames";
 import { resolveDraftResumeStep } from "@/features/draft/lib/resolveDraftResumeStep";
 
 import type { DraftSavedText } from "@/features/draft/types";
@@ -22,6 +23,7 @@ export async function getEditingDrafts(
         },
       },
       photos: { select: { name: true } },
+      clips: { select: { name: true, trimStatus: true, updatedAt: true } },
     },
   });
 
@@ -36,6 +38,7 @@ export async function getEditingDrafts(
       templateElements: draft.template.elements,
       texts: draft.texts as DraftSavedText[],
       photoNames: draft.photos.map(({ name }) => name),
+      clipNames: findFilledClipNames(draft.clips, new Date()),
     }),
   }));
 }

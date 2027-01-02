@@ -37,5 +37,8 @@ export type OrderVideoState = {
 
 export type VideoRequestValidation = {
   passed: boolean;
+  // 통과하지 못한 이유 전체
   errors: string[];
+  // 자르는 중인 클립만 남았는지. 유저가 고칠 내용이 없어 기다리면 통과한다.
+  isWaitingForClips: boolean;
 };

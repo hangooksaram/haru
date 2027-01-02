@@ -59,7 +59,7 @@ function setup() {
   );
   useDraftId.mockReturnValue({ draftId: "draft-1" });
   useDraft.mockReturnValue({
-    data: { id: "draft-1", photos: [], texts: [] },
+    data: { id: "draft-1", photos: [], clips: [], texts: [] },
     isLoading: false,
   });
   useTemplate.mockReturnValue({
@@ -95,7 +95,7 @@ describe("PaymentStep", () => {
     expect(screen.getByTestId("video-preview")).toBeInTheDocument();
   });
 
-  it("수정할 항목(템플릿·기본정보·사진·자막)을 골라 해당 단계로 이동한다", () => {
+  it("수정할 항목(템플릿·기본정보·사진·클립·자막)을 골라 해당 단계로 이동한다", () => {
     setup();
 
     render(<PaymentStep templateId="template-1" />);
@@ -108,10 +108,9 @@ describe("PaymentStep", () => {
       "href",
       "/draft/template-1/basic-info?return=payment",
     );
-    expect(screen.getByRole("link", { name: "사진 수정" })).toHaveAttribute(
-      "href",
-      "/draft/template-1/photos?return=payment",
-    );
+    expect(
+      screen.getByRole("link", { name: "사진·클립 수정" }),
+    ).toHaveAttribute("href", "/draft/template-1/photos?return=payment");
     expect(screen.getByRole("link", { name: "자막 수정" })).toHaveAttribute(
       "href",
       "/draft/template-1/subtitle",
@@ -184,6 +183,29 @@ describe("PaymentStep", () => {
 
     expect(screen.getByText("Title 길이 초과")).toBeInTheDocument();
     expect(screen.getByText("색상 값 오류")).toBeInTheDocument();
+  });
+
+  it("자르는 중인 클립만 남았으면 결제하기를 막고 준비 중이라고 안내한다", () => {
+    setup();
+    useVideoRequestValidation.mockReturnValue({
+      data: {
+        passed: false,
+        errors: ["클립 1개를 준비하고 있어요."],
+        isWaitingForClips: true,
+      },
+      isPending: false,
+      isError: false,
+    });
+
+    render(<PaymentStep templateId="template-1" />);
+
+    expect(
+      screen.getByText("클립을 준비하고 있어요. 잠시만 기다려 주세요."),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/고쳐야 할 내용이 있어요/)).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "10,000원 결제하기" }),
+    ).toBeDisabled();
   });
 
   it("결제 페이지는 주문 번호를 보여주지 않는다", () => {

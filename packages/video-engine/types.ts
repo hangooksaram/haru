@@ -1,3 +1,6 @@
+/** 기본정보에 공통으로 적용하는 최대 글자 수. 공백을 포함해 센다. */
+export const BASIC_INFO_MAX_LENGTH = 20;
+
 type InputFieldBase = {
   id: string;
   /** 유저 화면에 그대로 보이는 이름 */
@@ -13,6 +16,8 @@ export type InputField = InputFieldBase &
     | { kind: "date" }
     // group: 사진의 종류. ratio: 사진 비율, 가로 ÷ 세로
     | { kind: "photo"; group: string; ratio: number }
+    // ratio: 클립 자리의 비율, 가로 ÷ 세로. duration: 자리의 길이(초)
+    | { kind: "clip"; ratio: number; duration: number }
   );
 
 export type InputFieldKind = InputField["kind"];

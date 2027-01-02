@@ -5,6 +5,7 @@ const INPUT_FIELD_KINDS: readonly InputFieldKind[] = [
   "info",
   "date",
   "photo",
+  "clip",
 ];
 
 // templates.elements의 값이 입력 항목인지 확인한다.

@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { buildPreviewValues } from "./buildPreviewValues";
 
-import type { DraftPhoto } from "@/features/draft/types";
+import type { DraftClip, DraftPhoto } from "@/features/draft/types";
 import type {
+  TemplateClipElement,
   TemplatePhotoElement,
   TemplateTextElement,
 } from "@/features/template/types";
@@ -32,12 +33,23 @@ const UPLOADED: DraftPhoto = {
   croppedUrl: "https://app.example/api/photos/cropped?sig=abc",
 };
 
-function build(photos: DraftPhoto[], text: string) {
+const CLIP: TemplateClipElement = {
+  id: "clip_1",
+  kind: "clip",
+  label: "아기 영상",
+  defaultValue: "assets/clip.mp4",
+  ratio: 1,
+  duration: 3,
+};
+
+function build(photos: DraftPhoto[], text: string, clips: DraftClip[] = []) {
   return buildPreviewValues({
     textElements: [CAPTION],
     photoElements: [PHOTO],
+    clipElements: [CLIP],
     texts: [{ name: "caption_1", text }],
     photos,
+    clips,
   });
 }
 
@@ -51,5 +63,15 @@ describe("buildPreviewValues", () => {
 
     expect(values.caption_1.value).toBe("기본 문구");
     expect(values.couple_1.value).toBe("assets/couple.jpg");
+    expect(values.clip_1.value).toBe("assets/clip.mp4");
+  });
+
+  it("클립은 자르기가 끝나지 않아도 고른 구간부터 미리보기에 반영한다", () => {
+    const url = "https://r2.example/draft-1/original/a.mp4";
+    const values = build([], "", [
+      { name: "clip_1", url, startTime: 4, trimStatus: "trimming" },
+    ]);
+
+    expect(values.clip_1.value).toEqual({ url, startTime: 4 });
   });
 });

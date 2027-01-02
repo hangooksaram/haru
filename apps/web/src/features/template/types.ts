@@ -17,10 +17,15 @@ export type Template = {
 };
 
 // GET /templates/{templateId}/text-elements 응답 항목. info·date는 기본정보, caption은 자막이다.
-export type TemplateTextElement = Exclude<InputField, { kind: "photo" }>;
+export type TemplateTextElement = Exclude<
+  InputField,
+  { kind: "photo" | "clip" }
+>;
 
 // GET /templates/{templateId}/photo-elements 응답 항목
 export type TemplatePhotoElement = Extract<InputField, { kind: "photo" }>;
+
+export type TemplateClipElement = Extract<InputField, { kind: "clip" }>;
 
 export type TemplateLang = "ko" | "en";
 

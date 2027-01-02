@@ -11,6 +11,7 @@ import { DraftStepTitle } from "@/components/DraftStepTitle";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDraftId } from "@/features/draft/components/DraftIdProvider";
+import { DraftClipCard } from "@/features/draft/components/DraftClipCard";
 import { DraftPhotoGrid } from "@/features/draft/components/DraftPhotoGrid";
 import { DraftSaveStatus } from "@/features/draft/components/DraftSaveStatus";
 import { PhotoCropDialog } from "@/features/draft/components/PhotoCropDialog";
@@ -23,15 +24,18 @@ import {
   DraftPreviewBinding,
   useDraftPreviewContext,
 } from "@/features/draft/components/DraftPreviewProvider";
+import { useClipTrimStatus } from "@/features/draft/hooks/useClipTrimStatus";
 import { useDraft } from "@/features/draft/hooks/useDraft";
 import { useDraftPhotoActions } from "@/features/draft/hooks/useDraftPhotoActions";
 import { useDraftPhotoDrop } from "@/features/draft/hooks/useDraftPhotoDrop";
+import { useIsDraftClipSaving } from "@/features/draft/hooks/useIsDraftClipSaving";
 import { useRequireBasicInfo } from "@/features/draft/hooks/useRequireBasicInfo";
 import { useUpdateDraftLastStep } from "@/features/draft/hooks/useUpdateDraftLastStep";
 import { buildDraftPhotoGroups } from "@/features/draft/lib/buildDraftPhotoGroups";
 import { getPhotoSlotCaption } from "@/features/draft/lib/getPhotoSlotCaption";
 import { groupPhotoLabels } from "@/features/draft/lib/groupPhotoLabels";
 import { useTemplate } from "@/features/template/hooks/useTemplate";
+import { useTemplateClipElements } from "@/features/template/hooks/useTemplateClipElements";
 import { useTemplatePhotoElements } from "@/features/template/hooks/useTemplatePhotoElements";
 import { useWindowFileDrag } from "@/hooks/useWindowFileDrag";
 import { cn } from "@/lib/utils";
@@ -44,6 +48,28 @@ type Props = {
   nextHref: string;
   returnToPayment?: boolean;
 };
+
+function getMissingMessage(
+  missingPhotoCount: number,
+  missingClipCount: number,
+): string {
+  if (missingClipCount === 0) return "사진을 모두 업로드해 주세요.";
+  if (missingPhotoCount === 0) return "클립을 모두 업로드해 주세요.";
+
+  return "사진과 클립을 모두 업로드해 주세요.";
+}
+
+function getRemainingText(
+  missingPhotoCount: number,
+  missingClipCount: number,
+): string | undefined {
+  const parts = [
+    missingPhotoCount > 0 && `사진 ${missingPhotoCount}장`,
+    missingClipCount > 0 && `클립 ${missingClipCount}개`,
+  ].filter(Boolean);
+
+  return parts.length > 0 ? `${parts.join(", ")} 남음` : undefined;
+}
 
 export function DraftPhotosStep({
   templateId,
@@ -59,6 +85,8 @@ export function DraftPhotosStep({
   const { data: template } = useTemplate(templateId);
   const { data: photoElements, isLoading: isLabelsLoading } =
     useTemplatePhotoElements(templateId);
+  const { data: clipElements } = useTemplateClipElements(templateId);
+  const isClipSaving = useIsDraftClipSaving(draftId ?? "");
   const ratioByName = new Map(
     photoElements?.map((element) => [element.id, element.ratio]),
   );
@@ -112,11 +140,14 @@ export function DraftPhotosStep({
   const { activeElementName, selectElement } = useDraftPreviewContext();
 
   useRequireBasicInfo(templateId);
+  useClipTrimStatus(draft);
 
   // 정책: 이 단계의 요소가 선택돼 있지 않으면 첫 슬롯을 자동으로 선택한다.
-  const firstSlotName = labelGroups[0]?.slotNames[0];
+  const firstSlotName = labelGroups[0]?.slotNames[0] ?? clipElements?.[0]?.id;
   const isOwnElementSelected =
-    activeElementName !== null && ratioByName.has(activeElementName);
+    activeElementName !== null &&
+    (ratioByName.has(activeElementName) ||
+      clipElements?.some(({ id }) => id === activeElementName) === true);
 
   useEffect(() => {
     if (firstSlotName && !isOwnElementSelected) selectElement(firstSlotName);
@@ -131,7 +162,8 @@ export function DraftPhotosStep({
     isDraftLoading ||
     isLabelsLoading ||
     !draft ||
-    !photoElements
+    !photoElements ||
+    !clipElements
   ) {
     return (
       <DraftEditorBody>
@@ -148,6 +180,20 @@ export function DraftPhotosStep({
 
   const photoCount = draft.photos.length;
   const labelCount = photoElements.length;
+  const clipByName = new Map(draft.clips.map((clip) => [clip.name, clip]));
+  // 정책: 자르는 중인 자리는 채운 것으로 보고, 실패한 자리는 채우지 않은 것으로 본다.
+  const clipSegments = clipElements.map(({ id, label }) => {
+    const clip = clipByName.get(id);
+
+    return {
+      name: id,
+      label,
+      filled: clip !== undefined && clip.trimStatus !== "failed",
+    };
+  });
+  const filledClipCount = clipSegments.filter(({ filled }) => filled).length;
+  const missingPhotoCount = labelCount - photoCount;
+  const missingClipCount = clipSegments.length - filledClipCount;
 
   function handleCropConfirm(crop: PhotoCrop) {
     if (!cropPhotoId) return;
@@ -156,9 +202,9 @@ export function DraftPhotosStep({
     setCropPhotoId(null);
   }
 
-  function validatePhotoCount(): boolean {
-    if (photoCount < labelCount) {
-      toast.error("사진을 모두 업로드해 주세요.");
+  function validateRequiredMedia(): boolean {
+    if (missingPhotoCount > 0 || missingClipCount > 0) {
+      toast.error(getMissingMessage(missingPhotoCount, missingClipCount));
 
       const firstEmpty = segments.find((segment) => !segment.filled)?.name;
       if (firstEmpty) {
@@ -175,7 +221,7 @@ export function DraftPhotosStep({
   }
 
   function handlePrimaryClick() {
-    if (!validatePhotoCount()) return;
+    if (!validateRequiredMedia()) return;
 
     // 사진은 올릴 때마다 저장돼 다음 버튼에 저장 요청이 없으므로 last_step만 따로 저장한다.
     // 정책: 저장에 실패해도 단계 이동은 막지 않는다.
@@ -195,13 +241,16 @@ export function DraftPhotosStep({
   const cropLabelGroup = cropPhoto
     ? labelGroups.find((group) => group.slotNames.includes(cropPhoto.name))
     : undefined;
-  const segments = groups.flatMap((group) =>
-    group.slots.map((slot) => ({
-      name: slot.name,
-      label: group.label,
-      filled: slot.photo !== null,
-    })),
-  );
+  const segments = [
+    ...groups.flatMap((group) =>
+      group.slots.map((slot) => ({
+        name: slot.name,
+        label: group.label,
+        filled: slot.photo !== null,
+      })),
+    ),
+    ...clipSegments,
+  ];
 
   return (
     <>
@@ -216,16 +265,26 @@ export function DraftPhotosStep({
           primaryVariant={returnToPayment ? "brand" : "default"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isNavigating}
-          saveStatus={<DraftSaveStatus status={saveStatus} />}
+          remainingText={getRemainingText(missingPhotoCount, missingClipCount)}
+          saveStatus={
+            <DraftSaveStatus status={isClipSaving ? "saving" : saveStatus} />
+          }
         />
       </DraftEditorHeader>
 
       <DraftEditorBody>
         <DraftStepTitle
           sticky
-          title="사진"
-          description="영상에 담을 사진을 올려 주세요"
-          progress={{ filled: photoCount, total: labelCount }}
+          title="사진·클립"
+          description={
+            clipElements.length > 0
+              ? "영상에 담을 사진과 짧은 영상을 올려 주세요"
+              : "영상에 담을 사진을 올려 주세요"
+          }
+          progress={{
+            filled: photoCount + filledClipCount,
+            total: labelCount + clipElements.length,
+          }}
           action={
             <>
               <Button
@@ -279,6 +338,23 @@ export function DraftPhotosStep({
             highlightToken={highlightToken}
           />
         </div>
+        {clipElements.length > 0 && (
+          <div className="mt-6 flex flex-col gap-4">
+            {clipElements.map((element) => (
+              <DraftClipCard
+                key={element.id}
+                draftId={draftId}
+                element={element}
+                clip={clipByName.get(element.id) ?? null}
+                isSelected={activeElementName === element.id}
+                onSelect={() => selectElement(element.id)}
+                highlightToken={
+                  highlightSlotName === element.id ? highlightToken : null
+                }
+              />
+            ))}
+          </div>
+        )}
       </DraftEditorBody>
 
       <DraftPreviewBinding segments={segments} />

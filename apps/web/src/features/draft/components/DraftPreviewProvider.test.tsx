@@ -34,6 +34,9 @@ vi.mock("@/features/template/hooks/useTemplateTextElements", () => ({
 vi.mock("@/features/template/hooks/useTemplatePhotoElements", () => ({
   useTemplatePhotoElements: () => ({ data: [] }),
 }));
+vi.mock("@/features/template/hooks/useTemplateClipElements", () => ({
+  useTemplateClipElements: () => ({ data: [] }),
+}));
 vi.mock("@/features/draft/components/DraftIdProvider", () => ({ useDraftId }));
 vi.mock("@/features/draft/hooks/useDraft", () => ({ useDraft }));
 
@@ -72,7 +75,7 @@ describe("DraftPreviewProvider", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useDraftId.mockReturnValue({ draftId: "draft-1" });
-    useDraft.mockReturnValue({ data: { photos: [], texts: [] } });
+    useDraft.mockReturnValue({ data: { photos: [], clips: [], texts: [] } });
   });
 
   it("스텝을 이동해도 미리보기를 새로 만들거나 해제하지 않는다", () => {

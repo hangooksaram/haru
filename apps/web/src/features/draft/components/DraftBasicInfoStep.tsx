@@ -112,11 +112,14 @@ export function DraftBasicInfoStep({
           templateName={template?.name ?? ""}
           lastStep={lastStep}
           primaryLabel={
-            returnToPayment ? "결제로 돌아가기" : "다음: 사진 올리기"
+            returnToPayment ? "결제로 돌아가기" : "다음: 사진·클립 올리기"
           }
           primaryVariant={returnToPayment ? "brand" : "default"}
           onPrimaryClick={handlePrimaryClick}
           primaryPending={isSubmitting}
+          remainingText={
+            missingCount > 0 ? `기본정보 ${missingCount}개 남음` : undefined
+          }
           saveStatus={
             <DraftSaveStatus status={saveStatus} onRetry={retrySave} />
           }
